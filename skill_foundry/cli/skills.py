@@ -426,15 +426,30 @@ def _browse_interactive(skills: list[dict]) -> int:
             return 0
 
 
-def load_skill(name: str) -> int:
-    """`skills load <name>` — print a SKILL.md (+ references) and record the load."""
+def load_skill(
+    name: str,
+    why: str | None = None,
+    trigger: str | None = None,
+    task: str | None = None,
+) -> int:
+    """`skills load <name>` — print a SKILL.md (+ references) and record the load.
+
+    `--why` is required (the routing reasoning); `--trigger` classifies how the
+    skill was chosen (see metrics.TRIGGERS); `--task` is an optional task id tag.
+    """
+    if not (why or "").strip():
+        print(
+            "error: skills load requires --why \"<routing reason>\"",
+            file=sys.stderr,
+        )
+        return 2
     found = loader.skill_body(name)
     if found is None:
-        metrics.skill_load(name, via="cli", found=False)
+        metrics.skill_load(name, via="cli", found=False, reason=why, trigger=trigger, task=task)
         print(f"skill '{name}' not found", file=sys.stderr)
         return 1
     body, refs = found
-    metrics.skill_load(name, via="cli", found=True)
+    metrics.skill_load(name, via="cli", found=True, reason=why, trigger=trigger, task=task)
     print(loader.render_loaded(body, refs))
     return 0
 
@@ -445,6 +460,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument(
         "--search", default=None, help="Filter by name/description/category substring."
+    )
+    ap.add_argument(
+        "--why",
+        default=None,
+        help="Routing reasoning behind the search/load (required for load and non-JSON search; recorded in telemetry).",
+    )
+    ap.add_argument(
+        "--trigger",
+        choices=metrics.TRIGGERS,
+        default=None,
+        help="How a load was chosen (recorded in telemetry).",
+    )
+    ap.add_argument(
+        "--task",
+        default=None,
+        help="Task id tag for the outcome join (e.g. tilelangGym/sv8).",
     )
     ap.add_argument("--category", default=None, help="Filter by exact category.")
     ap.add_argument(
@@ -512,9 +543,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.sub == "load":
         if not args.skill_name:
-            print("usage: ./harness skills load <name>", file=sys.stderr)
+            print("usage: ./harness skills load <name> --why \"<reason>\" [--trigger <t>] [--task <id>]", file=sys.stderr)
             return 2
-        return load_skill(args.skill_name)
+        return load_skill(args.skill_name, args.why, args.trigger, args.task)
     if args.sub is not None:
         print(f"unknown subcommand: {args.sub}", file=sys.stderr)
         return 2
@@ -572,7 +603,15 @@ def main(argv: list[str] | None = None) -> int:
     # Covers both `./harness skills --search` (shell agents) and the MCP
     # `skills_list` tool (which routes through this same main()).
     if args.search:
-        metrics.skill_search(args.search, via="cli", hits=len(skills))
+        # Shell agents must attach routing reasoning; the MCP `--json` path stays
+        # lenient so an MCP client without `why` never breaks the listing.
+        if not args.json and not (args.why or "").strip():
+            print(
+                "error: skills --search requires --why \"<intent behind the search>\"",
+                file=sys.stderr,
+            )
+            return 2
+        metrics.skill_search(args.search, via="cli", hits=len(skills), reason=args.why, task=args.task)
 
     if args.json:
         print(json.dumps({"skills": skills}, indent=2))

@@ -12,10 +12,12 @@ _Auto-generated from `skill_foundry/verbs.py` — edit that file, then run `./ha
 | `learn` | Log + promote in one step | ["wrong -> correct -> action" \| --apply (default) \| --propose \| --pr] |
 | `capture-session` | Draft learnings from a pi session | [--session X.jsonl \| --apply] |
 | `promote` | Publish learnings into skills | [--propose \| --apply \| --pr] |
-| `skills` | List/search/load skills · install · refresh | [load <name>] [--search, --category, --origin, --owner, --maturity, --scope, --entry, --name, --inbox, --install, --uninstall, --dry-run, --mine, --refresh, --check, --json] |
+| `skills` | List/search/load skills · install · refresh | [load <name>] [--search, --why, --trigger, --task, --category, --origin, --owner, --maturity, --scope, --entry, --name, --inbox, --install, --uninstall, --dry-run, --mine, --refresh, --check, --json] |
 | `import` | Integrate external skills/libraries | [--add, --list, --remove, --scan, --draft, --validate, --apply, --pr, --reject, --undo, --sync, --json] |
 | `learnings` | List captured learnings | [status (default) \| rotate] |
 | `metrics` | Show product-loop telemetry | [--calibrate EVENT_ID --outcome approve\|reject \| --pending] |
+| `session-report` | Per-prompt report: thinking, skills used, skills missed | [--session X.jsonl] [--prompt N] [--json] |
+| `routing-report` | Auto-generate a skill-routing report for one task | [--st <id> \| --cwd <path>] [--task <id>] [--session <id>] [--notes <file>] [--out <file>] [--stdout] [--json] |
 | `menu` | Curated menu (bare ./harness default) | |
 | `selfcheck` | Compile + spec + reference integrity + index freshness + demo smoke | |
 | `help` | Show this help — or `./harness help <verb>` | |

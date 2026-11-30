@@ -42,8 +42,8 @@ PRODUCT_VERBS: list[tuple[str, str, str]] = [
     (
         "skills",
         "List/search/load skills · install · refresh",
-        "[load <name>] [--search, --category, --origin, --owner, --maturity, --scope, "
-        "--entry, --name, --inbox, --install, --uninstall, --dry-run, --mine, "
+        "[load <name>] [--search, --why, --trigger, --task, --category, --origin, --owner, --maturity, "
+        "--scope, --entry, --name, --inbox, --install, --uninstall, --dry-run, --mine, "
         "--refresh, --check, --json]",
     ),
     (
@@ -56,6 +56,16 @@ PRODUCT_VERBS: list[tuple[str, str, str]] = [
         "metrics",
         "Show product-loop telemetry",
         "[--calibrate EVENT_ID --outcome approve|reject | --pending]",
+    ),
+    (
+        "session-report",
+        "Per-prompt report: thinking, skills used, skills missed",
+        "[--session X.jsonl] [--prompt N] [--json]",
+    ),
+    (
+        "routing-report",
+        "Auto-generate a skill-routing report for one task",
+        "[--st <id> | --cwd <path>] [--task <id>] [--session <id>] [--notes <file>] [--out <file>] [--stdout] [--json]",
     ),
 ]
 
@@ -116,10 +126,13 @@ Examples:
   ./harness promote --pr        # apply + push a branch + open a PR
 """,
     "skills": """\
-./harness skills [load <name>] [--search <q>] [--category <c>] [--origin <o>] [--scope core|all] [--entry] [--inbox] [--install | --uninstall] [--dry-run] [--mine] [--refresh] [--check] [--json]
+./harness skills [load <name>] [--search <q>] [--why <reason>] [--trigger <t>] [--task <id>] [--category <c>] [--origin <o>] [--scope core|all] [--entry] [--inbox] [--install | --uninstall] [--dry-run] [--mine] [--refresh] [--check] [--json]
 List/search skills (published .claude/skills/ + drafts hub/inbox/).
   load <name> print a skill's SKILL.md (+ references); published first, then hub/inbox drafts
   --search    filter by name/description/category substring
+  --why       routing reasoning (REQUIRED for load and non-JSON search; recorded in telemetry)
+  --trigger   how a load was chosen: user-typed | agent-proactive | searched-then-loaded | composed-by-skill
+  --task      task id tag (e.g. tilelangGym/sv8) recorded for the outcome join
   --category  filter by exact category
   --origin    filter by exact origin (native | cannbot)
   --owner     filter by exact owner (skill-foundry | cannbot)
@@ -133,7 +146,7 @@ List/search skills (published .claude/skills/ + drafts hub/inbox/).
   --uninstall remove the harness skill symlinks (respects filters)
   --dry-run   with --install/--uninstall: show what would change (no writes)
   --mine      show what each detected agent can see vs the hub
-Examples: ./harness skills --search review      ./harness skills --install --scope core      ./harness skills --mine      ./harness skills load pto-isa
+Examples: ./harness skills --search review --why "review intent"      ./harness skills --install --scope core      ./harness skills --mine      ./harness skills load pto-isa --why "routing reason"
 """,
     "import": """\
 ./harness import [<source>] [--add | --list | --remove | --scan | --draft | --validate | --apply | --pr | --reject | --undo | --sync] [--json]
@@ -175,6 +188,26 @@ Show product-loop telemetry; calibrate a reviewer judge event after the fact.
   --pending  list uncalibrated judge events
 
 Example: ./harness metrics --calibrate c7839ad8f58b --outcome approve
+""",
+    "session-report": """\
+./harness session-report [--session X.jsonl] [--prompt N] [--json]
+Per-prompt human-readable report for a pi session: thinking process, skills
+used, skills missed. Defaults to the current session ($PI_SESSION_FILE).
+
+Example: ./harness session-report
+Example: ./harness session-report --session ~/.pi/agent/sessions/foo.jsonl --prompt 2
+""",
+    "routing-report": """\
+./harness routing-report [--st <id> | --cwd <path>] [--task <id>] [--repo <path>] [--session <id>] [--notes <file>] [--out <file>] [--stdout] [--json]
+Auto-generate a skill-routing report for one task (any repo): joins
+.cache/metrics.jsonl (skills loaded/searched/missed + why) with a task outcome.
+--st <id> attaches a tilelangGym bench spine; --cwd <path> scopes skill events
+and discovers a result file; --task <id> scopes skill events by the recorded
+task tag; --notes appends a maintained human section.
+
+Example: ./harness routing-report --st sv8
+Example: ./harness routing-report --cwd ~/pto-isa --session <id>
+Example: ./harness routing-report --st sp6 --task tilelangGym/sp6
 """,
     "selfcheck": """\
 ./harness selfcheck — compile + skill-spec + reference integrity + index freshness + demo smoke.

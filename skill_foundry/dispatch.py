@@ -28,6 +28,8 @@ VERB_MODULES: dict[str, tuple[str, list[str] | None]] = {
     "import": ("skill_foundry.cli.import_skills", None),
     "learnings": ("skill_foundry.cli.learnings", None),
     "metrics": ("skill_foundry.cli.metrics", None),
+    "session-report": ("skill_foundry.cli.session_report", None),
+    "routing-report": ("skill_foundry.cli.routing_report", None),
     # shell
     "menu": ("skill_foundry.cli.menu", None),
     "complete": ("skill_foundry.cli.complete", None),

@@ -100,8 +100,8 @@ All events are `{"ts": …, "event": …, "event_id": …, …fields}`.
 
 | event | fields | emitted by |
 |---|---|---|
-| `skill.load` | `skill`, `via` (`mcp`\|`cli`), `found` | `skills load` / `skills_load` |
-| `skill.search` | `query`, `via`, `hits` | `skills --search` / `skills_list` |
+| `skill.load` | `skill`, `via` (`mcp`\|`cli`), `found`, `reason?` | `skills load --why` / `skills_load` |
+| `skill.search` | `query`, `via`, `hits`, `reason?` | `skills --search --why` / `skills_list` |
 | `intervention` | `attribution`, `skill?`, `note?`, `lrn?` | `teach --attribution` / MCP `teach` |
 | `capture` | `id` (LRN), `skill` | `teach` (pre-existing) |
 | `promote` / `promote_skill` / `judge` / `calibrate` | — | promote flow (pre-existing) |
@@ -140,6 +140,8 @@ Attribution taxonomy (`metrics.ATTRIBUTIONS`, single source of truth):
 
 # agent: search / confirm routing (records skill.search; 0 hits = gap)
 ./harness skills --search "<intent>"
+# agent: attach its routing reasoning (records a reason on the search)
+./harness skills --search "<intent>" --why "<one-line reasoning>"
 
 # agent: log a human correction with attribution (records capture + intervention)
 ./harness teach "wrong -> correct -> action" --attribution <taxonomy>
@@ -149,10 +151,14 @@ Attribution taxonomy (`metrics.ATTRIBUTIONS`, single source of truth):
 python3 -m skill_foundry.workflow.coverage          # markdown to stdout
 python3 -m skill_foundry.workflow.coverage --json   # machine-readable
 python3 -m skill_foundry.workflow.coverage --write  # + docs/SKILL_HEALTH.md
+
+# anyone: per-prompt report (thinking + skills used + skills missed)
+./harness session-report                 # current session ($PI_SESSION_FILE)
+./harness session-report --prompt N      # one prompt
 ```
 
-MCP equivalents: `skills_load(name)`, `skills_list(search=…)`,
-`teach(wrong, correct, action, attribution=…)`.
+MCP equivalents: `skills_load(name, why=…)`,
+`skills_list(search=…, why=…)`, `teach(wrong, correct, action, attribution=…)`.
 
 ## 8. User flow (end to end)
 
