@@ -60,25 +60,39 @@ def _run(*argv: str) -> str:
 
 
 @mcp.tool()
-def skills_list(search: str = "", inbox: bool = False) -> str:
-    """List/search skills. Set inbox=true for pending drafts only."""
+def skills_list(search: str = "", inbox: bool = False, why: str = "", task: str = "") -> str:
+    """List/search skills. Set inbox=true for pending drafts only.
+
+    why: optional one-line reasoning behind the search (recorded in telemetry).
+    task: optional task id tag (recorded in telemetry).
+    """
     args = ["skills", "--json"]
     if inbox:
         args.append("--inbox")
     if search:
         args += ["--search", search]
+    if why:
+        args += ["--why", why]
+    if task:
+        args += ["--task", task]
     return _run(*args)
 
 
 @mcp.tool()
-def skills_load(name: str) -> str:
-    """Return a skill's SKILL.md (published first, then inbox drafts)."""
+def skills_load(name: str, why: str = "", trigger: str = "", task: str = "") -> str:
+    """Return a skill's SKILL.md (published first, then inbox drafts).
+
+    why: one-line reasoning behind the load (recorded in telemetry).
+    trigger: how the skill was chosen — user-typed | agent-proactive |
+    searched-then-loaded | composed-by-skill.
+    task: optional task id tag (recorded in telemetry).
+    """
     found = loader.skill_body(name)
     if found is None:
-        metrics.skill_load(name, via="mcp", found=False)
+        metrics.skill_load(name, via="mcp", found=False, reason=why or None, trigger=trigger or None, task=task or None)
         return f"skill '{name}' not found"
     body, refs = found
-    metrics.skill_load(name, via="mcp", found=True)
+    metrics.skill_load(name, via="mcp", found=True, reason=why or None, trigger=trigger or None, task=task or None)
     return loader.render_loaded(body, refs)
 
 

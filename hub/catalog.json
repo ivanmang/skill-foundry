@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-11-26T08:54:46.405463+00:00",
+  "generated": "2026-11-30T02:59:31.280944+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -1258,7 +1258,7 @@
     },
     {
       "name": "task-observe",
-      "description": "Record skill usage and human interventions so the skill-health loop can see which skills were used, which were missing, and why a human had to step in. MUST use at task start and whenever loading a skill, searching for a skill, or logging a correction: load skills via `./harness skills load <name>` (never a bare file read) and search via `./harness skills --search <intent>` so the usage lands in .cache/metrics.jsonl and shows up in docs/SKILL_HEALTH.md.",
+      "description": "Record skill usage and human interventions so the skill-health loop can see which skills were used, which were missing, and why a human had to step in. MUST use at task start and whenever loading a skill, searching for a skill, or logging a correction: load skills via `./harness skills load <name> --why \"\u2026\"` (never a bare file read) and search via `./harness skills --search <intent> --why \"\u2026\"` so the usage lands in .cache/metrics.jsonl and shows up in docs/SKILL_HEALTH.md.",
       "category": "regression",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,

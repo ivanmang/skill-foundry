@@ -7,7 +7,7 @@ shared boundaries (MCP tools + harness verbs), not from any agent transcript.
 
 Usage:
   python3 -m skill_foundry.workflow.coverage            # markdown to stdout
-  python3 -m skill_foundry.workflow.coverage --json     # machine-readable
+  python3 -m skill_foundry.workflow.coverage --json     # {"health":…, "outcomes":…}
   python3 -m skill_foundry.workflow.coverage --write    # also write docs/SKILL_HEALTH.md
 """
 
@@ -24,12 +24,16 @@ from skill_foundry.lib import metrics  # noqa: E402
 REPORT = HARNESS / "docs" / "SKILL_HEALTH.md"
 
 
-def render_markdown(h: dict) -> str:
+def render_markdown(h: dict, outcomes: dict | None = None) -> str:
     lines = [
         "# Skill Health",
         "",
         "_Auto-generated from `.cache/metrics.jsonl` (operational telemetry — local, "
         "not committed). Regenerate with `python3 -m skill_foundry.workflow.coverage --write`._",
+        "",
+        "_Routing trace below is the machine-readable source for the skill routing "
+        "flowchart. FAIL→missing/wrong-skill join: see "
+        "[skill-outcome-join.md](skill-outcome-join.md)._",
         "",
     ]
 
@@ -52,6 +56,35 @@ def render_markdown(h: dict) -> str:
             lines.append(f"- `{sk}` ×{n}")
         lines.append("")
 
+    # ── load routing trace (why a skill was chosen) ──
+    load_trace = h.get("load_trace") or []
+    if load_trace:
+        lines.append("### Routing trace (why each skill was loaded)")
+        lines.append("")
+        lines.append(
+            "_`trigger` classifies how the skill was chosen (see `task-observe`); "
+            "`reason` is the `--why` routing line. `—` = missing._"
+        )
+        lines.append("")
+        lines += ["| ts | skill | trigger | reasoning | ok |", "|---|---|---|---|---|"]
+        for t in load_trace:
+            reason = (t.get("reason") or "").replace("|", "\\|")
+            ok = "✓" if t.get("found") is not False else "miss"
+            lines.append(
+                f"| {t.get('ts', '')} | `{t.get('skill', '')}` | "
+                f"{t.get('trigger') or '—'} | {reason or '—'} | {ok} |"
+            )
+        lines.append("")
+
+        trig = h.get("load_triggers") or {}
+        if trig:
+            lines.append("### Load triggers")
+            lines.append("")
+            lines += ["| trigger | loads |", "|---|---|"]
+            for k, n in sorted(trig.items(), key=lambda kv: -kv[1]):
+                lines.append(f"| {k} | {n} |")
+            lines.append("")
+
     # ── searches ──
     searches = h.get("skill_searches") or {}
     lines.append("## Skill searches")
@@ -70,6 +103,26 @@ def render_markdown(h: dict) -> str:
         for q in missing:
             lines.append(
                 f'- `{q}` → `./harness capture-skill <name> --description "…"`'
+            )
+        lines.append("")
+
+    # ── search reasoning (thinking trace) ──
+    trace = h.get("search_trace") or []
+    if trace:
+        lines.append("## Search reasoning (thinking trace)")
+        lines.append("")
+        lines.append(
+            "_Per-search record of the agent's reasoning (`--why` / MCP `why`). "
+            "`—` = searched without an attached thought._"
+        )
+        lines.append("")
+        lines += ["| ts | query | reasoning | hits |", "|---|---|---|---|"]
+        for t in trace:
+            reason = (t.get("reason") or "").replace("|", "\\|")
+            hits = t.get("hits")
+            hits_s = "—" if hits is None else str(hits)
+            lines.append(
+                f"| {t.get('ts', '')} | {t.get('query', '')} | {reason or '—'} | {hits_s} |"
             )
         lines.append("")
 
@@ -111,6 +164,34 @@ def render_markdown(h: dict) -> str:
             )
         lines.append("")
 
+    # ── skill ↔ task outcome join ──
+    if outcomes:
+        rows = outcomes.get("rows") or []
+        lines.append("## Skill ↔ task outcome")
+        lines.append("")
+        lines.append(
+            "_Join of `skill.load`/`skill.search` (by `cwd`) to the nearest result "
+            "file. FAIL → missing/wrong-skill candidate. See "
+            "[skill-outcome-join.md](skill-outcome-join.md)._",
+        )
+        lines.append("")
+        if rows:
+            lines += ["| cwd | skills used | missed | task | outcome | kpi | signal |", "|---|---|---|---|---|---|---|"]
+            for r in rows:
+                oc = r.get("outcome") or {}
+                used = ", ".join(f"`{s}`" for s in r.get("loaded") or []) or "—"
+                missed = ", ".join(f"`{s}`" for s in r.get("missed") or []) or "—"
+                task = oc.get("task") or "—"
+                status = oc.get("status") or "no result"
+                kpi = oc.get("kpi") or "—"
+                signal = r.get("signal") or ""
+                lines.append(
+                    f"| {r.get('cwd') or '—'} | {used} | {missed} | {task} | {status} | {kpi} | {signal} |"
+                )
+        else:
+            lines += ["_(no outcome joins — record skill events with a cwd)_"]
+        lines.append("")
+
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -125,11 +206,12 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     h = metrics.skill_health()
+    o = metrics.skill_outcomes()
     if args.json:
-        print(json.dumps(h, indent=2))
+        print(json.dumps({"health": h, "outcomes": o}, indent=2))
         return 0
 
-    md = render_markdown(h)
+    md = render_markdown(h, o)
     print(md)
     if args.write:
         REPORT.write_text(md, encoding="utf-8")
