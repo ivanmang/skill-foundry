@@ -18,7 +18,7 @@ owner: skill-foundry
 
 **When:** SoftLib/CCE MicroAPI or VMI PTO-DSL absmax/reduce work for a named **gold G**; or rewriting ANALYSIS that claims SIMD SoT per G.
 
-**Companions:** `tilelanggym-st-semantics-gate`; `tilelanggym-reduce-dual-issue-recipes`; `tilelanggym-vmi-gmap-close`; **`tilelanggym-softlib-simt-schedule`** for SoftLib SIMT (Harness §20).
+**Companions:** `tilelanggym-semantics-gate`; `npu-reduce-recipes`; `tilelanggym-vmi-gmap`; **`tilelanggym-softlib-simt`** for SoftLib SIMT (Harness §20).
 
 ## Goal
 
@@ -29,7 +29,7 @@ For **each** gold G, find the **most optimized** SIMD version under Aims — usu
 | Track | Policy |
 |-------|--------|
 | **SoftLib / CCE MicroAPI (SIMD)** | **Optional (t646)** when VMI already best. |
-| **SoftLib SIMT (A5)** | **Required finish or honest blocker.** Follow **`tilelanggym-softlib-simt-schedule`** / Harness §20. |
+| **SoftLib SIMT (A5)** | **Required finish or honest blocker.** Follow **`tilelanggym-softlib-simt`** / Harness §20. |
 | **Do not conflate** | CCE optional ≠ SIMT waived; within-group contig ≠ warp-redux SoT. |
 
 ## Reduce-axis → opcode (Harness §22 — first pick)
