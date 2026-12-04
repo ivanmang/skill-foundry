@@ -18,8 +18,9 @@ You'll get an acknowledgement, and a fix + disclosure once confirmed.
 
 ## Out of scope
 
-- The bundled skill corpus (`.claude/skills/`) is *content* — imported skills and
-  illustrative examples; report issues against the relevant upstream instead.
+- Functional bugs in the bundled skill corpus (`.claude/skills/`) are content
+  from imported skills and illustrative examples; report those against the
+  relevant upstream. Credentials committed in that tree are in scope.
 
 ## Credential hygiene
 
@@ -27,5 +28,8 @@ You'll get an acknowledgement, and a fix + disclosure once confirmed.
   external non-GitHub-origin repos) and the mirror deploy key
   belong in the gitignored `env.sh` / GitHub Actions secrets — **never committed**.
 - The `promote`/`promote-skill` no-secrets gate rejects committed credentials.
+- gitleaks (`.github/workflows/secret-scan.yml`) scans the skill corpus under
+  `.claude/skills/`. The allowlist is only the detector source
+  (`skill_foundry/lib/gates.py`) and demo fixtures.
 - The CI mirror uses a dedicated SSH deploy key (`GITCODE_DEPLOY_KEY`), never a
   personal account key.
