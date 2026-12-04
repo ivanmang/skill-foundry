@@ -129,7 +129,10 @@ def _first_sentence(desc: str, limit: int = 160) -> str:
 
 
 def _build_index(skills: list[dict]) -> str:
-    published = [s for s in skills if s["status"] == "published"]
+    published = [s for s in skills if s["status"] == "published" and is_discoverable(s)]
+    retired = [
+        s for s in skills if s["status"] == "published" and not is_discoverable(s)
+    ]
     entries = [s for s in published if s["entry"]]
     by_cat: dict[str, list[dict]] = {}
     for s in published:
@@ -176,6 +179,18 @@ def _build_index(skills: list[dict]) -> str:
             )
         lines.append("")
 
+    if retired:
+        lines += [
+            "## Retired",
+            "",
+            "Hidden from default search, install, and entry points. "
+            "Load by name, or list them with `--maturity deprecated`.",
+            "",
+        ]
+        for s in retired:
+            lines.append(f"- `{s['name']}`")
+        lines.append("")
+
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -212,8 +227,13 @@ def _skill_filter(
     return True
 
 
+def is_discoverable(skill: dict) -> bool:
+    """Deprecated skills stay in the repo but leave the default catalog."""
+    return skill.get("maturity") != "deprecated"
+
+
 def _published_count(skills: list[dict]) -> int:
-    return sum(1 for s in skills if s["status"] == "published")
+    return sum(1 for s in skills if s["status"] == "published" and is_discoverable(s))
 
 
 def _sync_readme_count(skills: list[dict]) -> None:
@@ -457,6 +477,11 @@ def main(argv: list[str] | None = None) -> int:
         "--maturity", default=None, help="Filter by maturity (ready|draft|deprecated)."
     )
     ap.add_argument(
+        "--include-deprecated",
+        action="store_true",
+        help="Include maturity: deprecated skills in list/search (hidden by default).",
+    )
+    ap.add_argument(
         "--scope",
         choices=["core", "all"],
         default=None,
@@ -565,6 +590,8 @@ def main(argv: list[str] | None = None) -> int:
             args.owner,
         )
     ]
+    if args.maturity != "deprecated" and not args.include_deprecated:
+        skills = [s for s in skills if is_discoverable(s)]
     if args.inbox:
         skills = [s for s in skills if s["status"] == "draft"]
 
@@ -587,6 +614,7 @@ def main(argv: list[str] | None = None) -> int:
         or args.owner
         or args.maturity
         or args.entry
+        or args.include_deprecated
     )
     if sys.stdin.isatty() and not args.json and not args.inbox and not filtered:
         return _browse_interactive(skills)

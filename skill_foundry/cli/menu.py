@@ -55,7 +55,7 @@ def _counts() -> tuple[int, int, int]:
     from skill_foundry.paths import ROOT
 
     sk = skills_cli.collect()
-    published = sum(1 for s in sk if s["status"] == "published")
+    published = skills_cli._published_count(sk)
     drafts = sum(1 for s in sk if s["status"] == "draft")
     pending = 0
     lr = ROOT / "learnings" / "recent.md"
