@@ -23,6 +23,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # gates --ci diffs this commit against origin/main. A depth-1 checkout
+          # has no base, so the add-only and size gates would see an empty diff.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

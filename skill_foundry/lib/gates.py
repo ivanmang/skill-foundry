@@ -2,7 +2,8 @@
 
 Enforced invariants (make every promotion safe):
   - **add-only**: a promotion only *adds* to the shared corpus; it never removes
-    or modifies an existing check.
+    or modifies an existing check. The one exception is retirement: replacing
+    `maturity` with `deprecated`, and no other removed line.
   - **no secrets**: token / private-key patterns are rejected.
   - **size cap**: diffs stay small and reviewable.
   - **Agent Skills spec**: promote-skill validates the new SKILL.md.
@@ -35,17 +36,61 @@ SECRET_PATTERNS = [
 
 MAX_DIFF_LINES = 500
 
+# Retiring a skill is the one edit that may replace a line: `maturity: ready`
+# (or draft) becomes `maturity: deprecated`. Every other removal stays blocked.
+_MATURITY_LINE = re.compile(r"^maturity:\s*['\"]?([A-Za-z0-9_-]+)['\"]?\s*$")
+
 
 def unified_diff(old: str, new: str) -> list[str]:
     return list(difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm=""))
 
 
+def _maturity_value(body: str) -> str | None:
+    match = _MATURITY_LINE.match(body.strip())
+    return match.group(1).lower() if match else None
+
+
+def _is_retirement(removed: list[str], added: list[str]) -> bool:
+    """True when the diff only retires a skill (maturity → deprecated)."""
+    if not removed or not any(_maturity_value(body) == "deprecated" for body in added):
+        return False
+    for body in removed:
+        value = _maturity_value(body)
+        if value is None or value == "deprecated":
+            return False
+    return True
+
+
+def _diff_bodies(diff_text: str) -> tuple[list[str], list[str]]:
+    removed: list[str] = []
+    added: list[str] = []
+    for line in diff_text.splitlines():
+        if (
+            line.startswith("+++")
+            or line.startswith("---")
+            or line.startswith("@@")
+            or line.startswith("diff ")
+        ):
+            continue
+        if line.startswith("+"):
+            added.append(line[1:].strip())
+        elif line.startswith("-"):
+            body = line[1:].strip()
+            if body:
+                removed.append(body)
+    return removed, added
+
+
+def add_only_violations(diff_text: str) -> list[str]:
+    """Removed lines in a unified diff, except a maturity retirement."""
+    removed, added = _diff_bodies(diff_text)
+    if _is_retirement(removed, added):
+        return []
+    return [f"removed/modified line: {body[:80]}" for body in removed]
+
+
 def check_add_only(old: str, new: str) -> list[str]:
-    violations = []
-    for line in unified_diff(old, new):
-        if line.startswith("-") and not line.startswith("---"):
-            violations.append(f"removed/modified line: {line[1:].strip()[:80]}")
-    return violations
+    return add_only_violations("\n".join(unified_diff(old, new)))
 
 
 def check_secrets(text: str) -> list[str]:
@@ -57,15 +102,23 @@ def check_secrets(text: str) -> list[str]:
     return violations
 
 
-def check_size(old: str, new: str, max_lines: int = MAX_DIFF_LINES) -> list[str]:
-    added = sum(
+def added_line_count(diff_text: str) -> int:
+    return sum(
         1
-        for line in unified_diff(old, new)
+        for line in diff_text.splitlines()
         if line.startswith("+") and not line.startswith("+++")
     )
+
+
+def check_size_text(diff_text: str, max_lines: int = MAX_DIFF_LINES) -> list[str]:
+    added = added_line_count(diff_text)
     if added > max_lines:
         return [f"diff adds {added} lines (max {max_lines})"]
     return []
+
+
+def check_size(old: str, new: str, max_lines: int = MAX_DIFF_LINES) -> list[str]:
+    return check_size_text("\n".join(unified_diff(old, new)), max_lines)
 
 
 def check_skill_spec(folder: Path) -> list[str]:
@@ -90,8 +143,8 @@ def gate(
 def ci_check(base: str = "origin/main") -> list[str]:
     """Gate the current branch's diff vs <base> (for the CI/PR gate).
 
-    If <base> can't be resolved (no fetch), the add-only diff is skipped — the
-    spec and secret checks still run on the working tree.
+    If <base> can't be resolved (no fetch), the diff is empty, so add-only,
+    secrets, and size see nothing. The spec checks still run on the working tree.
     """
     violations: list[str] = []
     diff = ""
@@ -111,10 +164,10 @@ def ci_check(base: str = "origin/main") -> list[str]:
     )
     if r.returncode == 0:
         diff = r.stdout
-    for line in diff.splitlines():
-        if line.startswith("-") and not line.startswith("---") and line[1:].strip():
-            violations.append(f"removed/modified line: {line[1:].strip()[:80]}")
+    # Same mechanical gates as promote: add-only (retirement excepted), secrets, size.
+    violations += add_only_violations(diff)
     violations += check_secrets(diff)
+    violations += check_size_text(diff)
     skills_dir = ROOT / ".claude" / "skills"
     for d in sorted(skills_dir.iterdir()):
         if d.is_dir() and not d.name.startswith("."):

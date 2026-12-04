@@ -57,28 +57,29 @@ def agent_skill_names(parent: Path) -> list[str]:
 
 
 def select_dirs(args) -> list[Path]:
-    """Return the skill dirs matching the selection flags (all when none)."""
+    """Return skill dirs matching the selection flags.
+
+    With no maturity filter, ``deprecated`` skills are omitted.
+    """
     dirs: list[Path] = []
-    need_fm = bool(
-        args.origin or args.category or args.entry or args.maturity or args.owner
-    )
     for sd in sorted(SKILLS.iterdir()):
         sm = sd / "SKILL.md"
         if not sd.is_dir() or not sm.exists():
             continue
-        if need_fm:
-            fm, _err = validate_skills.parse_frontmatter(
-                sm.read_text(encoding="utf-8", errors="replace")
-            )
-        else:
-            fm = {}
+        fm, _err = validate_skills.parse_frontmatter(
+            sm.read_text(encoding="utf-8", errors="replace")
+        )
+        maturity = (fm.get("maturity") or "ready").strip()
         if args.name and sd.name not in args.name:
             continue
         if args.origin and (fm.get("origin") or "").strip() != args.origin:
             continue
         if args.owner and (fm.get("owner") or "").strip() != args.owner:
             continue
-        if args.maturity and (fm.get("maturity") or "ready").strip() != args.maturity:
+        if args.maturity:
+            if maturity != args.maturity:
+                continue
+        elif maturity == "deprecated":
             continue
         if args.category and (fm.get("category") or "").strip() != args.category:
             continue
