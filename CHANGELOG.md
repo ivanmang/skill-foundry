@@ -25,6 +25,8 @@ All notable changes to skill-foundry are documented here, following
 - `config/fleet.json` — fleet hosts + MCP endpoint.
 
 ### Fixed
+- Secret scan covers the skill corpus. `.gitleaks.toml` extends the default
+  gitleaks rules and no longer allowlists `.claude/`.
 - `pip install -e .` (added `setup.py` shim + `wheel` build requirement).
 - 36 mypy type errors across 9 files (drive type check to zero).
 - parse_gtest multi-binary overwrite + crash counting (now unit-tested).
