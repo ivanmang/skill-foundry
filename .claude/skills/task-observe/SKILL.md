@@ -4,8 +4,8 @@ description: >
   Record skill usage and human interventions so the skill-health loop can see
   which skills were used, which were missing, and why a human had to step in.
   MUST use at task start and whenever loading a skill, searching for a skill, or
-  logging a correction: load skills via `./harness skills load <name>` (never a
-  bare file read) and search via `./harness skills --search <intent>` so the
+  logging a correction: load skills via `./harness skills load <name> --why "…"`
+  (never a bare file read) and search via `./harness skills --search <intent> --why "…"` so the
   usage lands in .cache/metrics.jsonl and shows up in docs/SKILL_HEALTH.md.
 license: CANN Open Software License Agreement Version 2.0
 compatibility: Requires python3 and a skill-foundry checkout (the ./harness CLI).
@@ -33,19 +33,34 @@ produces no telemetry.
 Instead of `read .claude/skills/<name>/SKILL.md`, run:
 
 ```bash
-./harness skills load <name>
+./harness skills load <name> --why "<why I am loading this skill>" [--trigger <t>] [--task <id>]
 ```
 
-This prints the SKILL.md **and** records a `skill.load` event. If it prints
-`skill '<name>' not found`, that is a `skill.load` miss — a missing-skill signal.
+`--why` is **required** (one line of routing reasoning; the CLI exits 2 without
+it). `--trigger` classifies how the skill was chosen; `--task <id>` tags the load
+with a task id (e.g. `tilelangGym/sv8`) so `routing-report` can join it to that
+task's outcome.
+
+| trigger | use when |
+|---|---|
+| `agent-proactive` | the agent picked the skill on its own with no prior search |
+| `searched-then-loaded` | a `skills --search` route led to this load |
+| `composed-by-skill` | the skill is a dependency named by another skill (e.g. an "Composes" list) |
+| `user-typed` | the user explicitly asked for the skill (`/skill:<name>` or typed load) |
+
+If the loader prints `skill '<name>' not found`, that is a `skill.load` miss — a
+missing-skill signal.
 
 ### 2. SEARCH — when no skill obviously matches (or to confirm routing)
 
 ```bash
-./harness skills --search "<intent>"
+./harness skills --search "<intent>" --why "<why I am searching this>" [--task <id>]
 ```
 
-Zero hits records a missing-skill (gap) signal; the output is your routing aid.
+`--why` is **required**. Zero hits records a missing-skill (gap) signal; the
+output is your routing aid. The `--why` one-liner is recorded on the
+`skill.search` event as `reason` (the agent's thinking behind the query — see
+SKILL_HEALTH.md "Search reasoning").
 
 ### 3. INTERVENE — when a human corrects you
 
@@ -73,4 +88,8 @@ either the command runs or it doesn't.
 ## Output
 
 - `.cache/metrics.jsonl` events: `skill.load`, `skill.search`, `intervention`
+- `skill.load` carries `reason` (from `--why`), `trigger` (from `--trigger`), and `task` (from `--task`)
+- `skill.search` carries `reason` (from `--why`) and `task` (from `--task`)
 - readable via `python3 -m skill_foundry.workflow.coverage [--write]`
+  → `docs/SKILL_HEALTH.md` now includes a "Routing trace" table (skill · trigger ·
+  reasoning) — this is the machine-readable source for the routing flowchart.

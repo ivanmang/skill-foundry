@@ -18,7 +18,7 @@ owner: skill-foundry
 
 **When:** Statusing or closing per-G SIMD mapping sweeps (MB-SV6-VMI-Gmap, MB-SV7-VMI-Gmap, SoftLib Gmap, Nx1 outer VMAX sweep, similar).
 
-**Companions:** `tilelanggym-st-semantics-gate`; `tilelanggym-simd-per-g-mapping`; `tilelanggym-reduce-dual-issue-recipes`.
+**Companions:** `tilelanggym-semantics-gate`; `tilelanggym-simd-per-g-mapping`; `npu-reduce-recipes`.
 
 ## Success vs stop (Lok 2026-10-26)
 
@@ -99,7 +99,7 @@ Before calling a live el/cyc a **regression** (or a new superseding SoT) vs a di
 
 If any differ → keep **both** numbers with caveat / `era=`; do **not** silently overwrite dig SoT. Prefer COMPARE template VMI delta section.
 
-**Clean regress:** KPI number paste into the runner may stay COMPARE N/A, but still run this checklist as **motif/era coverage** (tag names + era/abs-path/shape) before DONE — see `tilelanggym-st-explore-from-prompt` Motif seed / Coverage COMPARE.
+**Clean regress:** KPI number paste into the runner may stay COMPARE N/A, but still run this checklist as **motif/era coverage** (tag names + era/abs-path/shape) before DONE — see `tilelanggym-st-explore` Motif seed / Coverage COMPARE.
 
 ## DONE / PARTIAL / loop guards
 

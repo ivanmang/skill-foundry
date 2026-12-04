@@ -22,8 +22,8 @@ owner: skill-foundry
 **Role:** SoftLib/ST improve-loop conductor for the **tilelangGym** target.
 Harness L0–L9 = knowledge; this skill owns order, Motif ladder, Done-bar, TRACE.
 
-**Composes:** 	ilelanggym-semantics-gate · 	ilelanggym-softlib-simt ·
-	ilelanggym-vmi-gmap · 	ilelanggym-simd-per-g-mapping · 	ilelanggym-st-report
+**Composes:** 	tilelanggym-semantics-gate · 	tilelanggym-softlib-simt ·
+	tilelanggym-vmi-gmap · 	tilelanggym-simd-per-g-mapping · 	tilelanggym-st-report
 
 Machine-readable suites: `config/suites.json` → target `tilelangGym`.
 Gate (no multi-hour opencode):
