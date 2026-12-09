@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install "ruff==0.15.0"
+      - run: pip install -e . "ruff==0.15.0"
       - name: Run canonical self-check
         run: ./skill_foundry/cli/selfcheck.sh
 
@@ -113,6 +113,6 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install coverage
+      - run: pip install -e . coverage
       - run: coverage run -m unittest discover -s tests
       - run: coverage report --skip-covered
