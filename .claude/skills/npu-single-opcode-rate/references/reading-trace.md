@@ -12,7 +12,7 @@ Examples: `SIMT_LDS`, `SIMT_FDIV_I`, `SIMT_REDUX`, `RV_VMUL`.
 
 A **schedule** (load-4, dual-drain, keep, paint, …) is not an instruction. Do
 not create a single-op / uarch section named after a schedule. Schedules belong
-in the case layout and sweep tables (`skill:tilelanggym-st-report`).
+in the case layout and sweep tables.
 
 The kernel **working best cell** (breakdown / running IPC) is not the same as
 the single-op **chart thread count** (usually 256). Charts still go at the chart
@@ -165,4 +165,4 @@ Read the opcode encoding in the trace when the source is not clear.
 Busy-union pairing: `../scripts/op-busy-cycles.py`. Runnable single-opcode CCE
 Schedules and the ladder that pushes them to their best line: the op-burst skill
 (`skill:npu-op-burst`). Inside an ST study, write the study to
-`<note-dir>/simt-uarch/simt-uarch.md` (`skill:tilelanggym-st-explore`).
+`<note-dir>/simt-uarch/simt-uarch.md`.

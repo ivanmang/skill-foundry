@@ -33,12 +33,12 @@ Write a **separate** case file next to `ANALYSIS.md`:
 ```
 
 Name the file from the case folder the user named for the note. Do **not** embed
-this model as a subsection of `ANALYSIS.md` (`skill:tilelanggym-st-report`).
+this model as a subsection of `ANALYSIS.md`.
 Point to the file from `ANALYSIS.md` in one line when it exists.
 
 Use the **working best cell** from the ST study (shape / schedule / threads) as
 the stock cell for the whole note, unless the user names another cell. The stock
-cell is chosen one of two ways (decided in ask-first, `skill:tilelanggym-st-explore`):
+cell is chosen one of two ways (decided in ask-first):
 
 1. **The user names the case** — shape and threads they want to study.
 2. **The agent proposes** — compute the theoretical sum (§2) at each power-of-2
@@ -206,4 +206,3 @@ re-run that operator's burst ladder**, then restate the model.
 - `skill:npu-op-burst` — the per-opcode lines the model sums.
 - `skill:npu-single-opcode-rate` — busy-union + charts.
 - `skill:npu-i-cache-stall` — warm VF[1] on multi-launch cases.
-- `skill:tilelanggym-st-report` — the note the theoretical file sits beside.
