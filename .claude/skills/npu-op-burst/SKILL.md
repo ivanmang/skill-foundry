@@ -118,8 +118,7 @@ For each **opcode** section (not a case schedule name):
 
 Do not draw charts for 128 and 256 of the same Schedule. Multi-thread evidence
 belongs in the table; the figure is the chart-thread picture. In an ST study
-this chart thread is independent of the kernel **working best cell**
-(`skill:tilelanggym-st-report`).
+this chart thread is independent of the kernel **working best cell**.
 
 ## Thread-sensitivity table
 
@@ -189,4 +188,3 @@ None — compile the `.asc` with `bisheng` and record with `npusim` per
   measured constants, write/refuse, and compile params.
 - `skill:npu-single-opcode-rate` — the trace-pairing + busy-union method.
 - `skill:npu-cce-run` — compile / launch / decode a `.asc` body.
-- `skill:tilelanggym-st-report` — where single-op Schedules live in an ST note.

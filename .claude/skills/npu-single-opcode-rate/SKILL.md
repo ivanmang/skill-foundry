@@ -90,8 +90,7 @@ the N-th VF launch (0-based). Windowing, row rules, and the IPC line:
 
 The single-op **chart thread count** (usually **256**) is where you draw the
 IPC + warps figures — it is independent of the kernel's **working best cell**.
-Do not skip single-op charts because the kernel cell is not 256. Note layout:
-`skill:tilelanggym-st-report`.
+Do not skip single-op charts because the kernel cell is not 256.
 
 ## Accelerator
 
@@ -124,4 +123,3 @@ harness verb for this; run the scripts directly.
   load vs an arithmetic op, thread sweep, dtype matching.
 - `references/instr-ipc.md` — the figure method (windowing, rows, IPC line, `--vf`).
 - `skill:npu-perf-method` — estimate-first roofline / resource budget.
-- `skill:tilelanggym-st-report` — where the uarch study is written in an ST note.
