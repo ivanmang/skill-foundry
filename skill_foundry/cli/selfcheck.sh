@@ -25,6 +25,12 @@ ruff format --check .
 echo "== skill spec conformance (strict: repo metadata required) =="
 python3 -m skill_foundry.lib.validate_skills --strict
 
+echo "== promotion gates (add-only · secrets · size · spec) =="
+python3 -m skill_foundry.lib.gates --ci
+
+echo "== skill trigger gate =="
+python3 -m skill_foundry.lib.trigger_gate
+
 echo "== catalog + skills index fresh =="
 ./harness skills --check
 

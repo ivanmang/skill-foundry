@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import argparse
 import subprocess
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from skill_foundry.paths import ROOT
 from skill_foundry.cli import skills as skills_cli
@@ -40,6 +43,7 @@ class SkillsCliSurfaceTest(unittest.TestCase):
             "--json",
             "--dry-run",
             "--mine",
+            "--include-deprecated",
         ):
             self.assertIn(flag, help_text, f"missing {flag}")
 
@@ -84,6 +88,53 @@ class InstallSelectionTest(unittest.TestCase):
     def test_name_selects_single_skill(self):
         dirs = install_skills.select_dirs(self._args(name=["pto-isa"]))
         self.assertEqual([d.name for d in dirs], ["pto-isa"])
+
+    def test_deprecated_is_omitted_unless_requested(self):
+        root = Path(tempfile.mkdtemp())
+
+        def write(name: str, maturity: str) -> None:
+            folder = root / name
+            folder.mkdir()
+            (folder / "SKILL.md").write_text(
+                f"---\nname: {name}\ndescription: d\nmaturity: {maturity}\n---\n",
+                encoding="utf-8",
+            )
+
+        write("live-skill", "ready")
+        write("old-skill", "deprecated")
+        with mock.patch.object(install_skills, "SKILLS", root):
+            live = [p.name for p in install_skills.select_dirs(self._args())]
+            retired = [
+                p.name
+                for p in install_skills.select_dirs(self._args(maturity="deprecated"))
+            ]
+        self.assertEqual(live, ["live-skill"])
+        self.assertEqual(retired, ["old-skill"])
+
+
+class CatalogShrinkTest(unittest.TestCase):
+    def _skill(self, name, maturity, entry=False):
+        return {
+            "name": name,
+            "description": f"Use when working on {name}.",
+            "category": "demo",
+            "entry": entry,
+            "stages": [],
+            "owner": "skill-foundry",
+            "maturity": maturity,
+            "status": "published",
+        }
+
+    def test_index_and_count_drop_deprecated(self):
+        live = self._skill("live-skill", "ready", entry=True)
+        old = self._skill("old-skill", "deprecated", entry=True)
+        text = skills_cli._build_index([live, old])
+        self.assertIn("1 skills · 1 entry points", text)
+        self.assertIn("### live-skill", text)
+        self.assertNotIn("### old-skill", text)
+        self.assertIn("## Retired", text)
+        self.assertIn("`old-skill`", text)
+        self.assertEqual(skills_cli._published_count([live, old]), 1)
 
 
 class KeywordsSearchTest(unittest.TestCase):

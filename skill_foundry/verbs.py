@@ -137,6 +137,8 @@ List/search skills (published .claude/skills/ + drafts hub/inbox/).
   --origin    filter by exact origin (native | cannbot)
   --owner     filter by exact owner (skill-foundry | cannbot)
   --maturity  filter by maturity (ready | draft | deprecated)
+  --include-deprecated
+              list/search skills that maturity: deprecated hides by default
   --name      only this skill (repeatable; --install/--uninstall)
   --scope     preset: 'core' = the owned (origin: native) skills
   --entry     entry points only

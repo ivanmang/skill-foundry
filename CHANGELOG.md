@@ -25,6 +25,12 @@ All notable changes to skill-foundry are documented here, following
 - `config/fleet.json` — fleet hosts + MCP endpoint.
 
 ### Fixed
+- Discovery hides `maturity: deprecated` skills (search, install, index, README
+  count). Promotion may replace a maturity line with `deprecated` and no other
+  removal. The CI diff now runs the same add-only, secret, and 500-line size
+  gates as promote, and each discoverable skill must fire alone on its name.
+- Secret scan covers the skill corpus. `.gitleaks.toml` extends the default
+  gitleaks rules and no longer allowlists `.claude/`.
 - `pip install -e .` (added `setup.py` shim + `wheel` build requirement).
 - 36 mypy type errors across 9 files (drive type check to zero).
 - parse_gtest multi-binary overwrite + crash counting (now unit-tested).
