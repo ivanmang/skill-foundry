@@ -36,7 +36,10 @@ class RoutingReportBuildTest(unittest.TestCase):
             node / "arms.yaml",
             "st: sv8\nspine:\n  - id: a\n  - id: b\ntrail:\n  - id: trail-skill\n",
         )
-        _write(node / "gaps.md", "# gaps\n\n## Open gaps\n\n- **a**: missing mid_in_el_cyc\n")
+        _write(
+            node / "gaps.md",
+            "# gaps\n\n## Open gaps\n\n- **a**: missing mid_in_el_cyc\n",
+        )
         return repo
 
     def _emit(self, mf: Path, event: dict) -> None:
@@ -47,8 +50,24 @@ class RoutingReportBuildTest(unittest.TestCase):
         repo = self._repo("a\tx\t1\t1.0\tPASS\nb\ty\t2\t2.0\tPASS\n")
         mf = Path(tempfile.mkdtemp()) / "m.jsonl"
         metrics.METRICS_FILE = mf
-        self._emit(mf, {"event": "skill.load", "skill": "x-skill", "found": True, "session": "AAA"})
-        self._emit(mf, {"event": "skill.load", "skill": "y-skill", "found": True, "session": "BBB"})
+        self._emit(
+            mf,
+            {
+                "event": "skill.load",
+                "skill": "x-skill",
+                "found": True,
+                "session": "AAA",
+            },
+        )
+        self._emit(
+            mf,
+            {
+                "event": "skill.load",
+                "skill": "y-skill",
+                "found": True,
+                "session": "BBB",
+            },
+        )
 
         d = routing_report.build("AAA", st="sv8", repo=repo)
         self.assertEqual([u["skill"] for u in d["skills_used"]], ["x-skill"])
@@ -61,7 +80,10 @@ class RoutingReportBuildTest(unittest.TestCase):
         repo = self._repo("a\tx\t1\t1.0\tFAIL\n")
         mf = Path(tempfile.mkdtemp()) / "m.jsonl"
         metrics.METRICS_FILE = mf
-        self._emit(mf, {"event": "skill.load", "skill": "x-skill", "found": True, "session": "S"})
+        self._emit(
+            mf,
+            {"event": "skill.load", "skill": "x-skill", "found": True, "session": "S"},
+        )
 
         d = routing_report.build("S", st="sv8", repo=repo)
         self.assertEqual(d["at_a_glance"]["status"], "FAIL")
@@ -71,7 +93,9 @@ class RoutingReportBuildTest(unittest.TestCase):
         repo = self._repo("a\tx\t1\t1.0\tFAIL\n")
         mf = Path(tempfile.mkdtemp()) / "m.jsonl"
         metrics.METRICS_FILE = mf
-        self._emit(mf, {"event": "skill.search", "query": "roller", "hits": 0, "session": "S"})
+        self._emit(
+            mf, {"event": "skill.search", "query": "roller", "hits": 0, "session": "S"}
+        )
 
         d = routing_report.build("S", st="sv8", repo=repo)
         self.assertEqual(d["at_a_glance"]["signal"], "missing_skill")
@@ -79,7 +103,9 @@ class RoutingReportBuildTest(unittest.TestCase):
 
     def test_generic_cwd_outcome(self):
         cwd = Path(tempfile.mkdtemp())
-        _write(cwd / "RESULT.tsv", "arm\tcompile\tgold\tel_per_cyc\nx\tFAIL\tFAIL\t0.5\n")
+        _write(
+            cwd / "RESULT.tsv", "arm\tcompile\tgold\tel_per_cyc\nx\tFAIL\tFAIL\t0.5\n"
+        )
         mf = Path(tempfile.mkdtemp()) / "m.jsonl"
         metrics.METRICS_FILE = mf
         self._emit(
@@ -101,11 +127,32 @@ class RoutingReportBuildTest(unittest.TestCase):
     def test_task_scoping_for_st(self):
         # sp6 spine + two task-tagged loads (sp6 vs sv8); --st sp6 must pick sp6's.
         repo = Path(tempfile.mkdtemp())
-        _write(repo / "benches" / "sp6" / "report" / "SUMMARY.tsv", "arm\tstatus\nsp6arm\tPASS\n")
+        _write(
+            repo / "benches" / "sp6" / "report" / "SUMMARY.tsv",
+            "arm\tstatus\nsp6arm\tPASS\n",
+        )
         mf = Path(tempfile.mkdtemp()) / "m.jsonl"
         metrics.METRICS_FILE = mf
-        self._emit(mf, {"event": "skill.load", "skill": "sp6-skill", "found": True, "session": "S", "task": "tilelangGym/sp6"})
-        self._emit(mf, {"event": "skill.load", "skill": "sv8-skill", "found": True, "session": "S", "task": "tilelangGym/sv8"})
+        self._emit(
+            mf,
+            {
+                "event": "skill.load",
+                "skill": "sp6-skill",
+                "found": True,
+                "session": "S",
+                "task": "tilelangGym/sp6",
+            },
+        )
+        self._emit(
+            mf,
+            {
+                "event": "skill.load",
+                "skill": "sv8-skill",
+                "found": True,
+                "session": "S",
+                "task": "tilelangGym/sv8",
+            },
+        )
 
         d = routing_report.build("S", st="sp6", repo=repo)
         self.assertEqual([u["skill"] for u in d["skills_used"]], ["sp6-skill"])
@@ -114,7 +161,10 @@ class RoutingReportBuildTest(unittest.TestCase):
         repo = self._repo("a\tx\t1\t1.0\tPASS\n")
         mf = Path(tempfile.mkdtemp()) / "m.jsonl"
         metrics.METRICS_FILE = mf
-        self._emit(mf, {"event": "skill.load", "skill": "x-skill", "found": True, "session": "S"})
+        self._emit(
+            mf,
+            {"event": "skill.load", "skill": "x-skill", "found": True, "session": "S"},
+        )
 
         d = routing_report.build("S", st="sv8", repo=repo)
         notes = "## Why rejected\n\n- `block-scale` — wrong math\n"

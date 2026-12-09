@@ -343,7 +343,9 @@ def skill_health() -> dict[str, Any]:
     }
 
 
-def _outcome_signal(outcome: dict[str, Any] | None, loaded: list[str], missed: list[str]) -> str:
+def _outcome_signal(
+    outcome: dict[str, Any] | None, loaded: list[str], missed: list[str]
+) -> str:
     """FAIL→missing-skill / wrong-skill signal per docs/skill-outcome-join.md.
 
     A loaded skill counts as "used"; a zero-hit search / load-miss counts as

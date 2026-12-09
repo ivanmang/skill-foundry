@@ -60,7 +60,9 @@ def _run(*argv: str) -> str:
 
 
 @mcp.tool()
-def skills_list(search: str = "", inbox: bool = False, why: str = "", task: str = "") -> str:
+def skills_list(
+    search: str = "", inbox: bool = False, why: str = "", task: str = ""
+) -> str:
     """List/search skills. Set inbox=true for pending drafts only.
 
     why: optional one-line reasoning behind the search (recorded in telemetry).
@@ -89,10 +91,24 @@ def skills_load(name: str, why: str = "", trigger: str = "", task: str = "") -> 
     """
     found = loader.skill_body(name)
     if found is None:
-        metrics.skill_load(name, via="mcp", found=False, reason=why or None, trigger=trigger or None, task=task or None)
+        metrics.skill_load(
+            name,
+            via="mcp",
+            found=False,
+            reason=why or None,
+            trigger=trigger or None,
+            task=task or None,
+        )
         return f"skill '{name}' not found"
     body, refs = found
-    metrics.skill_load(name, via="mcp", found=True, reason=why or None, trigger=trigger or None, task=task or None)
+    metrics.skill_load(
+        name,
+        via="mcp",
+        found=True,
+        reason=why or None,
+        trigger=trigger or None,
+        task=task or None,
+    )
     return loader.render_loaded(body, refs)
 
 

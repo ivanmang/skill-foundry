@@ -25,7 +25,6 @@ import argparse
 import json
 import os
 import re
-import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -317,17 +316,27 @@ def build(session_path: Path | None) -> dict:
                     if e.get("found") is False:
                         missed.append(f"`{e['skill']}` — load miss (not found)")
                         miss_records.append(
-                            {"signal": "load", "name": e["skill"], "reason": e.get("reason"), "prompt": idx}
+                            {
+                                "signal": "load",
+                                "name": e["skill"],
+                                "reason": e.get("reason"),
+                                "prompt": idx,
+                            }
                         )
                     else:
                         used.setdefault(e["skill"], "load")
             elif e["event"] == "skill.search":
                 if e.get("hits") == 0 and e.get("query"):
                     reason = e.get("reason")
-                    tail = f" — \"{reason}\"" if reason else ""
+                    tail = f' — "{reason}"' if reason else ""
                     missed.append(f"`{e['query']}` — 0-hit search (gap){tail}")
                     miss_records.append(
-                        {"signal": "search", "query": e["query"], "reason": reason, "prompt": idx}
+                        {
+                            "signal": "search",
+                            "query": e["query"],
+                            "reason": reason,
+                            "prompt": idx,
+                        }
                     )
         # drop the raw lists we no longer need on the wire
         for key in ("touches", "events"):
@@ -393,7 +402,9 @@ def render_markdown(data: dict, only_prompt: int | None = None) -> str:
     ]
 
     selected = (
-        [prompts[only_prompt - 1]] if only_prompt and 0 < only_prompt <= len(prompts) else prompts
+        [prompts[only_prompt - 1]]
+        if only_prompt and 0 < only_prompt <= len(prompts)
+        else prompts
     )
     for i, p in enumerate(selected, start=(only_prompt or 1)):
         first = p["text"].strip().splitlines()[0]
@@ -411,8 +422,18 @@ def render_markdown(data: dict, only_prompt: int | None = None) -> str:
             for n, b in enumerate(blocks, 1):
                 txt = b["text"].strip()
                 if len(txt) > MAX_THINKING_CHARS:
-                    txt = txt[:MAX_THINKING_CHARS] + f" … (+{len(b['text'])-MAX_THINKING_CHARS:,} chars)"
-                lines += [f"<details><summary>block {n}</summary>", "", txt, "", "</details>", ""]
+                    txt = (
+                        txt[:MAX_THINKING_CHARS]
+                        + f" … (+{len(b['text']) - MAX_THINKING_CHARS:,} chars)"
+                    )
+                lines += [
+                    f"<details><summary>block {n}</summary>",
+                    "",
+                    txt,
+                    "",
+                    "</details>",
+                    "",
+                ]
         else:
             lines += ["**Thinking** — _(none recorded)_", ""]
 
@@ -450,7 +471,9 @@ def main(argv: list[str] | None = None) -> int:
         default=os.environ.get("PI_SESSION_FILE"),
         help="pi session .jsonl (default $PI_SESSION_FILE).",
     )
-    ap.add_argument("--prompt", type=int, default=None, help="Show one prompt (1-indexed).")
+    ap.add_argument(
+        "--prompt", type=int, default=None, help="Show one prompt (1-indexed)."
+    )
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 

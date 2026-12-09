@@ -20,7 +20,6 @@ Supported today (see docs/skill-outcome-join.md):
 from __future__ import annotations
 
 import csv
-import io
 import json
 from pathlib import Path
 from typing import Any
@@ -93,7 +92,12 @@ def _parse_tsv(path: Path) -> dict[str, Any]:
     if any("status" in r for r in rows):
         status = _status([r.get("status") or "" for r in rows])
         kpi = _max_kpi(rows, ("el_cyc",))
-        return {"task": _task_for(path), "status": status, "kpi": kpi, "path": str(path)}
+        return {
+            "task": _task_for(path),
+            "status": status,
+            "kpi": kpi,
+            "path": str(path),
+        }
 
     # tilelangGym RESULT.tsv: `compile` + `gold` PASS/FAIL, `el_per_cyc` kpi.
     if any("compile" in r for r in rows) and any("gold" in r for r in rows):
@@ -101,13 +105,23 @@ def _parse_tsv(path: Path) -> dict[str, Any]:
         for r in rows:
             comp = (r.get("compile") or "").strip().upper()
             gold = (r.get("gold") or "").strip().upper()
-            if not comp or not gold or comp in ("NA", "N/A", "FAIL", "FAIL_OR_BLOCKED") or gold in ("NA", "N/A", "FAIL"):
+            if (
+                not comp
+                or not gold
+                or comp in ("NA", "N/A", "FAIL", "FAIL_OR_BLOCKED")
+                or gold in ("NA", "N/A", "FAIL")
+            ):
                 statuses.append("FAIL")
             else:
                 statuses.append("PASS")
         status = _status(statuses)
         kpi = _max_kpi(rows, ("el_per_cyc", "el_cyc"))
-        return {"task": _task_for(path), "status": status, "kpi": kpi, "path": str(path)}
+        return {
+            "task": _task_for(path),
+            "status": status,
+            "kpi": kpi,
+            "path": str(path),
+        }
 
     return _empty("unrecognized tsv columns")
 
@@ -128,7 +142,9 @@ def _parse_json(path: Path) -> dict[str, Any]:
     status = (summary.get("status") or "").strip().upper() if summary else ""
     if not status:
         cases = data.get("cases") if isinstance(data.get("cases"), list) else []
-        status = _status([(c.get("status") or "") if isinstance(c, dict) else "" for c in cases])
+        status = _status(
+            [(c.get("status") or "") if isinstance(c, dict) else "" for c in cases]
+        )
 
     if status in ("UNKNOWN", ""):
         return _empty("no status in json")
@@ -137,7 +153,11 @@ def _parse_json(path: Path) -> dict[str, Any]:
     if summary:
         total = summary.get("total")
         passed = summary.get("passed")
-        if isinstance(total, (int, float)) and isinstance(passed, (int, float)) and total:
+        if (
+            isinstance(total, (int, float))
+            and isinstance(passed, (int, float))
+            and total
+        ):
             kpi = f"{passed}/{total} pass"
     task = data.get("suite") or data.get("task") or _task_for(path)
     return {"task": str(task), "status": status, "kpi": kpi, "path": str(path)}
@@ -170,18 +190,23 @@ def _candidates(root: Path, max_depth: int = 4) -> list[Path]:
     # Shallow walk covers .../benches/<id>/{RESULT.tsv, report/SUMMARY.tsv} when
     # root is the repo/workspace dir.
     stack = [(root, 0)]
-    seen: set[str] = set()
     while stack:
         d, depth = stack.pop()
         if depth > max_depth:
             continue
         try:
             for child in d.iterdir():
-                if (child.is_symlink() and not child.exists()):
+                if child.is_symlink() and not child.exists():
                     continue
                 if child.is_dir():
                     stack.append((child, depth + 1))
-                elif child.name in ("SUMMARY.tsv", "RESULT.tsv", "run.json", "RESULTS.json", "result.json"):
+                elif child.name in (
+                    "SUMMARY.tsv",
+                    "RESULT.tsv",
+                    "run.json",
+                    "RESULTS.json",
+                    "result.json",
+                ):
                     add(child)
         except OSError:
             continue

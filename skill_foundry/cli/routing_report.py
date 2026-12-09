@@ -89,12 +89,15 @@ def _select_events(
     skill_events = ("skill.load", "skill.search")
     if task:
         base = [
-            e for e in metrics.events()
-            if e.get("event") in skill_events and str(e.get("task") or "").strip() == task
+            e
+            for e in metrics.events()
+            if e.get("event") in skill_events
+            and str(e.get("task") or "").strip() == task
         ]
     elif st:
         base = [
-            e for e in metrics.events()
+            e
+            for e in metrics.events()
             if e.get("event") in skill_events and _task_matches(e.get("task"), st)
         ]
         if not base:
@@ -192,6 +195,8 @@ def _read_trail(repo: Path, st: str) -> list[str]:
 
         data = yaml.safe_load(p.read_text(encoding="utf-8", errors="replace"))
         trail = data.get("trail") if isinstance(data, dict) else []
+        if not isinstance(trail, list):
+            return []
         return [
             str(t.get("id", "")) for t in trail if isinstance(t, dict) and t.get("id")
         ]
@@ -267,7 +272,13 @@ def _spine_outcome(repo: Path, st: str) -> dict:
 def _simple_outcome(oc: dict | None) -> dict:
     """Generic outcome from a result file (single task/status/kpi view)."""
     if not oc:
-        return {"kind": "none", "status": "unknown", "arms": [], "trail": [], "open_gaps": 0}
+        return {
+            "kind": "none",
+            "status": "unknown",
+            "arms": [],
+            "trail": [],
+            "open_gaps": 0,
+        }
     return {
         "kind": "simple",
         "status": (oc.get("status") or "UNKNOWN").upper(),
@@ -394,7 +405,6 @@ def _mermaid(d: dict) -> str:
         lines.append(f'    MISS["missed / gap: {miss}"]')
         lines.append("    ROUTE -.->|0 hits / not found| MISS")
 
-    outcome = d["st_outcome"]
     status = g["status"]
     tail = (" — " + g["signal"]) if g["signal"] else ""
     if used:
@@ -420,7 +430,9 @@ def _catalog_published() -> dict[str, dict[str, str]]:
     return out
 
 
-def _available_not_loaded(loaded: list[dict], composed: list[str]) -> list[tuple[str, str]]:
+def _available_not_loaded(
+    loaded: list[dict], composed: list[str]
+) -> list[tuple[str, str]]:
     """Relevant same-family alternatives the agent did not load (no invented 'why').
 
     Scope to the loaded skills' family prefix (e.g. `tilelanggym-*`) so the table
@@ -470,13 +482,12 @@ def _headline(arms: list[dict]) -> str:
         parts.append(f"best = `{best[1]['arm']}` **{best[1]['el_cyc']}** el/cyc")
     if soft and simd:
         try:
-            a, b = float(soft["el_cyc"]), float(simd["el_cyc"])
-            if b:
-                parts.append(f"SoftLib ÷ SIMD ≈ **{a / b:.2f}×**")
+            soft_el, simd_el = float(soft["el_cyc"]), float(simd["el_cyc"])
+            if simd_el:
+                parts.append(f"SoftLib ÷ SIMD ≈ **{soft_el / simd_el:.2f}×**")
         except (ValueError, TypeError):
             pass
     return " · ".join(parts)
-
 
 
 def render_markdown(d: dict, notes: str | None = None) -> str:
@@ -496,7 +507,7 @@ def render_markdown(d: dict, notes: str | None = None) -> str:
         "| Term | Meaning |",
         "|---|---|",
         "| **loaded** | the agent read the skill's `SKILL.md` and acted on it |",
-        "| **composed** | named by another skill's \"Composes\" list, but not loaded directly |",
+        '| **composed** | named by another skill\'s "Composes" list, but not loaded directly |',
         "| **trigger** | how a skill was chosen: `user-typed` · `agent-proactive` · `searched-then-loaded` · `composed-by-skill` |",
         "| **reason** | the `--why` routing line recorded with each load |",
         "| **miss / gap** | a search with 0 hits, or a load with `found:false` |",
@@ -688,7 +699,9 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Scope skill events to a task id tag (e.g. tilelangGym/sv8).",
     )
-    ap.add_argument("--repo", default=None, help="tilelangGym repo root (default: auto).")
+    ap.add_argument(
+        "--repo", default=None, help="tilelangGym repo root (default: auto)."
+    )
     ap.add_argument(
         "--session",
         default=None,
@@ -717,8 +730,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(data, indent=2, ensure_ascii=False))
         return 0
 
-    slug = args.st or args.task or (
-        Path(args.cwd).name if args.cwd else (session or "task")
+    slug = (
+        args.st
+        or args.task
+        or (Path(args.cwd).name if args.cwd else (session or "task"))
     )
     slug = re.sub(r"[^A-Za-z0-9_-]", "-", str(slug)).strip("-") or "task"
 
@@ -741,7 +756,11 @@ def main(argv: list[str] | None = None) -> int:
         print(md)
         return 0
 
-    out = Path(args.out).expanduser() if args.out else (ROOT / "docs" / f"skill-routing-{slug}.md")
+    out = (
+        Path(args.out).expanduser()
+        if args.out
+        else (ROOT / "docs" / f"skill-routing-{slug}.md")
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(md, encoding="utf-8")
     print(f"✓ wrote {out}", file=sys.stderr)

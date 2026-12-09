@@ -176,7 +176,10 @@ def render_markdown(h: dict, outcomes: dict | None = None) -> str:
         )
         lines.append("")
         if rows:
-            lines += ["| cwd | skills used | missed | task | outcome | kpi | signal |", "|---|---|---|---|---|---|---|"]
+            lines += [
+                "| cwd | skills used | missed | task | outcome | kpi | signal |",
+                "|---|---|---|---|---|---|---|",
+            ]
             for r in rows:
                 oc = r.get("outcome") or {}
                 used = ", ".join(f"`{s}`" for s in r.get("loaded") or []) or "—"

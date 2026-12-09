@@ -35,9 +35,7 @@ class ParseOutcomeTest(unittest.TestCase):
         root = Path(tempfile.mkdtemp())
         p = _write(
             root / "benches" / "sv8" / "RESULT.tsv",
-            "arm\tcompile\tgold\tel_per_cyc\n"
-            "a\tPASS\tPASS\t8.45\n"
-            "b\tFAIL\tn/a\tNA\n",
+            "arm\tcompile\tgold\tel_per_cyc\na\tPASS\tPASS\t8.45\nb\tFAIL\tn/a\tNA\n",
         )
         oc = outcomes.parse(p)
         self.assertEqual(oc["status"], "PARTIAL")
@@ -51,7 +49,13 @@ class ParseOutcomeTest(unittest.TestCase):
             json.dumps(
                 {
                     "suite": "cpu-st",
-                    "summary": {"passed": 0, "failed": 1, "skipped": 0, "total": 1, "status": "FAIL"},
+                    "summary": {
+                        "passed": 0,
+                        "failed": 1,
+                        "skipped": 0,
+                        "total": 1,
+                        "status": "FAIL",
+                    },
                     "cases": [{"name": "x", "status": "FAIL", "duration_s": 0.0}],
                 }
             ),

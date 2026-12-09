@@ -459,17 +459,21 @@ def load_skill(
     """
     if not (why or "").strip():
         print(
-            "error: skills load requires --why \"<routing reason>\"",
+            'error: skills load requires --why "<routing reason>"',
             file=sys.stderr,
         )
         return 2
     found = loader.skill_body(name)
     if found is None:
-        metrics.skill_load(name, via="cli", found=False, reason=why, trigger=trigger, task=task)
+        metrics.skill_load(
+            name, via="cli", found=False, reason=why, trigger=trigger, task=task
+        )
         print(f"skill '{name}' not found", file=sys.stderr)
         return 1
     body, refs = found
-    metrics.skill_load(name, via="cli", found=True, reason=why, trigger=trigger, task=task)
+    metrics.skill_load(
+        name, via="cli", found=True, reason=why, trigger=trigger, task=task
+    )
     print(loader.render_loaded(body, refs))
     return 0
 
@@ -568,7 +572,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.sub == "load":
         if not args.skill_name:
-            print("usage: ./harness skills load <name> --why \"<reason>\" [--trigger <t>] [--task <id>]", file=sys.stderr)
+            print(
+                'usage: ./harness skills load <name> --why "<reason>" [--trigger <t>] [--task <id>]',
+                file=sys.stderr,
+            )
             return 2
         return load_skill(args.skill_name, args.why, args.trigger, args.task)
     if args.sub is not None:
@@ -634,11 +641,13 @@ def main(argv: list[str] | None = None) -> int:
         # lenient so an MCP client without `why` never breaks the listing.
         if not args.json and not (args.why or "").strip():
             print(
-                "error: skills --search requires --why \"<intent behind the search>\"",
+                'error: skills --search requires --why "<intent behind the search>"',
                 file=sys.stderr,
             )
             return 2
-        metrics.skill_search(args.search, via="cli", hits=len(skills), reason=args.why, task=args.task)
+        metrics.skill_search(
+            args.search, via="cli", hits=len(skills), reason=args.why, task=args.task
+        )
 
     if args.json:
         print(json.dumps({"skills": skills}, indent=2))
