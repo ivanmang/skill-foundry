@@ -29,6 +29,42 @@ class AddOnlyRetirementTest(unittest.TestCase):
         self.assertTrue(any("keep this check" in v for v in violations))
 
 
+class DescriptionExemptionTest(unittest.TestCase):
+    def test_description_rewrite_is_allowed(self):
+        old = (
+            "---\nname: demo\ndescription: broken: colon here\ncategory: t\n---\n"
+            "- keep this check\n"
+        )
+        new = (
+            "---\nname: demo\ndescription: |-\n  broken: colon here\ncategory: t\n---\n"
+            "- keep this check\n"
+        )
+        self.assertEqual(gates.check_add_only(old, new), [])
+
+    def test_description_block_scalar_continuation_removal_is_allowed(self):
+        old = (
+            "---\nname: demo\ndescription: |-\n  one\n  two\ncategory: t\n---\n"
+            "- keep this check\n"
+        )
+        new = (
+            "---\nname: demo\ndescription: |-\n  one\ncategory: t\n---\n"
+            "- keep this check\n"
+        )
+        self.assertEqual(gates.check_add_only(old, new), [])
+
+    def test_non_description_removal_still_blocked(self):
+        old = "---\nname: demo\ndescription: t\ncategory: t\n---\n- keep this check\n"
+        new = "---\nname: demo\ndescription: t\ncategory: t\n---\n"
+        violations = gates.check_add_only(old, new)
+        self.assertTrue(any("keep this check" in v for v in violations))
+
+    def test_description_inside_body_is_not_exempt(self):
+        old = "---\nname: demo\n---\ndescription: not frontmatter\n"
+        new = "---\nname: demo\n---\n"
+        violations = gates.check_add_only(old, new)
+        self.assertTrue(any("not frontmatter" in v for v in violations))
+
+
 class DiffSizeTest(unittest.TestCase):
     def test_size_cap_matches_promote(self):
         under = "\n".join("+" + "x" for _ in range(gates.MAX_DIFF_LINES))

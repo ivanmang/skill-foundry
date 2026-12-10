@@ -2,8 +2,9 @@
 
 Enforced invariants (make every promotion safe):
   - **add-only**: a promotion only *adds* to the shared corpus; it never removes
-    or modifies an existing check. The one exception is retirement: replacing
-    `maturity` with `deprecated`, and no other removed line.
+    or modifies an existing check. Two exceptions: (1) retirement — replacing
+    `maturity` with `deprecated` and no other removed line; (2) the frontmatter
+    `description` field, which is discovery metadata rather than a check.
   - **no secrets**: token / private-key patterns are rejected.
   - **size cap**: diffs stay small and reviewable. `origin: library` vendor
     snapshots (verbatim, fingerprint-tracked) are exempt from the line count.
@@ -62,6 +63,61 @@ def _is_retirement(removed: list[str], added: list[str]) -> bool:
     return True
 
 
+def _description_field_lines(text: str) -> set[int]:
+    """1-based line numbers of the frontmatter `description` field.
+
+    `description` is discovery metadata, not a check or knowledge body, so
+    rewriting it (including its block-scalar continuation lines) is exempt from
+    add-only. Only the frontmatter between the first two `---` fences is
+    considered, so body prose can never be mistaken for the field.
+    """
+    result: set[int] = set()
+    in_frontmatter = False
+    in_description = False
+    for idx, line in enumerate(text.splitlines(), start=1):
+        if line.strip() == "---":
+            if not in_frontmatter:
+                in_frontmatter = True
+            else:
+                break
+            continue
+        if not in_frontmatter:
+            continue
+        if in_description:
+            if line[:1] in (" ", "\t") or not line.strip():
+                result.add(idx)
+                continue
+            in_description = False
+        if line.startswith("description:"):
+            result.add(idx)
+            in_description = True
+    return result
+
+
+def _removed_lines(old: str, new: str) -> tuple[list[str], list[str], list[int]]:
+    """(removed_bodies, added_bodies, removed_line_numbers) for old→new.
+
+    Uses SequenceMatcher so each removed line carries its 1-based line number
+    in `old`, letting callers exempt description-field lines precisely.
+    """
+    old_lines = old.splitlines()
+    new_lines = new.splitlines()
+    removed: list[str] = []
+    added: list[str] = []
+    removed_nos: list[int] = []
+    sm = difflib.SequenceMatcher(None, old_lines, new_lines)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag in ("replace", "delete"):
+            for k in range(i1, i2):
+                body = old_lines[k].strip()
+                if body:
+                    removed.append(body)
+                    removed_nos.append(k + 1)
+        if tag in ("replace", "insert"):
+            added.extend(new_lines[j1:j2])
+    return removed, added, removed_nos
+
+
 def _diff_bodies(diff_text: str) -> tuple[list[str], list[str]]:
     removed: list[str] = []
     added: list[str] = []
@@ -91,7 +147,13 @@ def add_only_violations(diff_text: str) -> list[str]:
 
 
 def check_add_only(old: str, new: str) -> list[str]:
-    return add_only_violations("\n".join(unified_diff(old, new)))
+    """Removed lines old→new, exempting description fields and retirement."""
+    removed, added, removed_nos = _removed_lines(old, new)
+    exempt = _description_field_lines(old)
+    kept = [body for body, n in zip(removed, removed_nos) if n not in exempt]
+    if _is_retirement(kept, added):
+        return []
+    return [f"removed/modified line: {body[:80]}" for body in kept]
 
 
 def check_secrets(text: str) -> list[str]:
@@ -185,6 +247,33 @@ def gate(
     return v
 
 
+def _git(*args: str) -> str:
+    """Run git in the repo root and return stdout ('' on failure)."""
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
+
+
+def _ci_add_only_violations(base: str) -> list[str]:
+    """Add-only across base...HEAD, per file, with description fields exempt.
+
+    Resolving the frontmatter `description` line range needs the *old* file
+    content, so each changed file's old/new blobs are compared directly instead
+    of scanning one flat diff (which only carries removed line bodies).
+    """
+    merge_base = _git("merge-base", base, "HEAD").strip() or base
+    files = _git(
+        "diff", "--name-only", f"{base}...HEAD", "--", ".claude/skills", "learnings"
+    ).split()
+    violations: list[str] = []
+    for path in files:
+        old = _git("show", f"{merge_base}:{path}")
+        new = _git("show", f"HEAD:{path}")
+        if not old and not new:
+            continue
+        violations += check_add_only(old, new)
+    return violations
+
+
 def ci_check(base: str = "origin/main") -> list[str]:
     """Gate the current branch's diff vs <base> (for the CI/PR gate).
 
@@ -192,25 +281,10 @@ def ci_check(base: str = "origin/main") -> list[str]:
     secrets, and size see nothing. The spec checks still run on the working tree.
     """
     violations: list[str] = []
-    diff = ""
-    r = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(ROOT),
-            "diff",
-            f"{base}...HEAD",
-            "--",
-            ".claude/skills",
-            "learnings",
-        ],
-        capture_output=True,
-        text=True,
-    )
-    if r.returncode == 0:
-        diff = r.stdout
-    # Same mechanical gates as promote: add-only (retirement excepted), secrets, size.
-    violations += add_only_violations(diff)
+    diff = _git("diff", f"{base}...HEAD", "--", ".claude/skills", "learnings")
+    # Same mechanical gates as promote: add-only (description + retirement
+    # excepted), secrets, size.
+    violations += _ci_add_only_violations(base)
     violations += check_secrets(diff)
     size_added = scoped_added_line_count(diff)
     if size_added > MAX_DIFF_LINES:
