@@ -12,7 +12,6 @@ description: |-
   - 用户提到 aclnn、ACLNN、CANN 算子相关文档任务
   - 用户给了一个算子代码目录，想了解该算子的功能、参数、约束
   即使只是问"这个算子支持哪些芯片"或"帮我分析这个算子的约束"，也应使用此技能。
-  按外部编排流水线执行：外部预处理 → 阶段1 extract 与阶段2 compare 必须并行启动 → 阶段3 formula 与阶段4 generate_skeleton 必须并行启动 → 阶段5 review patch → 外部合成最终文档。skill 只执行 LLM 分析阶段，不运行预处理脚本，不执行最终拼接脚本。禁止使用旧流程：不得输出“阶段2+3 formula 和 compare 并行”，不得输出“阶段4 generate 文档生成”。
 version: 1.0.0
 metadata:
   author: tzh
