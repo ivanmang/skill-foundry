@@ -5,7 +5,8 @@ Enforced invariants (make every promotion safe):
     or modifies an existing check. The one exception is retirement: replacing
     `maturity` with `deprecated`, and no other removed line.
   - **no secrets**: token / private-key patterns are rejected.
-  - **size cap**: diffs stay small and reviewable.
+  - **size cap**: diffs stay small and reviewable. `origin: library` vendor
+    snapshots (verbatim, fingerprint-tracked) are exempt from the line count.
   - **Agent Skills spec**: promote-skill validates the new SKILL.md.
 
 `--ci` runs the same checks against `git diff <base>...HEAD` for the CI/PR
@@ -121,6 +122,50 @@ def check_size(old: str, new: str, max_lines: int = MAX_DIFF_LINES) -> list[str]
     return check_size_text("\n".join(unified_diff(old, new)), max_lines)
 
 
+def _skill_origin_from_tree(name: str) -> str:
+    """`origin` frontmatter of .claude/skills/<name>/SKILL.md in the worktree."""
+    sm = ROOT / ".claude" / "skills" / name / "SKILL.md"
+    try:
+        text = sm.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    fm, err = validate_skills.parse_frontmatter(text)
+    if err or not isinstance(fm, dict):
+        return ""
+    return str(fm.get("origin") or "")
+
+
+def scoped_added_line_count(diff_text: str) -> int:
+    """Added lines, excluding files under an `origin: library` skill.
+
+    A `knowledge-library` vendor import copies a verbatim reference snapshot
+    (fingerprint-tracked, not hand-reviewed), so those files don't count toward
+    the human-reviewable size cap. Normal promotions keep the full cap.
+    """
+    count = 0
+    current_file = ""
+    origins: dict[str, str] = {}
+
+    def origin_of(name: str) -> str:
+        if name not in origins:
+            origins[name] = _skill_origin_from_tree(name)
+        return origins[name]
+
+    for line in diff_text.splitlines():
+        if line.startswith("+++ "):
+            body = line[4:]
+            current_file = body[2:] if body.startswith("b/") else ""
+            continue
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        if current_file.startswith(".claude/skills/"):
+            name = current_file[len(".claude/skills/"):].split("/", 1)[0]
+            if name and origin_of(name) == "library":
+                continue
+        count += 1
+    return count
+
+
 def check_skill_spec(folder: Path) -> list[str]:
     return validate_skills.validate_skill(
         folder
@@ -167,7 +212,9 @@ def ci_check(base: str = "origin/main") -> list[str]:
     # Same mechanical gates as promote: add-only (retirement excepted), secrets, size.
     violations += add_only_violations(diff)
     violations += check_secrets(diff)
-    violations += check_size_text(diff)
+    size_added = scoped_added_line_count(diff)
+    if size_added > MAX_DIFF_LINES:
+        violations.append(f"diff adds {size_added} lines (max {MAX_DIFF_LINES})")
     skills_dir = ROOT / ".claude" / "skills"
     for d in sorted(skills_dir.iterdir()):
         if d.is_dir() and not d.name.startswith("."):
