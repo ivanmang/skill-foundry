@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-09T10:51:02.074330+00:00",
+  "generated": "2026-12-10T04:18:56.362605+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -328,6 +328,32 @@
       "status": "published"
     },
     {
+      "name": "cce-opcode-burst",
+      "description": "Drive a hand-written CCE opcode (LDS, F2F, FFMA, STS) to its best line via the burst ladder, using the reference single-op schedules. Use when tuning a single-opcode CCE schedule against the measured floor.",
+      "category": "technique",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "cce-run",
+      "description": "Compile, launch, and read a hand-written CCE body on Ascend, with the __simt_vf__ language reference. Use after writing a CCE body and before measuring it.",
+      "category": "run",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "code-performance-advisor",
       "description": "Diagnose AscendC kernel performance bottlenecks from profiling data (msprof). Matches expert rules first, falls back to LLM analysis. Use when speedup is below target after correctness passes.",
       "category": "ascendc-dev",
@@ -497,6 +523,58 @@
       "status": "published"
     },
     {
+      "name": "formula-block-scale",
+      "description": "Write and check the block-scale formula (one scale for the whole input, then divide): the signature, the SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when the code reduces a whole tensor to a single scale factor.",
+      "category": "formula",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "formula-column-scale",
+      "description": "Write and check the column-scale formula (one scale per column, multiply by the inverse): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a scale is computed per column and applied by multiplication.",
+      "category": "formula",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "formula-dot-product",
+      "description": "Write and check the dot-product formula (one sum per output row) in TileLang and hand-written CCE: signatures, SIMT spellings to write vs refuse, measured rows, and run/read recipes for both shelves. Use when the kernel sums a row or vector down to one scalar per output row.",
+      "category": "formula",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "formula-group-scale-broadcast",
+      "description": "Write and check the group-scale-broadcast formula (one scale per group, then broadcast-multiply): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a per-group scale is broadcast back to the group.",
+      "category": "formula",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "full-analysis-pipeline",
       "description": "Orchestrate the full regression flow end to end: run-testcase -> extract-logs -> generate-report -> review-inconsistencies, then hand off to skill-maintainer when corrections or reusable patterns surface. Use when asked to run the full analysis pipeline or a complete regression analysis.",
       "category": "regression",
@@ -642,7 +720,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -668,7 +746,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -694,7 +772,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -733,7 +811,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -746,7 +824,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -1153,6 +1231,19 @@
       "status": "published"
     },
     {
+      "name": "single-opcode-rate",
+      "description": "Measure one opcode's busy cycles, IPC, and warps across a thread sweep (128/256/512/1024), and draw the single-opcode/uarch chart. Use to build the uarch reference table for an ST study.",
+      "category": "technique",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "skill-import",
       "description": "Integrate external skills and knowledge libraries into the skill-foundry corpus: register a source, scan it for relevance, convert relevant units into drafts, then validate and promote them through the gated, LLM-reviewed publish loop, with fingerprint-based drift sync. Use when bringing in skills from another repo, an agent skills directory, or a self-contained knowledge library.",
       "category": "repo-ops",
@@ -1192,6 +1283,32 @@
       "status": "published"
     },
     {
+      "name": "skills-library-router",
+      "description": "Route a task to the right skills-library entry: match a formula by signature, run an ST study, write or run TileLang/CCE bodies, measure an opcode, or draw a trace. Use first, before opening any specific skills-library skill.",
+      "category": "routing",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "st-analysis",
+      "description": "Run a full ST study on a TileLang (or sibling) program: promote a working-best cell through schedule and thread stages, measure single-opcode rates, and write the note up to the head-to-head table. Use when analyzing a kernel's SIMT vs SIMD performance and writing the ANALYSIS report.",
+      "category": "analysis",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "st-verifier",
       "description": "Use when accepting ACLNN ST test artifacts \u2014 verify case-structure coverage, design conformance, and full framework inclusion.",
       "category": "ops-dev",
@@ -1201,6 +1318,19 @@
       "keywords": [],
       "origin": "cannbot",
       "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "stage-model",
+      "description": "Build the staged theoretical model (Base \u2192 Op-matched \u2192 Serial \u2192 optional stages) for a case, write the TileLang stage schedules, build a roof, and diagnose a long all-warp 0-IPC hole. Use when the study asks for the theoretical model or a next lever.",
+      "category": "technique",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
       "maturity": "ready",
       "status": "published"
     },
@@ -1227,6 +1357,19 @@
       "keywords": [],
       "origin": "cannbot",
       "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "tilelang-run",
+      "description": "Compile, launch, and read the counters of a TileLang body on Ascend, plus the contiguous-load SIMT reference body. Use when you have a TileLang kernel to run and read its dump, or need the load-pattern reference.",
+      "category": "run",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
       "maturity": "ready",
       "status": "published"
     },
@@ -1292,6 +1435,19 @@
       "keywords": [],
       "origin": "cannbot",
       "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "trace-analysis",
+      "description": "Pair a recorded trace with its numbers: get one opcode's busy cycles, draw instruction/IPC/warp figures, and lay out result tables. Use when you have a trace dump and need figures or per-opcode numbers.",
+      "category": "tooling",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
       "maturity": "ready",
       "status": "published"
     },

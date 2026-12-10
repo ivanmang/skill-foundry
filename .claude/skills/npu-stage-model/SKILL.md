@@ -13,7 +13,7 @@ compatibility: >
   skill:npu-single-opcode-rate.
 category: perf-analysis
 origin: native
-maturity: ready
+maturity: deprecated
 owner: skill-foundry
 ---
 

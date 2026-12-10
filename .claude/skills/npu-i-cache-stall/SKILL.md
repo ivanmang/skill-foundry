@@ -12,7 +12,7 @@ compatibility: >
   skill:npu-single-opcode-rate (instr-ipc-plot.py --warps / --vf N).
 category: perf-analysis
 origin: native
-maturity: ready
+maturity: deprecated
 owner: skill-foundry
 ---
 

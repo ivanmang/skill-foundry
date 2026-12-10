@@ -14,7 +14,7 @@ compatibility: >
   (see skill:npu-cce-run). .asc bodies compile with -DSIMT_THREADS and friends.
 category: perf-analysis
 origin: native
-maturity: ready
+maturity: deprecated
 owner: skill-foundry
 ---
 

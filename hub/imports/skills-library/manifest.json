@@ -1,15 +1,17 @@
 {
   "version": 1,
   "source": "skills-library",
-  "scanned_at": "2026-12-09T09:27:11.039294+00:00",
+  "scanned_at": "2026-12-10T04:15:13.319106+00:00",
   "candidates": [
     {
       "name": "skills-library-router",
       "category": "routing",
       "entry": true,
       "verdict": "relevant",
-      "reasons": [],
-      "llm_verdict": null,
+      "reasons": [
+        "draft already exists: hub/inbox/skills-library-router"
+      ],
+      "llm_verdict": "relevant",
       "fingerprint": "c76359bc8f5235260d80fefc403c4ab22255ce801b9b88ea1a7101bfd60efbfd",
       "files": [
         "AGENTS.md",
@@ -18,17 +20,18 @@
         "CONTRIBUTING.md",
         "ADDING-A-SKILL.md"
       ],
-      "action": null
+      "rejected": false,
+      "action": "skipped:exists"
     },
     {
       "name": "st-analysis",
       "category": "analysis",
       "entry": true,
-      "verdict": "duplicate",
+      "verdict": "relevant",
       "reasons": [
-        "duplicate of existing skill 'st-analysis' (score 1.00)"
+        "draft already exists: hub/inbox/st-analysis"
       ],
-      "llm_verdict": null,
+      "llm_verdict": "relevant",
       "fingerprint": "b01cdf644729edebb8d24e9595136e489b7178817622bd95e40181f16f0c2a79",
       "files": [
         "analyze/st-analysis/README.md",
@@ -39,19 +42,18 @@
         "analyze/st-analysis/spine.md",
         "analyze/st-analysis/terms.md"
       ],
-      "action": null,
-      "rejected": true,
-      "rejected_at": "2026-12-09T09:27:11.038906+00:00"
+      "rejected": false,
+      "action": "skipped:exists"
     },
     {
       "name": "formula-block-scale",
       "category": "formula",
       "entry": false,
-      "verdict": "duplicate",
+      "verdict": "relevant",
       "reasons": [
-        "duplicate of existing skill 'formula-block-scale' (score 1.00)"
+        "draft already exists: hub/inbox/formula-block-scale"
       ],
-      "llm_verdict": null,
+      "llm_verdict": "relevant",
       "fingerprint": "d427883260af2fc8225f288078c83c8e0c3c029f9157dcea8e68a023d573f211",
       "files": [
         "tilelang/formulas/block-scale/analyze.md",
@@ -59,19 +61,18 @@
         "tilelang/formulas/block-scale/measure.md",
         "tilelang/formulas/block-scale/simt.md"
       ],
-      "action": null,
-      "rejected": true,
-      "rejected_at": "2026-12-09T09:27:11.038906+00:00"
+      "rejected": false,
+      "action": "skipped:exists"
     },
     {
       "name": "formula-column-scale",
       "category": "formula",
       "entry": false,
-      "verdict": "duplicate",
+      "verdict": "relevant",
       "reasons": [
-        "duplicate of existing skill 'formula-column-scale' (score 1.00)"
+        "draft already exists: hub/inbox/formula-column-scale"
       ],
-      "llm_verdict": null,
+      "llm_verdict": "relevant",
       "fingerprint": "aeee78f9a89fe6e4cf016b16cfcfd819a32e177f7c93b148cc71439ff97ed822",
       "files": [
         "tilelang/formulas/column-scale/analyze.md",
@@ -79,19 +80,18 @@
         "tilelang/formulas/column-scale/measure.md",
         "tilelang/formulas/column-scale/simt.md"
       ],
-      "action": null,
-      "rejected": true,
-      "rejected_at": "2026-12-09T09:27:11.038906+00:00"
+      "rejected": false,
+      "action": "skipped:exists"
     },
     {
       "name": "formula-group-scale-broadcast",
       "category": "formula",
       "entry": false,
-      "verdict": "duplicate",
+      "verdict": "relevant",
       "reasons": [
-        "duplicate of existing skill 'formula-group-scale-broadcast' (score 1.00)"
+        "draft already exists: hub/inbox/formula-group-scale-broadcast"
       ],
-      "llm_verdict": null,
+      "llm_verdict": "relevant",
       "fingerprint": "af32d25842f85c8510b33bb9af0bec2ddda5a8804522340da96c35430bedbe79",
       "files": [
         "tilelang/formulas/group-scale-broadcast/analyze.md",
@@ -99,19 +99,18 @@
         "tilelang/formulas/group-scale-broadcast/measure.md",
         "tilelang/formulas/group-scale-broadcast/simt.md"
       ],
-      "action": null,
-      "rejected": true,
-      "rejected_at": "2026-12-09T09:27:11.038906+00:00"
+      "rejected": false,
+      "action": "skipped:exists"
     },
     {
       "name": "formula-dot-product",
       "category": "formula",
       "entry": false,
-      "verdict": "duplicate",
+      "verdict": "relevant",
       "reasons": [
-        "duplicate of existing skill 'formula-dot-product' (score 1.00)"
+        "draft already exists: hub/inbox/formula-dot-product"
       ],
-      "llm_verdict": null,
+      "llm_verdict": "relevant",
       "fingerprint": "869d209bcd32172429d8178daffe027d11800bff0875448afe7f963cf71c459d",
       "files": [
         "tilelang/formulas/dot-product/analyze.md",
@@ -123,19 +122,18 @@
         "cce/formulas/dot-product/measure.md",
         "cce/formulas/dot-product/simt.md"
       ],
-      "action": null,
-      "rejected": true,
-      "rejected_at": "2026-12-09T09:27:11.038906+00:00"
+      "rejected": false,
+      "action": "skipped:exists"
     },
     {
       "name": "tilelang-run",
       "category": "run",
       "entry": false,
-      "verdict": "duplicate",
+      "verdict": "relevant",
       "reasons": [
-        "duplicate of existing skill 'tilelang-run' (score 1.00)"
+        "draft already exists: hub/inbox/tilelang-run"
       ],
-      "llm_verdict": null,
+      "llm_verdict": "relevant",
       "fingerprint": "f743970122a07a5fc6fbc6fe57492ad046c91902ac03226e5e0d1f6f66331532",
       "files": [
         "tilelang/run/ascend.md",
@@ -143,40 +141,37 @@
         "tilelang/examples/contiguous-load.md",
         "tilelang/examples/schedules/warp-reduce-max.py"
       ],
-      "action": null,
-      "rejected": true,
-      "rejected_at": "2026-12-09T09:27:11.038906+00:00"
+      "rejected": false,
+      "action": "skipped:exists"
     },
     {
       "name": "cce-run",
       "category": "run",
       "entry": false,
-      "verdict": "extend",
-      "reasons": [
-        "overlaps existing skill 'npu-cce-run' (score 0.67) \u2014 extend, don't fork"
-      ],
-      "llm_verdict": null,
+      "verdict": "relevant",
+      "reasons": [],
+      "llm_verdict": "relevant",
       "fingerprint": "d8816bd08d14ffa8ef76144c75189c1cbe2fa8a9166ac7ca4a22610fe18de65e",
       "files": [
         "cce/run/ascend.md",
         "cce/examples/simt-vf.md"
       ],
-      "action": null
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "single-opcode-rate",
       "category": "technique",
       "entry": false,
-      "verdict": "extend",
-      "reasons": [
-        "overlaps existing skill 'npu-single-opcode-rate' (score 0.75) \u2014 extend, don't fork"
-      ],
-      "llm_verdict": null,
+      "verdict": "relevant",
+      "reasons": [],
+      "llm_verdict": "relevant",
       "fingerprint": "5b6c06c8028541488305fd8c2a25bafb1d5a190cdeeba9a2517f276502e33a49",
       "files": [
         "tilelang/techniques/single-opcode-rate.md"
       ],
-      "action": null
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "cce-opcode-burst",
@@ -184,7 +179,7 @@
       "entry": false,
       "verdict": "relevant",
       "reasons": [],
-      "llm_verdict": null,
+      "llm_verdict": "relevant",
       "fingerprint": "77175a102979960aa3d2f31b43e1844930a4f429537da842d580acf7cd3be3e8",
       "files": [
         "cce/techniques/README.md",
@@ -210,17 +205,16 @@
         "cce/examples/sts/README.md",
         "cce/examples/sts/schedule-1.asc"
       ],
-      "action": null
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "stage-model",
       "category": "technique",
       "entry": false,
-      "verdict": "extend",
-      "reasons": [
-        "overlaps existing skill 'npu-stage-model' (score 0.67) \u2014 extend, don't fork"
-      ],
-      "llm_verdict": null,
+      "verdict": "relevant",
+      "reasons": [],
+      "llm_verdict": "relevant",
       "fingerprint": "9a73b41a7ef1b4fe1bd9195533ded8c2fdd95117ca79c582f494158426cadb8b",
       "files": [
         "tilelang/techniques/stage-model.md",
@@ -228,7 +222,8 @@
         "tilelang/techniques/roof-model.md",
         "tilelang/techniques/i-cache-stall.md"
       ],
-      "action": null
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "trace-analysis",
@@ -236,7 +231,7 @@
       "entry": false,
       "verdict": "relevant",
       "reasons": [],
-      "llm_verdict": null,
+      "llm_verdict": "relevant",
       "fingerprint": "dfd8658dc635724780f445d2382af761610952579eb42c3a2a9e89aca28bad52",
       "files": [
         "tools/op-busy-cycles.py",
@@ -251,8 +246,8 @@
         "visualization/ratio-chart.md",
         "visualization/tables.md"
       ],
-      "action": null,
-      "rejected": true
+      "rejected": false,
+      "action": "promoted"
     }
   ]
 }
