@@ -159,7 +159,7 @@ def scoped_added_line_count(diff_text: str) -> int:
         if not line.startswith("+") or line.startswith("+++"):
             continue
         if current_file.startswith(".claude/skills/"):
-            name = current_file[len(".claude/skills/"):].split("/", 1)[0]
+            name = current_file[len(".claude/skills/") :].split("/", 1)[0]
             if name and origin_of(name) == "library":
                 continue
         count += 1
