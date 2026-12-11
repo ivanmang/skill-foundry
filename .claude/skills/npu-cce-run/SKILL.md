@@ -14,7 +14,7 @@ compatibility: >
   required (contract below); it is case-local, not bundled here.
 category: ascendc-dev
 origin: native
-maturity: ready
+maturity: deprecated
 owner: skill-foundry
 ---
 

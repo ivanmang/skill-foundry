@@ -1,0 +1,8 @@
+{
+  "name": "instr-ipc",
+  "private": true,
+  "description": "Rasterize Instr IPC / Warp IPC SVG figures.",
+  "dependencies": {
+    "sharp": "^0.33.5"
+  }
+}

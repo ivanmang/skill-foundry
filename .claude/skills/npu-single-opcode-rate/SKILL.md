@@ -14,7 +14,7 @@ compatibility: >
   instr_log.dump). The figure script also needs matplotlib.
 category: perf-analysis
 origin: native
-maturity: ready
+maturity: deprecated
 owner: skill-foundry
 ---
 

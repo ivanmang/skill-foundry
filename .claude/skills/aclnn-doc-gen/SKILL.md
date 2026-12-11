@@ -1,6 +1,7 @@
 ---
 name: aclnn-doc-gen
-description: Generate Huawei CANN ACLNN operator API reference documentation. Use when asked to: generate ACLNN operator docs; analyze chip/product support differences; extract operator info (parameters, constraints, formulas); compare related interfaces (V1 vs V2, WeightNz variants); or understand an operator's function/params/constraints from its source directory. Follows the external orchestration flow (preprocess -> extract+compare in parallel -> formula+generate_skeleton in parallel -> review).
+description: |-
+  Generate Huawei CANN ACLNN operator API reference documentation. Use when asked to: generate ACLNN operator docs; analyze chip/product support differences; extract operator info (parameters, constraints, formulas); compare related interfaces (V1 vs V2, WeightNz variants); or understand an operator's function/params/constraints from its source directory. Follows the external orchestration flow (preprocess -> extract+compare in parallel -> formula+generate_skeleton in parallel -> review).
   生成华为 CANN ACLNN 算子 API 参考文档。当用户提到以下场景时必须使用此技能：
   - 生成 ACLNN 算子文档、生成 aclnn 文档、生成算子文档、写算子API文档
   - 分析 CANN 算子的芯片/产品差异、芯片差异分析、产品支持情况
@@ -11,7 +12,6 @@ description: Generate Huawei CANN ACLNN operator API reference documentation. Us
   - 用户提到 aclnn、ACLNN、CANN 算子相关文档任务
   - 用户给了一个算子代码目录，想了解该算子的功能、参数、约束
   即使只是问"这个算子支持哪些芯片"或"帮我分析这个算子的约束"，也应使用此技能。
-  按外部编排流水线执行：外部预处理 → 阶段1 extract 与阶段2 compare 必须并行启动 → 阶段3 formula 与阶段4 generate_skeleton 必须并行启动 → 阶段5 review patch → 外部合成最终文档。skill 只执行 LLM 分析阶段，不运行预处理脚本，不执行最终拼接脚本。禁止使用旧流程：不得输出“阶段2+3 formula 和 compare 并行”，不得输出“阶段4 generate 文档生成”。
 version: 1.0.0
 metadata:
   author: tzh

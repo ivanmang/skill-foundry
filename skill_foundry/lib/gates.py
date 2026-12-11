@@ -2,10 +2,14 @@
 
 Enforced invariants (make every promotion safe):
   - **add-only**: a promotion only *adds* to the shared corpus; it never removes
-    or modifies an existing check. The one exception is retirement: replacing
-    `maturity` with `deprecated`, and no other removed line.
+    or modifies an existing check. Two exceptions: (1) retirement — replacing
+    `maturity` with `deprecated` and no other removed line; (2) the frontmatter
+    `description` field, which is discovery metadata rather than a check.
   - **no secrets**: token / private-key patterns are rejected.
-  - **size cap**: diffs stay small and reviewable.
+  - **size cap**: diffs stay small and reviewable. `origin: library` vendor
+    snapshots are exempt from the line count only when they are verified
+    verbatim: a manifest-backed fingerprint must match the vendored
+    `references/` files (see `library_origin_violations`).
   - **Agent Skills spec**: promote-skill validates the new SKILL.md.
 
 `--ci` runs the same checks against `git diff <base>...HEAD` for the CI/PR
@@ -16,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import hashlib
 import json
 import re
 import subprocess
@@ -61,6 +66,61 @@ def _is_retirement(removed: list[str], added: list[str]) -> bool:
     return True
 
 
+def _description_field_lines(text: str) -> set[int]:
+    """1-based line numbers of the frontmatter `description` field.
+
+    `description` is discovery metadata, not a check or knowledge body, so
+    rewriting it (including its block-scalar continuation lines) is exempt from
+    add-only. Only the frontmatter between the first two `---` fences is
+    considered, so body prose can never be mistaken for the field.
+    """
+    result: set[int] = set()
+    in_frontmatter = False
+    in_description = False
+    for idx, line in enumerate(text.splitlines(), start=1):
+        if line.strip() == "---":
+            if not in_frontmatter:
+                in_frontmatter = True
+            else:
+                break
+            continue
+        if not in_frontmatter:
+            continue
+        if in_description:
+            if line[:1] in (" ", "\t") or not line.strip():
+                result.add(idx)
+                continue
+            in_description = False
+        if line.startswith("description:"):
+            result.add(idx)
+            in_description = True
+    return result
+
+
+def _removed_lines(old: str, new: str) -> tuple[list[str], list[str], list[int]]:
+    """(removed_bodies, added_bodies, removed_line_numbers) for old→new.
+
+    Uses SequenceMatcher so each removed line carries its 1-based line number
+    in `old`, letting callers exempt description-field lines precisely.
+    """
+    old_lines = old.splitlines()
+    new_lines = new.splitlines()
+    removed: list[str] = []
+    added: list[str] = []
+    removed_nos: list[int] = []
+    sm = difflib.SequenceMatcher(None, old_lines, new_lines)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag in ("replace", "delete"):
+            for k in range(i1, i2):
+                body = old_lines[k].strip()
+                if body:
+                    removed.append(body)
+                    removed_nos.append(k + 1)
+        if tag in ("replace", "insert"):
+            added.extend(new_lines[j1:j2])
+    return removed, added, removed_nos
+
+
 def _diff_bodies(diff_text: str) -> tuple[list[str], list[str]]:
     removed: list[str] = []
     added: list[str] = []
@@ -90,7 +150,13 @@ def add_only_violations(diff_text: str) -> list[str]:
 
 
 def check_add_only(old: str, new: str) -> list[str]:
-    return add_only_violations("\n".join(unified_diff(old, new)))
+    """Removed lines old→new, exempting description fields and retirement."""
+    removed, added, removed_nos = _removed_lines(old, new)
+    exempt = _description_field_lines(old)
+    kept = [body for body, n in zip(removed, removed_nos) if n not in exempt]
+    if _is_retirement(kept, added):
+        return []
+    return [f"removed/modified line: {body[:80]}" for body in kept]
 
 
 def check_secrets(text: str) -> list[str]:
@@ -121,6 +187,160 @@ def check_size(old: str, new: str, max_lines: int = MAX_DIFF_LINES) -> list[str]
     return check_size_text("\n".join(unified_diff(old, new)), max_lines)
 
 
+def _skill_origin_from_tree(name: str) -> str:
+    """`origin` frontmatter of .claude/skills/<name>/SKILL.md in the worktree."""
+    sm = ROOT / ".claude" / "skills" / name / "SKILL.md"
+    try:
+        text = sm.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    fm, err = validate_skills.parse_frontmatter(text)
+    if err or not isinstance(fm, dict):
+        return ""
+    return str(fm.get("origin") or "")
+
+
+def _fingerprint_files(root: Path, rel_paths: list[str]) -> str:
+    """Stable hash over (relative path, content).
+
+    Must mirror `skill_foundry.lib.importer.fingerprint_files` — the hash that
+    vendor `references/` snapshots carry in their `metadata.fingerprint` and in
+    the import manifest. Duplicated here (not imported) to keep this module
+    free of the importer import cycle and testable via `ROOT` monkeypatching.
+    """
+    h = hashlib.sha256()
+    for rel in sorted(rel_paths):
+        h.update(rel.encode())
+        h.update(b"\0")
+        try:
+            content = (root / rel).read_bytes()
+        except OSError:
+            content = b""
+        h.update(hashlib.sha256(content).digest())
+    return h.hexdigest()
+
+
+_FRONT_MATTER_RE = re.compile(r"^---\s*\n(.*?)^---\s*$", re.MULTILINE | re.DOTALL)
+
+
+def _library_meta(folder: Path) -> tuple[str, str]:
+    """(source, fingerprint) from a SKILL.md `metadata:` block; ('', '') absent."""
+    try:
+        text = (folder / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return "", ""
+    m = _FRONT_MATTER_RE.search(text)
+    if not m:
+        return "", ""
+    source = fingerprint = ""
+    in_meta = False
+    for raw in m.group(1).splitlines():
+        if not in_meta:
+            if raw.strip() == "metadata:":
+                in_meta = True
+            continue
+        if raw[:1] not in (" ", "\t"):
+            break
+        s = raw.strip()
+        if s.startswith("source:"):
+            source = s[len("source:") :].strip()
+        elif s.startswith("fingerprint:"):
+            fingerprint = s[len("fingerprint:") :].strip()
+    return source, fingerprint
+
+
+def library_origin_violations() -> list[str]:
+    """Every `origin: library` skill must be a fingerprint-verified snapshot.
+
+    The size-cap exemption trusts that a library skill's `references/` are a
+    verbatim, fingerprint-tracked vendor copy. Enforce it here instead of taking
+    it on faith: the skill must have a manifest candidate
+    (`hub/imports/<metadata.source>/manifest.json`) whose fingerprint matches
+    both the SKILL.md `metadata.fingerprint` and a fresh hash of the vendored
+    `references/` files. A hand-written skill that merely tags itself
+    `origin: library` has no such candidate and is caught.
+    """
+    skills_dir = ROOT / ".claude" / "skills"
+    if not skills_dir.is_dir():
+        return []
+    violations: list[str] = []
+    for d in sorted(skills_dir.iterdir()):
+        if not d.is_dir() or d.name.startswith("."):
+            continue
+        if _skill_origin_from_tree(d.name) != "library":
+            continue
+        name = d.name
+        source, fingerprint = _library_meta(d)
+        if not source:
+            violations.append(
+                f"{name}: origin 'library' but SKILL.md has no metadata.source"
+            )
+            continue
+        man = None
+        man_path = ROOT / "hub" / "imports" / source / "manifest.json"
+        try:
+            man = json.loads(man_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            man = None
+        cand = None
+        if isinstance(man, dict) and isinstance(man.get("candidates"), list):
+            for c in man["candidates"]:
+                if isinstance(c, dict) and c.get("name") == name:
+                    cand = c
+                    break
+        if cand is None:
+            violations.append(
+                f"{name}: no manifest candidate in hub/imports/{source}/manifest.json"
+            )
+            continue
+        want = str(cand.get("fingerprint") or "")
+        if not fingerprint or fingerprint != want:
+            violations.append(
+                f"{name}: metadata.fingerprint "
+                f"{fingerprint[:12] or '<missing>'}… != manifest {want[:12]}…"
+            )
+        actual = _fingerprint_files(
+            d / "references", [str(f) for f in (cand.get("files") or [])]
+        )
+        if actual != want:
+            violations.append(
+                f"{name}: references/ hash {actual[:12]}… != manifest fingerprint "
+                f"{want[:12]}…"
+            )
+    return violations
+
+
+def scoped_added_line_count(diff_text: str) -> int:
+    """Added lines, excluding files under an `origin: library` skill.
+
+    A `knowledge-library` vendor import copies a verbatim reference snapshot
+    (fingerprint-tracked, not hand-reviewed), so those files don't count toward
+    the human-reviewable size cap. Normal promotions keep the full cap.
+    """
+    count = 0
+    current_file = ""
+    origins: dict[str, str] = {}
+
+    def origin_of(name: str) -> str:
+        if name not in origins:
+            origins[name] = _skill_origin_from_tree(name)
+        return origins[name]
+
+    for line in diff_text.splitlines():
+        if line.startswith("+++ "):
+            body = line[4:]
+            current_file = body[2:] if body.startswith("b/") else ""
+            continue
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        if current_file.startswith(".claude/skills/"):
+            name = current_file[len(".claude/skills/") :].split("/", 1)[0]
+            if name and origin_of(name) == "library":
+                continue
+        count += 1
+    return count
+
+
 def check_skill_spec(folder: Path) -> list[str]:
     return validate_skills.validate_skill(
         folder
@@ -140,6 +360,33 @@ def gate(
     return v
 
 
+def _git(*args: str) -> str:
+    """Run git in the repo root and return stdout ('' on failure)."""
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
+
+
+def _ci_add_only_violations(base: str) -> list[str]:
+    """Add-only across base...HEAD, per file, with description fields exempt.
+
+    Resolving the frontmatter `description` line range needs the *old* file
+    content, so each changed file's old/new blobs are compared directly instead
+    of scanning one flat diff (which only carries removed line bodies).
+    """
+    merge_base = _git("merge-base", base, "HEAD").strip() or base
+    files = _git(
+        "diff", "--name-only", f"{base}...HEAD", "--", ".claude/skills", "learnings"
+    ).split()
+    violations: list[str] = []
+    for path in files:
+        old = _git("show", f"{merge_base}:{path}")
+        new = _git("show", f"HEAD:{path}")
+        if not old and not new:
+            continue
+        violations += check_add_only(old, new)
+    return violations
+
+
 def ci_check(base: str = "origin/main") -> list[str]:
     """Gate the current branch's diff vs <base> (for the CI/PR gate).
 
@@ -147,27 +394,17 @@ def ci_check(base: str = "origin/main") -> list[str]:
     secrets, and size see nothing. The spec checks still run on the working tree.
     """
     violations: list[str] = []
-    diff = ""
-    r = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(ROOT),
-            "diff",
-            f"{base}...HEAD",
-            "--",
-            ".claude/skills",
-            "learnings",
-        ],
-        capture_output=True,
-        text=True,
-    )
-    if r.returncode == 0:
-        diff = r.stdout
-    # Same mechanical gates as promote: add-only (retirement excepted), secrets, size.
-    violations += add_only_violations(diff)
+    diff = _git("diff", f"{base}...HEAD", "--", ".claude/skills", "learnings")
+    # Same mechanical gates as promote: add-only (description + retirement
+    # excepted), secrets, size.
+    violations += _ci_add_only_violations(base)
     violations += check_secrets(diff)
-    violations += check_size_text(diff)
+    # The size-cap waiver for `origin: library` skills is only legitimate when
+    # their vendor snapshot is fingerprint-verified; enforce that before waiving.
+    violations += library_origin_violations()
+    size_added = scoped_added_line_count(diff)
+    if size_added > MAX_DIFF_LINES:
+        violations.append(f"diff adds {size_added} lines (max {MAX_DIFF_LINES})")
     skills_dir = ROOT / ".claude" / "skills"
     for d in sorted(skills_dir.iterdir()):
         if d.is_dir() and not d.name.startswith("."):
@@ -197,6 +434,12 @@ def _fix_hint(violation: str) -> str:
         return "split into smaller, reviewable diffs"
     if "does not match parent directory" in violation:
         return "make the `name` field match the folder name"
+    if "no metadata.source" in violation:
+        return "add metadata: {source: <import-source>, fingerprint: <hash>} or set origin: native"
+    if "no manifest candidate" in violation:
+        return "re-run ./harness import <source> --sync to regenerate the manifest"
+    if "metadata.fingerprint" in violation or "references/ hash" in violation:
+        return "refresh the vendor snapshot: ./harness import <source> --sync"
     if "invalid" in violation and "name" in violation:
         return "rename to [a-z0-9-], no leading/trailing/consecutive hyphens"
     if "description" in violation:

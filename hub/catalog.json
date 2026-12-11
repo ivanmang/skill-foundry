@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generated": "2026-12-09T10:51:02.074330+00:00",
+  "generated": "2026-12-10T06:35:11.230123+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
-      "description": "Generate Huawei CANN ACLNN operator API reference documentation. Use when asked to: generate ACLNN operator docs; analyze chip/product support differences; extract operator info (parameters, constraints, formulas); compare related interfaces (V1 vs V2, WeightNz variants); or understand an operator's function/params/constraints from its source directory. Follows the external orchestration flow (preprocess -> extract+compare in parallel -> formula+generate_skeleton in parallel -> review).",
+      "description": "Generate Huawei CANN ACLNN operator API reference documentation. Use when asked to: generate ACLNN operator docs; analyze chip/product support differences; extract operator info (parameters, constraints, formulas); compare related interfaces (V1 vs V2, WeightNz variants); or understand an operator's function/params/constraints from its source directory. Follows the external orchestration flow (preprocess -> extract+compare in parallel -> formula+generate_skeleton in parallel -> review).\n\u751f\u6210\u534e\u4e3a CANN ACLNN \u7b97\u5b50 API \u53c2\u8003\u6587\u6863\u3002\u5f53\u7528\u6237\u63d0\u5230\u4ee5\u4e0b\u573a\u666f\u65f6\u5fc5\u987b\u4f7f\u7528\u6b64\u6280\u80fd\uff1a\n- \u751f\u6210 ACLNN \u7b97\u5b50\u6587\u6863\u3001\u751f\u6210 aclnn \u6587\u6863\u3001\u751f\u6210\u7b97\u5b50\u6587\u6863\u3001\u5199\u7b97\u5b50API\u6587\u6863\n- \u5206\u6790 CANN \u7b97\u5b50\u7684\u82af\u7247/\u4ea7\u54c1\u5dee\u5f02\u3001\u82af\u7247\u5dee\u5f02\u5206\u6790\u3001\u4ea7\u54c1\u652f\u6301\u60c5\u51b5\n- \u63d0\u53d6\u7b97\u5b50\u4fe1\u606f\uff08\u53c2\u6570\u3001\u7ea6\u675f\u3001\u516c\u5f0f\uff09\u3001\u63d0\u53d6\u7b97\u5b50\u4fe1\u606f\u3001\u5206\u6790\u7b97\u5b50\u53c2\u6570\n- \u5bf9\u6bd4\u76f8\u5173\u7b97\u5b50\u63a5\u53e3\uff08V1 vs V2\u3001WeightNz \u53d8\u4f53\uff09\u3001\u63a5\u53e3\u5bf9\u6bd4\n- \u751f\u6210\u516c\u5f0f\u5206\u6790\u62a5\u544a\u3001\u7b97\u5b50\u516c\u5f0f\u751f\u6210\u3001\u63a8\u5bfc\u7b97\u5b50\u8ba1\u7b97\u516c\u5f0f\n- \u7528\u6237\u63d0\u4f9b\u7b97\u5b50\u76ee\u5f55\u8def\u5f84\uff0c\u8981\u6c42\u751f\u6210\u8be5\u7b97\u5b50\u7684\u5b8c\u6574 API \u53c2\u8003\u6587\u6863\n- \u7528\u6237\u63d0\u5230 aclnn\u3001ACLNN\u3001CANN \u7b97\u5b50\u76f8\u5173\u6587\u6863\u4efb\u52a1\n- \u7528\u6237\u7ed9\u4e86\u4e00\u4e2a\u7b97\u5b50\u4ee3\u7801\u76ee\u5f55\uff0c\u60f3\u4e86\u89e3\u8be5\u7b97\u5b50\u7684\u529f\u80fd\u3001\u53c2\u6570\u3001\u7ea6\u675f\n\u5373\u4f7f\u53ea\u662f\u95ee\"\u8fd9\u4e2a\u7b97\u5b50\u652f\u6301\u54ea\u4e9b\u82af\u7247\"\u6216\"\u5e2e\u6211\u5206\u6790\u8fd9\u4e2a\u7b97\u5b50\u7684\u7ea6\u675f\"\uff0c\u4e5f\u5e94\u4f7f\u7528\u6b64\u6280\u80fd\u3002",
       "category": "doc-gen",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -121,7 +121,7 @@
     },
     {
       "name": "api-doc-qc-aclnn",
-      "description": "Quality-check aclnn operator API reference docs against preset rules: spec compliance, code-doc consistency, completeness, readability, correctness. Triggers on checking/reviewing/auditing aclnn*.md docs.",
+      "description": "Quality-check aclnn operator API reference docs against preset rules: spec compliance, code-doc consistency, completeness, readability, correctness. Triggers on checking/reviewing/auditing aclnn*.md docs.\naclnn \u7b97\u5b50 API \u8bf4\u660e\u6587\u6863\u8d28\u68c0\u5de5\u5177\u3002\u7528\u4e8e\u68c0\u67e5\u7b97\u5b50 API \u6587\u6863\u7684\u8d28\u91cf\uff0c\u57fa\u4e8e\u9884\u8bbe\u89c4\u5219\u68c0\u6d4b\u6587\u6863\u4e2d\u7684\u95ee\u9898\u3002\n\u5f53\u7528\u6237\u63d0\u5230\u4ee5\u4e0b\u573a\u666f\u65f6\u89e6\u53d1\uff1a\n- \u68c0\u67e5/\u8d28\u68c0/\u5ba1\u6838/\u9a8c\u8bc1 aclnn \u7b97\u5b50 API \u6587\u6863\u8d28\u91cf\n- \u68c0\u67e5/\u8d28\u68c0/\u5ba1\u6838\u6587\u6863\u662f\u5426\u7b26\u5408 aclnn \u6587\u6863\u89c4\u8303\n- aclnn \u6587\u6863\u5185\u5bb9\u4e0e\u4ee3\u7801\u4e00\u81f4\u6027\u68c0\u67e5\n- aclnn \u6587\u6863\u89c4\u8303\u6027\u3001\u5b8c\u5907\u6027\u3001\u53ef\u8bfb\u6027\u3001\u6b63\u786e\u6027\u68c0\u67e5\n- \u5ba1\u67e5/\u68c0\u67e5 aclnnxxx.md \u6587\u6863",
       "category": "doc-quality",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -328,6 +328,32 @@
       "status": "published"
     },
     {
+      "name": "cce-opcode-burst",
+      "description": "Drive a hand-written CCE opcode (LDS, F2F, FFMA, STS) to its best line via the burst ladder, using the reference single-op schedules. Use when tuning a single-opcode CCE schedule against the measured floor.",
+      "category": "technique",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "cce-run",
+      "description": "Compile, launch, and read a hand-written CCE body on Ascend, with the __simt_vf__ language reference. Use after writing a CCE body and before measuring it.",
+      "category": "run",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "code-performance-advisor",
       "description": "Diagnose AscendC kernel performance bottlenecks from profiling data (msprof). Matches expert rules first, falls back to LLM analysis. Use when speedup is below target after correctness passes.",
       "category": "ascendc-dev",
@@ -497,6 +523,58 @@
       "status": "published"
     },
     {
+      "name": "formula-block-scale",
+      "description": "Write and check the block-scale formula (one scale for the whole input, then divide): the signature, the SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when the code reduces a whole tensor to a single scale factor.",
+      "category": "formula",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "formula-column-scale",
+      "description": "Write and check the column-scale formula (one scale per column, multiply by the inverse): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a scale is computed per column and applied by multiplication.",
+      "category": "formula",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "formula-dot-product",
+      "description": "Write and check the dot-product formula (one sum per output row) in TileLang and hand-written CCE: signatures, SIMT spellings to write vs refuse, measured rows, and run/read recipes for both shelves. Use when the kernel sums a row or vector down to one scalar per output row.",
+      "category": "formula",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "formula-group-scale-broadcast",
+      "description": "Write and check the group-scale-broadcast formula (one scale per group, then broadcast-multiply): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a per-group scale is broadcast back to the group.",
+      "category": "formula",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "full-analysis-pipeline",
       "description": "Orchestrate the full regression flow end to end: run-testcase -> extract-logs -> generate-report -> review-inconsistencies, then hand off to skill-maintainer when corrections or reusable patterns surface. Use when asked to run the full analysis pipeline or a complete regression analysis.",
       "category": "regression",
@@ -642,7 +720,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -668,7 +746,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -694,7 +772,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -733,7 +811,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -746,7 +824,7 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
-      "maturity": "ready",
+      "maturity": "deprecated",
       "status": "published"
     },
     {
@@ -1153,6 +1231,19 @@
       "status": "published"
     },
     {
+      "name": "single-opcode-rate",
+      "description": "Measure one opcode's busy cycles, IPC, and warps across a thread sweep (128/256/512/1024), and draw the single-opcode/uarch chart. Use to build the uarch reference table for an ST study.",
+      "category": "technique",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "skill-import",
       "description": "Integrate external skills and knowledge libraries into the skill-foundry corpus: register a source, scan it for relevance, convert relevant units into drafts, then validate and promote them through the gated, LLM-reviewed publish loop, with fingerprint-based drift sync. Use when bringing in skills from another repo, an agent skills directory, or a self-contained knowledge library.",
       "category": "repo-ops",
@@ -1192,6 +1283,32 @@
       "status": "published"
     },
     {
+      "name": "skills-library-router",
+      "description": "Route a task to the right skills-library entry: match a formula by signature, run an ST study, write or run TileLang/CCE bodies, measure an opcode, or draw a trace. Use first, before opening any specific skills-library skill.",
+      "category": "routing",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "st-analysis",
+      "description": "Run a full ST study on a TileLang (or sibling) program: promote a working-best cell through schedule and thread stages, measure single-opcode rates, and write the note up to the head-to-head table. Use when analyzing a kernel's SIMT vs SIMD performance and writing the ANALYSIS report.",
+      "category": "analysis",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "st-verifier",
       "description": "Use when accepting ACLNN ST test artifacts \u2014 verify case-structure coverage, design conformance, and full framework inclusion.",
       "category": "ops-dev",
@@ -1201,6 +1318,19 @@
       "keywords": [],
       "origin": "cannbot",
       "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "stage-model",
+      "description": "Build the staged theoretical model (Base \u2192 Op-matched \u2192 Serial \u2192 optional stages) for a case, write the TileLang stage schedules, build a roof, and diagnose a long all-warp 0-IPC hole. Use when the study asks for the theoretical model or a next lever.",
+      "category": "technique",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
       "maturity": "ready",
       "status": "published"
     },
@@ -1227,6 +1357,19 @@
       "keywords": [],
       "origin": "cannbot",
       "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "tilelang-run",
+      "description": "Compile, launch, and read the counters of a TileLang body on Ascend, plus the contiguous-load SIMT reference body. Use when you have a TileLang kernel to run and read its dump, or need the load-pattern reference.",
+      "category": "run",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
       "maturity": "ready",
       "status": "published"
     },
@@ -1292,6 +1435,19 @@
       "keywords": [],
       "origin": "cannbot",
       "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "trace-analysis",
+      "description": "Pair a recorded trace with its numbers: get one opcode's busy cycles, draw instruction/IPC/warp figures, and lay out result tables. Use when you have a trace dump and need figures or per-opcode numbers.",
+      "category": "tooling",
+      "license": "Apache-2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "skills-library",
       "maturity": "ready",
       "status": "published"
     },

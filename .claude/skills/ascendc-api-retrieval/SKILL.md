@@ -1,6 +1,7 @@
 ---
 name: ascendc-api-retrieval
-description: Search/reference Ascend C operator development API documentation (LocalTensor, GlobalTensor, TPipe, TQue, DataCopy, vector/matrix/math/tiling/sync APIs). Use before generating any Ascend C code or answering Ascend C API questions. Primary: the RAG retrieval service. Fallback (no service): local asc-devkit files then online community search via scripts/.
+description: >-
+  Search/reference Ascend C operator development API documentation (LocalTensor, GlobalTensor, TPipe, TQue, DataCopy, vector/matrix/math/tiling/sync APIs). Use before generating any Ascend C code or answering Ascend C API questions. Primary: the RAG retrieval service. Fallback (no service): local asc-devkit files then online community search via scripts/.
 license: Apache-2.0
 category: knowledge
 metadata:
