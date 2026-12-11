@@ -7,7 +7,9 @@ Enforced invariants (make every promotion safe):
     `description` field, which is discovery metadata rather than a check.
   - **no secrets**: token / private-key patterns are rejected.
   - **size cap**: diffs stay small and reviewable. `origin: library` vendor
-    snapshots (verbatim, fingerprint-tracked) are exempt from the line count.
+    snapshots are exempt from the line count only when they are verified
+    verbatim: a manifest-backed fingerprint must match the vendored
+    `references/` files (see `library_origin_violations`).
   - **Agent Skills spec**: promote-skill validates the new SKILL.md.
 
 `--ci` runs the same checks against `git diff <base>...HEAD` for the CI/PR
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import hashlib
 import json
 import re
 import subprocess
@@ -197,6 +200,116 @@ def _skill_origin_from_tree(name: str) -> str:
     return str(fm.get("origin") or "")
 
 
+def _fingerprint_files(root: Path, rel_paths: list[str]) -> str:
+    """Stable hash over (relative path, content).
+
+    Must mirror `skill_foundry.lib.importer.fingerprint_files` — the hash that
+    vendor `references/` snapshots carry in their `metadata.fingerprint` and in
+    the import manifest. Duplicated here (not imported) to keep this module
+    free of the importer import cycle and testable via `ROOT` monkeypatching.
+    """
+    h = hashlib.sha256()
+    for rel in sorted(rel_paths):
+        h.update(rel.encode())
+        h.update(b"\0")
+        try:
+            content = (root / rel).read_bytes()
+        except OSError:
+            content = b""
+        h.update(hashlib.sha256(content).digest())
+    return h.hexdigest()
+
+
+_FRONT_MATTER_RE = re.compile(r"^---\s*\n(.*?)^---\s*$", re.MULTILINE | re.DOTALL)
+
+
+def _library_meta(folder: Path) -> tuple[str, str]:
+    """(source, fingerprint) from a SKILL.md `metadata:` block; ('', '') absent."""
+    try:
+        text = (folder / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return "", ""
+    m = _FRONT_MATTER_RE.search(text)
+    if not m:
+        return "", ""
+    source = fingerprint = ""
+    in_meta = False
+    for raw in m.group(1).splitlines():
+        if not in_meta:
+            if raw.strip() == "metadata:":
+                in_meta = True
+            continue
+        if raw[:1] not in (" ", "\t"):
+            break
+        s = raw.strip()
+        if s.startswith("source:"):
+            source = s[len("source:") :].strip()
+        elif s.startswith("fingerprint:"):
+            fingerprint = s[len("fingerprint:") :].strip()
+    return source, fingerprint
+
+
+def library_origin_violations() -> list[str]:
+    """Every `origin: library` skill must be a fingerprint-verified snapshot.
+
+    The size-cap exemption trusts that a library skill's `references/` are a
+    verbatim, fingerprint-tracked vendor copy. Enforce it here instead of taking
+    it on faith: the skill must have a manifest candidate
+    (`hub/imports/<metadata.source>/manifest.json`) whose fingerprint matches
+    both the SKILL.md `metadata.fingerprint` and a fresh hash of the vendored
+    `references/` files. A hand-written skill that merely tags itself
+    `origin: library` has no such candidate and is caught.
+    """
+    skills_dir = ROOT / ".claude" / "skills"
+    if not skills_dir.is_dir():
+        return []
+    violations: list[str] = []
+    for d in sorted(skills_dir.iterdir()):
+        if not d.is_dir() or d.name.startswith("."):
+            continue
+        if _skill_origin_from_tree(d.name) != "library":
+            continue
+        name = d.name
+        source, fingerprint = _library_meta(d)
+        if not source:
+            violations.append(
+                f"{name}: origin 'library' but SKILL.md has no metadata.source"
+            )
+            continue
+        man = None
+        man_path = ROOT / "hub" / "imports" / source / "manifest.json"
+        try:
+            man = json.loads(man_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            man = None
+        cand = None
+        if isinstance(man, dict) and isinstance(man.get("candidates"), list):
+            for c in man["candidates"]:
+                if isinstance(c, dict) and c.get("name") == name:
+                    cand = c
+                    break
+        if cand is None:
+            violations.append(
+                f"{name}: no manifest candidate in hub/imports/{source}/manifest.json"
+            )
+            continue
+        want = str(cand.get("fingerprint") or "")
+        if not fingerprint or fingerprint != want:
+            violations.append(
+                f"{name}: metadata.fingerprint "
+                f"{fingerprint[:12] or '<missing>'}… != manifest {want[:12]}…"
+            )
+        actual = _fingerprint_files(
+            d / "references", [str(f) for f in (cand.get("files") or [])]
+        )
+        if actual != want:
+            violations.append(
+                f"{name}: references/ hash {actual[:12]}… != manifest fingerprint "
+                f"{want[:12]}…"
+            )
+    return violations
+
+
 def scoped_added_line_count(diff_text: str) -> int:
     """Added lines, excluding files under an `origin: library` skill.
 
@@ -286,6 +399,9 @@ def ci_check(base: str = "origin/main") -> list[str]:
     # excepted), secrets, size.
     violations += _ci_add_only_violations(base)
     violations += check_secrets(diff)
+    # The size-cap waiver for `origin: library` skills is only legitimate when
+    # their vendor snapshot is fingerprint-verified; enforce that before waiving.
+    violations += library_origin_violations()
     size_added = scoped_added_line_count(diff)
     if size_added > MAX_DIFF_LINES:
         violations.append(f"diff adds {size_added} lines (max {MAX_DIFF_LINES})")
@@ -318,6 +434,12 @@ def _fix_hint(violation: str) -> str:
         return "split into smaller, reviewable diffs"
     if "does not match parent directory" in violation:
         return "make the `name` field match the folder name"
+    if "no metadata.source" in violation:
+        return "add metadata: {source: <import-source>, fingerprint: <hash>} or set origin: native"
+    if "no manifest candidate" in violation:
+        return "re-run ./harness import <source> --sync to regenerate the manifest"
+    if "metadata.fingerprint" in violation or "references/ hash" in violation:
+        return "refresh the vendor snapshot: ./harness import <source> --sync"
     if "invalid" in violation and "name" in violation:
         return "rename to [a-z0-9-], no leading/trailing/consecutive hyphens"
     if "description" in violation:
