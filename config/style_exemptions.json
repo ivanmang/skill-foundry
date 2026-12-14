@@ -1,0 +1,3 @@
+{
+  "_readme": "Reviewed waivers from the Phase 1 style gate (docs/SKILLSBENCH_PLAN.md). Map skill name -> reason. Use only when a legacy skill must be edited before its Phase 3 slim/split lands; each entry needs a reason and a Phase 3 ticket. Keys starting with '_' are ignored. The gate also exempts 'origin: library' skills from the body line count (fingerprint-verified separately)."
+}

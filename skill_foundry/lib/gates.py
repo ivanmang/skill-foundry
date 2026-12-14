@@ -11,6 +11,12 @@ Enforced invariants (make every promotion safe):
     verbatim: a manifest-backed fingerprint must match the vendored
     `references/` files (see `library_origin_violations`).
   - **Agent Skills spec**: promote-skill validates the new SKILL.md.
+  - **SkillsBench style contract** (docs/SKILLSBENCH_PLAN.md Phase 1): a new or
+    edited skill must be compact (body ≤ 400 lines, 250 soft), carry an
+    applicability boundary ("when NOT to use"), declare a fallback when it
+    fronts a pipeline (entry/stages), and be procedure-first. Exemptions:
+    reviewed `config/style_exemptions.json`, and `origin: library` snapshots
+    for the line count only (fingerprint-verified separately).
 
 `--ci` runs the same checks against `git diff <base>...HEAD` for the CI/PR
 gate, restricted to the shared-source-of-truth paths (.claude/skills + learnings).
@@ -29,6 +35,7 @@ from pathlib import Path
 
 from skill_foundry.paths import ROOT
 from skill_foundry.lib import validate_skills
+from skill_foundry.lib import audit
 
 SECRET_PATTERNS = [
     re.compile(r"glpat-[A-Za-z0-9_\-]{8,}"),
@@ -342,9 +349,16 @@ def scoped_added_line_count(diff_text: str) -> int:
 
 
 def check_skill_spec(folder: Path) -> list[str]:
-    return validate_skills.validate_skill(
-        folder
-    ) + validate_skills.check_skill_metadata(folder)
+    """Spec + metadata + SkillsBench style contract for one skill folder.
+
+    Used by both promote paths (native drafts and library imports), so the
+    style gate runs wherever a skill enters the corpus.
+    """
+    return (
+        validate_skills.validate_skill(folder)
+        + validate_skills.check_skill_metadata(folder)
+        + audit.style_violations(folder)[0]
+    )
 
 
 def gate(
@@ -406,11 +420,33 @@ def ci_check(base: str = "origin/main") -> list[str]:
     if size_added > MAX_DIFF_LINES:
         violations.append(f"diff adds {size_added} lines (max {MAX_DIFF_LINES})")
     skills_dir = ROOT / ".claude" / "skills"
-    for d in sorted(skills_dir.iterdir()):
-        if d.is_dir() and not d.name.startswith("."):
-            violations += validate_skills.validate_skill(
-                d
-            ) + validate_skills.check_skill_metadata(d)
+    if skills_dir.is_dir():
+        for d in sorted(skills_dir.iterdir()):
+            if d.is_dir() and not d.name.startswith("."):
+                violations += validate_skills.validate_skill(
+                    d
+                ) + validate_skills.check_skill_metadata(d)
+        # Phase 1 style contract (docs/SKILLSBENCH_PLAN.md): gate only the
+        # SKILL.md files this branch adds or edits — untouched legacy skills
+        # are Phase 3 debt, not CI failures. Body-cap edits still hit the
+        # reviewed exemption list first (config/style_exemptions.json).
+        touched = sorted(
+            {
+                p[len(".claude/skills/") :].split("/", 1)[0]
+                for p in _git(
+                    "diff", "--name-only", f"{base}...HEAD", "--", ".claude/skills"
+                ).split()
+                if p.startswith(".claude/skills/") and p.endswith("/SKILL.md")
+            }
+        )
+        for name in touched:
+            folder = skills_dir / name
+            if not folder.is_dir():
+                continue
+            style_errors, style_warnings = audit.style_violations(folder)
+            for w in style_warnings:
+                print(f"⚠ style (advisory): {w}", file=sys.stderr)
+            violations += style_errors
     return violations
 
 
@@ -428,6 +464,14 @@ def _fix_hint(violation: str) -> str:
         return f"set `maturity` to one of {sorted(validate_skills.KNOWN_MATURITY)}"
     if "possible secret" in violation:
         return "remove the credential/token from the content"
+    if "style: body" in violation and "hard cap" in violation:
+        return "move detail into references/ and keep the SKILL.md body compact"
+    if "no applicability boundary" in violation:
+        return "add a 'When NOT to use' section or a 'not for …' clause in the description"
+    if "without a lightweight fallback" in violation:
+        return "declare the degraded path when a required tool/gate is unavailable"
+    if "not procedure-first" in violation:
+        return "put ordered steps before long prose; move appendix material to references/"
     if "removed/modified line" in violation:
         return "promotion is add-only — restore the line and append instead"
     if "diff adds" in violation:

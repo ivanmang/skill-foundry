@@ -10,43 +10,61 @@ write to the shared corpus is a human-merged PR.
 
 ---
 
-## Fast path — let your agent write it (recommended)
+## Fast path — human-source-first (recommended)
 
-Most users never type a `SKILL.md` by hand: they describe the skill in plain
-language, and their LLM agent authors it, fills the frontmatter, runs the
-checks, and opens the PR. It's the same pipeline — the only difference is who
-drafts the file. Your job reduces to **reviewing the diff and merging**.
+**The one-sentence version:** a **human** supplies the procedure, the **agent**
+formats it, and every new skill must cite its human source — the reviewer
+rejects drafts that don't. The loop stays
+**source → draft → gate → `--pr` → refresh → selfcheck**, and the only write to
+the shared corpus is a human-merged PR.
+
+> **Pretraining triage (ask this first):** *would a frontier model without this
+> skill still produce this procedure?* If yes — it is **not a skill**: put it in
+> code comments, a README, or a runbook instead. Skills are for domain SOPs
+> underrepresented in pretraining (repo-specific commands, tool quirks,
+> measured constants), not for things the model can derive on its own.
 
 ```text
-You (plain language to your agent):
-  "Create a skill opt-verify: it runs a reference on the golden cases, diffs the
-   kernel output against it, and fails on any mismatch > 1e-6. Tell me the exact
-   command and where results are written."
+You (human) — supply the procedure source, one of:
+  · a command log / session transcript of the procedure actually working
+  · a correction:  ./harness teach --attribution wrong_skill|missing_skill …
+  · a written checklist or review note (runbook, PR, postmortem)
+  If you can't point at one, it isn't a skill yet — capture it when it happens.
 
-Agent (deterministic steps, then you verify):
-  1. ./harness skills --search verify              # dedupe — extend, don't fork
-  2. write hub/inbox/opt-verify/SKILL.md            # full file, ALL frontmatter fields
-      (name = folder · description = what+when · category · origin · owner · maturity)
-  3. ./harness promote-skill --propose opt-verify   # optional: preview the copy
-  4. ./harness promote-skill --pr opt-verify        # gates + LLM judge + PR
-  5. ./harness skills --refresh && ./harness selfcheck
+Agent (mechanical only — do not invent procedure content):
+  1. ./harness skills --search <topic>              # dedupe — extend, don't fork
+  2. hub/inbox/<name>/SKILL.md                        # structure the SOURCE into:
+       ordered steps · when NOT to use · defaults · verifier-critical details
+       frontmatter: name/description/category/origin/owner/maturity
+                   + source: <cite the human artifact>   # REQUIRED (Phase 2)
+  3. ./harness promote-skill <name> --propose         # gate dry-run, fix loop
+  4. ./harness promote-skill <name> --pr              # gates + review + PR
 
 You:
-  - review the PR diff
-  - merge
+  - check the draft against your source: does it faithfully represent
+    *your* procedure — not an embellished version of it?
+  - review the PR diff and merge
 ```
 
 The agent may skip `capture-skill` and author the file directly (it's just
-Markdown) — `promote-skill` picks up any draft from `hub/inbox/`. That's cleaner
-than the `capture-skill` path, which is for humans typing interactively and
-leaves the frontmatter minimal. Sections §2–§6 below are the *reference* these
-steps rest on — read them only when a draft needs correcting.
+Markdown) — `promote-skill` picks up any draft from `hub/inbox/`. What it may
+**not** skip is the `source:` citation: a draft without one is rejected at
+review (that is the Phase-2 gate — the model formats, the human authors). Use
+`capture-skill` only when a human is typing interactively; it leaves the
+frontmatter minimal. Sections §2–§6 below are the *reference* these steps rest
+on — read them only when a draft needs correcting.
 
 **What "done" means for the agent** (all machine-checkable):
 - frontmatter complete — `name` matches the folder, `description` states what + when
 - `category` / `origin` / `owner` / `maturity` set
+- **`source` cites the human artifact** — LRN id, transcript pointer, command
+  log, or checklist; `origin: library` vendor snapshots are exempt (their
+  fingerprinted `metadata.source` is the provenance)
+- **style contract** — body ≤ 250 lines (400 hard cap) · a "when NOT to use"
+  boundary · a declared fallback when `entry`/`stages` fronts a pipeline ·
+  ordered steps before long prose (§3)
 - no dangling `skill:` refs · no secrets · no TODO/FIXME placeholders
-- `promote-skill` gates pass (spec + no-secrets + review)
+- `promote-skill` gates pass (spec + style + no-secrets + review)
 - after promotion: `validate_skills` clean + `selfcheck` green
 
 ---
@@ -123,8 +141,9 @@ This writes a **draft** into `hub/inbox/my-skill/SKILL.md` — nothing lands in
 
 > **Heads-up:** `capture-skill` writes only a *minimal* frontmatter — `name`,
 > `description`, `license`, and `metadata.status: draft`. Add `category`,
-> `origin`, `owner`, and `maturity` yourself (below) before promoting, or the
-> skill won't surface in category/owner discovery.
+> `origin`, `owner`, `maturity`, and `source` yourself (below) before
+> promoting, or the skill won't surface in category/owner discovery — or will be
+> rejected at review for a missing source citation.
 
 ### The frontmatter
 
@@ -142,6 +161,7 @@ category: regression           # REQUIRED for hub discovery
 origin: native                 # native | cannbot | local
 maturity: ready                # ready | draft | deprecated
 owner: skill-foundry           # or your team
+source: LRN-20261209-171359-9e167119   # the human artifact (see below)
 ---
 
 # My Skill
@@ -157,6 +177,7 @@ owner: skill-foundry           # or your team
 | `compatibility` | optional | ≤500 chars |
 | `category` | ⚠️ required by hub | optional per spec, but **missing = a warning and the skill won't surface in category discovery** |
 | `origin` / `owner` / `maturity` | recommended | drives `--origin/--owner/--maturity` filters + catalog |
+| `source` | ✅ at promotion (Phase 2) | free text citing the **human artifact** this skill was derived from: an LRN id (`LRN-2026…`), a transcript/session pointer, a command log, or a checklist/review (`PR #42`). Not spec-validated on the corpus (legacy skills predate it); the **reviewer rejects new drafts without it**. `origin: library` vendor snapshots are exempt — their fingerprinted `metadata.source` is the provenance |
 | `entry` | optional | `true` marks an entry-point skill (surfaced first in discovery) |
 | `disable-model-invocation` | optional | `true` = only loadable via `/skill:name` |
 
@@ -186,16 +207,45 @@ fail validation:
 See `skill:pto-isa` for the env and suite matrix.
 ```
 
+### Style contract (enforced at promotion)
+
+Every new or edited skill must pass the SkillsBench style contract
+([SKILLSBENCH_PLAN.md](SKILLSBENCH_PLAN.md) Phase 1; measured in
+[SKILL_HEALTH.md](SKILL_HEALTH.md)):
+
+| Rule | Requirement | Gate |
+|---|---|---|
+| Compact | SKILL.md body ≤ **250** lines (soft) — **> 400 blocks promotion** | error > 400 · warning > 250 |
+| Bounded | a "**when NOT to use**" statement — heading, a `Out of scope:`/`Not for …` line, or a `not for …` clause in the description | error when absent |
+| Pipelines declare a fallback | `entry: true` or `stages:` ⇒ one line saying what to do when a required tool/gate is unavailable | error when absent |
+| Procedure-first | ordered steps (`1.` …) come **before** any long prose / appendix wall | error when violated |
+
+Push detail into `references/` and link it — that is the progressive-disclosure
+pattern the corpus standardizes on. Two documented carve-outs:
+
+- **`origin: library`** vendor snapshots are exempt from the line count only
+  (their `references/` must stay fingerprint-verified — `--sync` refreshes them).
+- **`config/style_exemptions.json`** (`{skill: reason}`) waives the contract for
+  a legacy skill that must be edited before its Phase 3 slim lands — each entry
+  needs a reason; the file is itself reviewable diff.
+
+The same gate runs at `--propose`, `--apply`/`--pr`, in the import loop
+(`import <src> --validate`), and in CI on every SKILL.md the branch adds or
+edits — untouched legacy skills are not targeted until they are touched.
+
 ---
 
 ## 4. Propose and validate (no write yet)
 
 ```bash
-./harness promote-skill --propose my-skill   # preview: lists what would be copied — writes nothing
+./harness promote-skill --propose my-skill   # preview + gate dry-run (spec + style + secrets) — writes nothing
 ```
 
 `--propose` shows which files will be copied (and that the draft gets removed),
-but not the full diff — open `hub/inbox/my-skill/SKILL.md` to review the content.
+and **dry-runs the same mechanical gates as `--apply`** — including the style
+contract above — so problems surface before the reviewer runs. It exits `2`
+with fix hints when a gate would block. The preview still doesn't show the full
+diff — open `hub/inbox/my-skill/SKILL.md` to review the content.
 
 You don't need a separate validation step for the draft: **`promote-skill`
 re-runs the spec + no-secrets + review gates on the draft** (§5) before it
@@ -231,6 +281,7 @@ written, the harness runs the gates and the review:
 | Gate | What it checks |
 |---|---|
 | spec | `validate_skill()` — valid frontmatter (name matches folder, description present, length caps) |
+| style | SkillsBench contract — compact body, applicability boundary, pipeline fallback, procedure-first (§3) |
 | no-secrets | token / private-key pattern scan |
 | review — built-in judge | dangling cross-skill refs · secrets · TODO/FIXME placeholders · contradiction vs existing checks |
 | review — LLM judge | `SKILL_REVIEWER` must reply `APPROVE`; without it you approve interactively, and non-interactive sessions **fail closed** |
@@ -274,8 +325,8 @@ repo):
 # 0. dedupe
 ./harness skills --search my-topic
 
-# 1–2. draft
-./harness capture-skill my-skill --description "…" --body "…"
+# 1–2. draft (from YOUR source — the citation is required at promotion)
+./harness capture-skill my-skill --description "…" --source "LRN-… / transcript / command log" --body "…"
 
 # 3. validate (loop here until clean)
 python3 -m skill_foundry.lib.validate_skills
@@ -293,6 +344,9 @@ python3 -m skill_foundry.lib.validate_skills
 - [ ] `name` matches the folder, lowercase-hyphen, ≤64 chars
 - [ ] `description` says **what + when** (≤1024 chars)
 - [ ] `category` + `origin` + `owner` + `maturity` set
+- [ ] **`source` cites the human artifact** (LRN id / transcript / command log / checklist) — or `origin: library`
+- [ ] pretraining triage passed: a frontier model *without* the skill would **not** produce this procedure
+- [ ] style contract: body ≤ 250 lines · "when NOT to use" boundary · fallback if `entry`/`stages` · steps before long prose
 - [ ] portable procedure *before* the accelerator section
 - [ ] bundled files referenced by relative path
 - [ ] no dangling cross-skill references (or declared in `externals.json`)
@@ -305,7 +359,14 @@ python3 -m skill_foundry.lib.validate_skills
 |---|---|
 | Validation: `name … does not match parent directory` | rename the folder or the `name` field to match |
 | Validation: `name … invalid` | no `_`, no capital letters, no `--`, no leading/trailing `-` |
+| Gate: `review: no human-source citation` | add frontmatter `source:` (or a body `Source:` line) citing the command log / correction / transcript / checklist |
+| Review: the judge asks "would a model produce this anyway?" | pretraining triage — if yes, it's code comments / docs, not a skill (SKILLSBENCH_PLAN.md P2) |
 | Warning: `category is missing` | add `category:` to frontmatter and re-`refresh` |
+| Gate: `style: body … hard cap` | move detail into `references/`, keep the body a compact procedure |
+| Gate: `style: no applicability boundary` | add a `## When NOT to use` section or a `not for …` clause in the description |
+| Gate: `style: pipeline skill … without a lightweight fallback` | declare the degraded path when a required tool/gate is unavailable |
+| Gate: `style: not procedure-first` | put ordered steps before long prose; push appendix material to `references/` |
+| Legacy skill blocked while hot-fixing | add a reviewed `{skill: reason}` entry to `config/style_exemptions.json` (and a Phase 3 ticket) |
 | `reference to unknown skill 'x'` | fix the link or declare `x` in `config/externals.json` |
 | skill not showing up in the agent | `./harness skills --install --name my-skill`, then restart / `/reload` |
 | `--pr` printed a PR-new URL instead of creating one | set `GH_TOKEN` (or `gh auth login`) — see `.claude/skills/skill-maintainer/references/pr-automation.md` |

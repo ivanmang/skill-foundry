@@ -3,7 +3,7 @@
 
 Usage:
   ./harness promote-skill                 # list drafts and pick one (TTY)
-  ./harness promote-skill <name> --propose   # show what would be copied
+  ./harness promote-skill <name> --propose   # show what would be copied + gate dry-run
   ./harness promote-skill <name> --apply     # copy + remove draft (no commit)
   ./harness promote-skill <name> --pr        # copy + commit + push + create PR
 """
@@ -21,7 +21,7 @@ import sys
 from skill_foundry.paths import ROOT as HARNESS  # noqa: E402
 from skill_foundry.cli import promote as PR  # noqa: E402 — reuse remote_web_url / create_mr
 from skill_foundry.lib import browser as _browser  # noqa: E402
-from skill_foundry.lib import gates  # noqa: E402
+from skill_foundry.lib import audit, gates  # noqa: E402
 from skill_foundry.lib import metrics, reviewer  # noqa: E402
 
 INBOX = HARNESS / "hub" / "inbox"
@@ -34,6 +34,39 @@ def drafts() -> list[str]:
     return sorted(
         d.name for d in INBOX.iterdir() if d.is_dir() and (d / "SKILL.md").exists()
     )
+
+
+def _style_warnings(folder) -> None:
+    """Print the soft-cap style advisories (never block) for a draft."""
+    _errors, warnings = audit.style_violations(folder)
+    for w in warnings:
+        print(f"⚠ style (advisory): {w}", file=sys.stderr)
+
+
+def _mechanical_gates(src) -> list[str]:
+    """Spec + secrets + style-contract violations for a draft folder."""
+    body = (src / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+    return list(
+        dict.fromkeys(gates.check_skill_spec(src) + gates.check_secrets(body))
+    )
+
+
+def _blocked(name: str, violations: list[str], json_out: bool, propose: bool) -> int:
+    verb = "would be blocked" if propose else "blocked"
+    if json_out:
+        print(
+            json.dumps(
+                {
+                    "status": "blocked",
+                    "name": name,
+                    "violations": gates.violations_json(violations),
+                }
+            )
+        )
+    else:
+        print(f"✗ promotion {verb} by gates (fix the violation):", file=sys.stderr)
+        gates.render(violations)
+    return 2
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -90,6 +123,12 @@ def main(argv: list[str] | None = None) -> int:
         files = [str(p.relative_to(src)) for p in sorted(src.rglob("*")) if p.is_file()]
         sm = src / "SKILL.md"
         body = sm.read_text(encoding="utf-8") if sm.exists() else ""
+        # Dry-run the same mechanical gates as --apply (spec + secrets +
+        # SkillsBench style contract) so problems surface before review.
+        _style_warnings(src)
+        violations = _mechanical_gates(src)
+        if violations:
+            return _blocked(name, violations, args.json, propose=True)
         if args.json:
             print(
                 json.dumps(
@@ -130,30 +169,17 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
 
-    # ── gates: spec conformance + secrets — always enforced ──
-    body = (src / "SKILL.md").read_text(encoding="utf-8", errors="replace")
-    violations = list(
-        dict.fromkeys(gates.check_skill_spec(src) + gates.check_secrets(body))
-    )
+    # ── gates: spec conformance + secrets + style contract — always enforced ──
+    _style_warnings(src)
+    violations = _mechanical_gates(src)
     if violations:
-        if args.json:
-            print(
-                json.dumps(
-                    {
-                        "status": "blocked",
-                        "name": name,
-                        "violations": gates.violations_json(violations),
-                    }
-                )
-            )
-        else:
-            print("✗ promotion blocked by gates (fix the violation):", file=sys.stderr)
-            gates.render(violations)
-        return 2
+        return _blocked(name, violations, args.json, propose=False)
 
     # ── review (mandatory): builtin judge + optional LLM + interactive fallback ──
+    body = (src / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+    payload = f"# promote skill: {name}\n\n{reviewer.review_criteria()}\n{body}"
     if not reviewer.approve(
-        f"# promote skill: {name}\n\n{body}", added_text=body, context={"name": name}
+        payload, added_text=body, context={"name": name}, new_skill=True
     ):
         if args.json:
             print(

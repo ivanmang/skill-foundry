@@ -7,7 +7,7 @@ shared boundaries (MCP tools + harness verbs), not from any agent transcript.
 
 Usage:
   python3 -m skill_foundry.workflow.coverage            # markdown to stdout
-  python3 -m skill_foundry.workflow.coverage --json     # {"health":…, "outcomes":…}
+  python3 -m skill_foundry.workflow.coverage --json     # {"health":…, "outcomes":…, "audit":…}
   python3 -m skill_foundry.workflow.coverage --write    # also write docs/SKILL_HEALTH.md
 """
 
@@ -20,11 +20,94 @@ from collections import Counter
 
 from skill_foundry.paths import ROOT as HARNESS  # noqa: E402
 from skill_foundry.lib import metrics  # noqa: E402
+from skill_foundry.lib import audit  # noqa: E402
 
 REPORT = HARNESS / "docs" / "SKILL_HEALTH.md"
 
 
-def render_markdown(h: dict, outcomes: dict | None = None) -> str:
+def _render_audit(rows: list[dict]) -> list[str]:
+    """SkillsBench style-contract scoreboard (docs/SKILLSBENCH_PLAN.md P0)."""
+    s = audit.summarize(rows)
+    live = s["live"]
+    pct = lambda n: f"{100 * n / live:.0f}%" if live else "—"  # noqa: E731
+    lines = [
+        "## SkillsBench audit (style-contract scoreboard)",
+        "",
+        "_[SKILLSBENCH_PLAN.md](SKILLSBENCH_PLAN.md) Phase 0 — measurable targets "
+        "for slim/split (Phase 3). Signals, not gates: Phase 1 turns the contract "
+        "into promotion-time checks. Deprecated skills stay listed in the table "
+        "but are excluded from the counts._",
+        "",
+        "| metric | live skills | count | share |",
+        "|---|---|---|---|",
+        f"| body > {audit.BODY_SOFT_LINES} lines (soft cap) | {live} | "
+        f"{s['body_over_soft']} | {pct(s['body_over_soft'])} |",
+        f"| body > {audit.BODY_HARD_LINES} lines (hard cap) | {live} | "
+        f"{s['body_over_hard']} | {pct(s['body_over_hard'])} |",
+        f"| no applicability boundary (when NOT to use) | {live} | "
+        f"{s['no_boundary']} | {pct(s['no_boundary'])} |",
+        f"| no fallback declared | {live} | {s['no_fallback']} | {pct(s['no_fallback'])} |",
+        f"| not procedure-first | {live} | {s['not_proc_first']} | "
+        f"{pct(s['not_proc_first'])} |",
+        f"| no human-source citation (Phase 2) | {live} | {s['no_source']} | "
+        f"{pct(s['no_source'])} |",
+    ]
+
+    def flag(row: dict, key: str) -> str:
+        return "✓" if row[key] else "—"
+
+    def table(sel: list[dict], title: str, key: str) -> None:
+        nonlocal lines
+        lines.extend(["", f"### {title}", ""])
+        if not sel:
+            lines.append("_(none)_")
+            return
+        lines += [
+            "| skill | body lines | ref files | ref lines | boundary | fallback | proc-first | source |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+        for r in sel:
+            lines.append(
+                f"| `{r['name']}` | {r['body_lines']} | {r['ref_files']} | "
+                f"{r['ref_lines']} | {flag(r, 'boundary')} | {flag(r, 'fallback')} | "
+                f"{flag(r, 'proc_first')} | {flag(r, 'source')} |"
+            )
+
+    table(audit.top_offenders(rows, "body_lines"), "Worst 10 — body lines", "body_lines")
+    table(
+        audit.top_offenders(rows, "ref_lines"),
+        "Worst 10 — reference weight (bundle size)",
+        "ref_lines",
+    )
+
+    # Full per-skill table — the Phase 3 target list.
+    lines.extend(
+        [
+            "",
+            "### Per-skill table",
+            "",
+            "_Sorted by body lines, descending._",
+            "",
+            "| skill | body | ref files | ref lines | boundary | fallback | proc-first | source | note |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    for r in sorted(rows, key=lambda r: (-r["body_lines"], r["name"])):
+        note = "deprecated" if r["deprecated"] else (
+            f"over hard cap ({audit.BODY_HARD_LINES})" if r["body_lines"] > audit.BODY_HARD_LINES else ""
+        )
+        lines.append(
+            f"| `{r['name']}` | {r['body_lines']} | {r['ref_files']} | {r['ref_lines']} | "
+            f"{flag(r, 'boundary')} | {flag(r, 'fallback')} | {flag(r, 'proc_first')} | "
+            f"{flag(r, 'source')} | {note} |"
+        )
+    lines.append("")
+    return lines
+
+
+def render_markdown(
+    h: dict, outcomes: dict | None = None, audit_rows: list[dict] | None = None
+) -> str:
     lines = [
         "# Skill Health",
         "",
@@ -36,6 +119,11 @@ def render_markdown(h: dict, outcomes: dict | None = None) -> str:
         "[skill-outcome-join.md](skill-outcome-join.md)._",
         "",
     ]
+
+    # ── skillsbench style-contract audit (corpus-static) ──
+    if audit_rows is None:
+        audit_rows = audit.audit_skills()
+    lines += _render_audit(audit_rows)
 
     # ── skills loaded (used) ──
     loads = h.get("skill_loads") or {}
@@ -210,11 +298,17 @@ def main(argv: list[str] | None = None) -> int:
 
     h = metrics.skill_health()
     o = metrics.skill_outcomes()
+    rows = audit.audit_skills()
     if args.json:
-        print(json.dumps({"health": h, "outcomes": o}, indent=2))
+        print(
+            json.dumps(
+                {"health": h, "outcomes": o, "audit": {"summary": audit.summarize(rows), "skills": rows}},
+                indent=2,
+            )
+        )
         return 0
 
-    md = render_markdown(h, o)
+    md = render_markdown(h, o, rows)
     print(md)
     if args.write:
         REPORT.write_text(md, encoding="utf-8")

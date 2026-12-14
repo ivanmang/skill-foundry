@@ -78,7 +78,8 @@ def editor_for_body(name: str) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
-def render_skill(name: str, description: str, body: str) -> str:
+def render_skill(name: str, description: str, body: str, source: str = "") -> str:
+    source_line = f"source: {source}\n" if source.strip() else ""
     return (
         "---\n"
         f"name: {name}\n"
@@ -86,6 +87,7 @@ def render_skill(name: str, description: str, body: str) -> str:
         f"license: {LICENSE}\n"
         "metadata:\n"
         "  status: draft\n"
+        f"{source_line}"
         "---\n\n"
         f"{body.strip()}\n"
     )
@@ -101,6 +103,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument(
         "--body", default=None, help="Instructions body (Markdown); skips the editor."
+    )
+    ap.add_argument(
+        "--source",
+        default=None,
+        help=(
+            "Human source this skill is derived from — an LRN id, a "
+            "transcript/session pointer, a command log, or a checklist/review "
+            "(SkillsBench Phase 2: promotion rejects a draft without it)."
+        ),
     )
     ap.add_argument(
         "--dry-run", action="store_true", help="Print the SKILL.md without writing."
@@ -146,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         body = editor_for_body(name)
 
-    text = render_skill(name, description.strip(), body)
+    text = render_skill(name, description.strip(), body, args.source or "")
 
     if args.dry_run:
         if args.json:
@@ -166,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
                     "name": name,
                     "path": str((dest / "SKILL.md").relative_to(HARNESS)),
                     "next": f"promote-skill {name} --pr",
-                    "hint": "add category/origin/owner/maturity to the frontmatter before promoting",
+                    "hint": "add category/origin/owner/maturity (and source, if not given) to the frontmatter before promoting",
                 }
             )
         )
@@ -175,6 +186,11 @@ def main(argv: list[str] | None = None) -> int:
         print(
             "  ⚠ add the discovery frontmatter before promoting — category, origin, owner (and maturity)"
         )
+        if not (args.source or "").strip():
+            print(
+                "  ⚠ no --source given — promotion will reject the draft without a "
+                "human-source citation (SkillsBench Phase 2)"
+            )
         print(
             "    (the promote gate requires them; capture writes only name/description/license)"
         )

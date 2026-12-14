@@ -35,7 +35,10 @@ without `SKILL_REVIEWER`, `--pr` fails closed.
 # 3. produce drafts for the relevant candidates
 ./harness import skills-library --draft
 
-# 4. check the drafts against the spec
+# 3b. annotate the drafts so they pass the style contract (see below)
+$EDITOR hub/inbox/*/SKILL.md
+
+# 4. check the drafts against the spec + style contract
 ./harness import skills-library --validate
 
 # 4b. (optional) record the candidates you've decided against — they stay dropped
@@ -50,7 +53,9 @@ without `SKILL_REVIEWER`, `--pr` fails closed.
 
 Steps 2–5 chain in one command:
 `./harness import skills-library --scan --draft --validate --pr` — stages run in
-order and stop at the first error (a single flag still works alone).
+order and stop at the first error (a single flag still works alone). Because of
+3b, the chained form only lands when the vendored `SKILL.md` drafts already
+pass the style contract — otherwise `--validate` stops the chain first.
 
 ## What it does, stage by stage
 
@@ -62,7 +67,7 @@ order and stop at the first error (a single flag still works alone).
 | `--scan` | discovers candidates, runs the **relevance gate**, and writes `hub/imports/<source>/manifest.json` (fingerprints + verdicts). Writes only that manifest — not drafts or skills. |
 | `--draft` | for each `relevant` candidate, snapshots the source into `hub/inbox/<name>/` and synthesizes a router `SKILL.md`. Reuses the last `--scan` verdicts (`--rescan` to re-judge); skips already-published skills. |
 | `--reject <name> [--undo]` | records a human "skip this one" decision in the manifest; `--draft`/`--sync` then skip it. `--undo` restores. |
-| `--validate` | runs `validate_skills --strict` (spec + repo metadata) on the produced drafts. |
+| `--validate` | runs `validate_skills --strict` (spec + repo metadata) **and the SkillsBench style contract** on the produced drafts — boundary, procedure-first, pipeline fallback. Vendor drafts (`origin: library`) are exempt from the body line count only. |
 | `--apply` / `--pr` | runs the mechanical gates + the builtin and `SKILL_REVIEWER` judges, then copies drafts into `.claude/skills/` (`--apply` = local; `--pr` = + commit, push, open a PR). |
 | `--sync` | re-fingerprints the source, diffs against the manifest, and refreshes drifted *draft* snapshots (`unchanged / changed / added / removed`). Once a skill is promoted its draft is consumed, so later drift is reported as `changed (no draft)` and is **not** auto-applied to `.claude/skills/`. |
 
@@ -138,13 +143,43 @@ The `SKILL.md` frontmatter carries provenance either way: `origin`/`owner`
 (from the source config), `maturity`, `license` (auto-detected, e.g.
 `Apache-2.0`), and `metadata.source`/`location`/`fingerprint`.
 
+## Annotating drafts (style contract)
+
+Vendoring is verbatim for the **content**, not for the contract: every promoted
+skill — vendored or hand-written — must pass the SkillsBench style contract
+([SKILLSBENCH_PLAN.md](SKILLSBENCH_PLAN.md) Phase 1; enforced by `--validate` and
+the publish gates). Between `--draft` and `--validate`, edit each draft's
+`SKILL.md` to add:
+
+1. **An applicability boundary** — a `## When NOT to use` section, or a
+   `not for …` clause in the frontmatter `description`.
+2. **Procedure-first structure** — numbered steps before any long prose
+   (keep the router thin; content lives in `references/`).
+3. **A fallback when the draft fronts a pipeline** — if the frontmatter
+   declares `entry`/`stages`, one line saying what to do when a required
+   tool/gate is unavailable.
+
+`origin: library` exempts only the **body line count** (the snapshot is
+fingerprint-verified instead); the other three checks are not waived — a vendor
+draft that cannot carry a boundary without misrepresenting its source is a
+`--reject` candidate, not an exemption. The escape hatch for genuine legacy
+collisions is the reviewed `config/style_exemptions.json`.
+
+Phase-2 provenance interacts with `origin` the same way: imports default to
+`origin: library` (external, fingerprint-tracked content — machine provenance
+suffices, no `source:` line needed). Registering a source with an explicit
+`--origin native|local` declares the drafts as *your own* content — then each
+draft must cite its human source like any hand-written skill. For a multi-skill
+import batch, the review reads the batch's shared provenance (all drafts in a
+batch come from one source config).
+
 ## Publishing is gated and human-merged
 
-`--pr` runs, in order: the spec gate, the secrets scan, the builtin review
-(dangling refs, placeholders, contradictions), and the `SKILL_REVIEWER` judge —
-then copies the skills into `.claude/skills/`, commits on a branch, and opens a
-PR. **A human merges.** Non-interactive sessions fail closed without
-`SKILL_REVIEWER`. `--apply` is the same gate, minus the commit/PR.
+`--pr` runs, in order: the spec gate, the style contract (see above), the secrets
+scan, the builtin review (dangling refs, placeholders, contradictions), and the
+`SKILL_REVIEWER` judge — then copies the skills into `.claude/skills/`, commits
+on a branch, and opens a PR. **A human merges.** Non-interactive sessions fail
+closed without `SKILL_REVIEWER`. `--apply` is the same gate, minus the commit/PR.
 
 If the reviewer does not approve, the command exits `1` (nothing is promoted).
 `--pr` leaves you on the new `feat/import-<src>-<ts>` branch — the skills stay

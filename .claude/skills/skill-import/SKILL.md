@@ -22,6 +22,16 @@ relevance, and produces drafts under `hub/inbox/`; the existing `promote-skill`
 gate (spec + secrets + `SKILL_REVIEWER`) then publishes them unchanged.
 Relevance is checked at import time; validity is checked by the publish gates.
 
+## Quick procedure
+
+1. Register the source: `./harness import --add <name> --type <t> --path <loc>`.
+2. Scan for relevance: `./harness import <name> --scan`.
+3. Draft candidates: `./harness import <name> --draft`.
+4. **Annotate the drafts** so they pass the style contract (see §4b).
+5. Validate: `./harness import <name> --validate`.
+6. Publish: `./harness import <name> --pr` (gated + `SKILL_REVIEWER`; human merges).
+7. Later: `./harness import <name> --sync` to refresh drifted snapshots.
+
 ## When to use
 
 - a user points at an external repo / skills directory and asks to "integrate" or
@@ -59,6 +69,7 @@ one go (stops at the first error). `--reject` and `--sync` stay standalone.
 2. relevance  ./harness import <name> --scan
 3. draft      ./harness import <name> --draft      # reuses --scan verdicts; --rescan re-judges
 4. drop       ./harness import <name> --reject <candidate> ...   # (optional) record rejected candidates
+4b. annotate  edit each draft to pass the style contract (see §4b) — vendored content needs it too
 5. validate   ./harness import <name> --validate
 6. publish    ./harness import <name> --pr        # (--apply for local-only)
 7. discover   ./harness skills --refresh && ./harness selfcheck
@@ -116,11 +127,34 @@ this one" decision in the manifest, so `--draft` and `--sync` keep skipping it
 even though it looked `relevant`. `--undo` re-enables it. The decision survives
 `--scan` / `--rescan` (a re-judge doesn't un-reject — you must `--undo`).
 
+### 4b. Annotate drafts (style contract)
+
+Every promoted skill — vendored or hand-written — must pass the SkillsBench
+style contract (skill-foundry `docs/SKILLSBENCH_PLAN.md`, Phase 1).
+`origin: library` exempts only the **body line count** (fingerprint-verified
+snapshots); the other checks apply to imports unchanged, and `--validate` /
+`--pr` fail closed without them. For each draft in `hub/inbox/<name>/`:
+
+1. Add an applicability boundary — a `## When NOT to use` section, or a
+   `not for …` clause in the frontmatter description.
+2. Make the body procedure-first — numbered steps before any long prose.
+3. If the frontmatter declares `entry`/`stages` (a pipeline), add a lightweight
+   fallback line (what to do when a required tool/gate is unavailable).
+4. Keep the SKILL.md body lean; push content into `references/` (the vendor
+   snapshot already does this — keep the router thin).
+
+A vendored skill that cannot carry a boundary without misrepresenting its
+source is a `--reject` candidate, not an exemption.
+
 ### 5. Validate
 
 Runs the spec + repo-metadata gate on the produced drafts
 (`validate_skills --strict`): `name` matches the folder, `description` present,
 `category` / `origin` / `owner` set.
+
+`--validate` also runs the **style contract** (§4b): applicability boundary,
+procedure-first, pipeline fallback — for vendor drafts too (only the body line
+count is waived for `origin: library`).
 
 ### 6. Publish
 
@@ -173,6 +207,9 @@ auto-drafted.
   (which idempotent `--draft` re-runs overwrite).
 - Don't route this workflow through other harness verbs; the publish gate is
   `promote-skill`'s, unchanged.
+- `--validate` and `--pr` enforce the style contract on drafts — including
+  `origin: library` snapshots (only the body line count is waived). Annotate
+  first (§4b); a vendor draft that can't carry a boundary is a `--reject`.
 
 ## Output
 

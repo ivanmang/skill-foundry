@@ -36,6 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from skill_foundry.lib import importer
 from skill_foundry.paths import ROOT
+from skill_foundry.lib import audit  # noqa: E402 — style advisories in _promote
 
 KNOWN_TYPES = importer.KNOWN_TYPES
 KNOWN_MODES = importer.KNOWN_MODES
@@ -454,6 +455,7 @@ def _validate(args) -> int:
         errors.extend(
             validate_skills.validate_skill(folder)
             + validate_skills.check_skill_metadata(folder)
+            + audit.style_violations(folder)[0]  # Phase 1 style contract
         )
 
     if args.json:
@@ -515,6 +517,11 @@ def _promote(args) -> int:
         body = (folder / "SKILL.md").read_text(encoding="utf-8", errors="replace")
         for v in gates.check_skill_spec(folder) + gates.check_secrets(body):
             violations.append(f"{name}: {v}")
+        # check_skill_spec already blocks on style errors; surface the
+        # advisory warnings (e.g. 250–400-line body) so the importer can slim
+        # before promoting.
+        for w in audit.style_violations(folder)[1]:
+            print(f"⚠ style (advisory) [{name}]: {w}", file=sys.stderr)
         if (live / name).exists():
             violations.append(f"{name}: already exists in .claude/skills")
         bodies.append((name, body))
@@ -529,10 +536,12 @@ def _promote(args) -> int:
         d.name for d in live.iterdir() if d.is_dir() and not d.name.startswith(".")
     } | {c["name"] for c in drafted}
     if not reviewer.approve(
-        f"# import: promote {len(bodies)} skill(s) from {args.source}\n\n{combined}",
+        f"# import: promote {len(bodies)} skill(s) from {args.source}\n\n"
+        f"{reviewer.review_criteria()}\n{combined}",
         added_text=combined,
         context={"name": f"import:{args.source}"},
         local_skills=local_skills,
+        new_skill=True,
     ):
         print("✗ review did not APPROVE — nothing promoted.")
         return 1

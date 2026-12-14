@@ -9,11 +9,16 @@ gates and before anything is written. It is two layers:
    - secrets slipped into the added content
    - placeholder markers (TODO / FIXME / TBD / …)
    - contradictions and near-duplicates against the target's existing checks
+   - missing human-source citation on a **new** skill (SkillsBench Phase 2 —
+     the model formats, the human authors; `origin: library` vendor snapshots
+     are exempt — their fingerprinted `metadata.source` is the provenance)
 
 2. **LLM judge** (`SKILL_REVIEWER`, **required**) — the *semantic* layer. A
    shell command that reads the diff on stdin and prints APPROVE / HOLD / REJECT.
    Without it there is no semantic review: in an interactive session the human
-   is asked; otherwise the promotion fails closed.
+   is asked; otherwise the promotion fails closed. Promotions of **new** skills
+   prepend `review_criteria()` to the payload so the judge also runs the
+   Phase-2 questions: human-source provenance and pretraining triage.
 
 The final verdict is the most restrictive of the two (and the human merge at the
 end is always the final gate).
@@ -33,7 +38,11 @@ import subprocess
 import sys
 
 from skill_foundry.paths import ROOT  # noqa: E402
-from skill_foundry.lib import gates, metrics, validate_skills  # noqa: E402
+from skill_foundry.lib import audit, gates, metrics, validate_skills  # noqa: E402
+
+# Phase-2 detector lives in audit.py (single source of truth with the
+# scoreboard); re-exported here for reviewer callers.
+has_human_source = audit.has_human_source
 
 _VERDICT_ORDER = {"reject": 0, "hold": 1, "approve": 2}
 
@@ -53,6 +62,20 @@ _NEGATION_MARKERS = (
 _PLACEHOLDER_MARKERS = ("todo", "fixme", "tbd", "xxx", "placeholder", "lorem ipsum")
 
 _MIN_LINE = 20  # ignore very short added lines for conflict/duplicate checks
+
+
+def review_criteria() -> str:
+    """Phase-2 review criteria, prepended to LLM-judge payloads for new skills."""
+    return (
+        "# review criteria (SkillsBench — docs/SKILLSBENCH_PLAN.md Phase 2):\n"
+        "# 1. provenance — the draft must cite the human source it was derived\n"
+        "#    from (frontmatter `source:` or a body 'Source:' line): a command\n"
+        "#    log, a captured correction (LRN id), a session transcript, or a\n"
+        "#    written checklist/review. The model formats; the human authors.\n"
+        "# 2. pretraining triage — would a frontier model without this skill\n"
+        "#    still produce this procedure? If yes, REJECT: it belongs in code\n"
+        "#    comments or docs, not the skill corpus.\n"
+    )
 
 
 def _norm(s: str) -> str:
@@ -110,8 +133,13 @@ def builtin_review(
     added_text: str | None = None,
     local_skills: set[str] | None = None,
     externals: set[str] | None = None,
+    new_skill: bool = False,
 ) -> tuple[str, list[str]]:
-    """Deterministic review. Returns (verdict, reasons); verdict in approve|hold|reject."""
+    """Deterministic review. Returns (verdict, reasons); verdict in approve|hold|reject.
+
+    `new_skill=True` marks a *new* skill promotion (not a learning-loop append
+    to an existing skill) and enables the Phase-2 human-source check.
+    """
     if added_text is None:
         added_text = "\n".join(
             ln[1:]
@@ -169,6 +197,21 @@ def builtin_review(
                     hold.append(f"near-duplicate of existing line: {eln.strip()[:70]}")
                 break
 
+    # 5. human-source citation on a NEW skill (SkillsBench Phase 2).
+    #    Vendored library snapshots carry fingerprinted machine provenance
+    #    (metadata.source + manifest) and are exempt; everything else must cite
+    #    the human artifact it was derived from — a command log, a captured
+    #    correction (LRN id), a transcript, or a written checklist.
+    if new_skill:
+        fm, _err = validate_skills.parse_frontmatter(added_text)
+        origin = (fm.get("origin") or "").strip().lower()
+        if origin != "library" and not has_human_source(added_text):
+            reject.append(
+                "no human-source citation — add frontmatter `source:` (or a body "
+                "'Source:' line) citing the command log / correction / "
+                "transcript / checklist this skill was derived from"
+            )
+
     if reject:
         return "reject", reject
     if hold:
@@ -192,14 +235,17 @@ def approve(
     context: dict | None = None,
     local_skills: set[str] | None = None,
     externals: set[str] | None = None,
+    new_skill: bool = False,
 ) -> bool:
     """Return True if the promotion is approved (builtin judge + optional LLM).
 
     local_skills/externals override the reference-resolution corpus used by the
     builtin judge (e.g. to include skills being added in the same batch).
+    new_skill=True enables the Phase-2 human-source check (new-skill
+    promotions only — never the learning loop's appends).
     """
     verdict, reasons = builtin_review(
-        diff_text, target_content, added_text, local_skills, externals
+        diff_text, target_content, added_text, local_skills, externals, new_skill
     )
     if reasons:
         print("builtin review:", file=sys.stderr)
