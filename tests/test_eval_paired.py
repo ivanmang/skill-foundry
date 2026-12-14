@@ -165,6 +165,21 @@ class RecordAndDecideTest(unittest.TestCase):
         self.assertEqual(ev["skill"], "run-testcase")
         self.assertTrue(ev["success"])
 
+    def test_eval_events_scoping(self):
+        fake = _FakeMetrics()
+        fake._events = [
+            {"event": "skill.eval", "run_id": "r1", "arm": "with", "task": "t", "success": True},
+            {"event": "skill.eval", "run_id": "r2", "arm": "without", "task": "t", "success": False},
+            {"event": "skill.load"},  # other telemetry types pass through unfiltered
+        ]
+        with mock.patch.object(ep, "metrics", fake):
+            self.assertEqual(len(ep.eval_events()), 2)
+            self.assertEqual(len(ep.eval_events("r1")), 1)
+            self.assertEqual(ep.eval_events("r1")[0]["arm"], "with")
+            self.assertEqual(len(ep.eval_events("latest")), 1)
+            self.assertEqual(ep.eval_events("latest")[0]["run_id"], "r2")
+            self.assertEqual(ep.eval_events("nope"), [])
+
     def test_decision_events_latest_wins(self):
         fake = _FakeMetrics()
         with mock.patch.object(ep, "metrics", fake):

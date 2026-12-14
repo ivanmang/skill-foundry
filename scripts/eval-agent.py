@@ -53,19 +53,17 @@ def _run_agent(message: str) -> dict:
         except json.JSONDecodeError:
             continue
         etype = ev.get("type")
-        if etype == "text":
-            part = ev.get("part") or {}
-            if part.get("type") == "text" and part.get("text"):
-                text_parts.append(part["text"])
-        elif etype in ("tool", "tool_call"):
+        part = ev.get("part") or {}
+        if etype == "text" and part.get("type") == "text" and part.get("text"):
+            text_parts.append(part["text"])
+        elif etype in ("tool", "tool_call", "tool_use"):
             tool_calls += 1
-        elif etype == "usage" or (etype == "step-start" and "usage" in str(ev)[:200]):
-            # opencode usage events (shape varies by version) — keep the count
-            part = ev.get("part") or {}
-            if isinstance(part, dict):
-                for key in ("input", "prompt", "total"):
-                    if isinstance(part.get(key), int) and (tokens is None or part[key] > tokens):
-                        tokens = part[key]
+        elif etype == "step_finish":
+            # token usage rides on step-finish parts: part.tokens.total
+            tk = part.get("tokens") or {}
+            total = tk.get("total")
+            if isinstance(total, int) and (tokens is None or total > tokens):
+                tokens = total
     return {
         "output": "\n".join(text_parts).strip(),
         "wall_s": round(time.time() - started, 1),

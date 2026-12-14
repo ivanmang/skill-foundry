@@ -145,6 +145,8 @@ The SkillsBench hypothesis is confirmed empirically: **generic skills tie (pretr
 
 **Done when:** at least one full paired run recorded in SKILL_HEALTH; a keep/fix/retire decision made for every evaluated skill. **(done 2026-12-14 — run `20261214-115649` + completion retries, 14/14 arms, decisions recorded for all 7 evaluated skills: 1 keep / 6 fix / 0 retire)**)
 
+**Post-implementation audit (2026-12-14) — fixed:** `tool_calls` never counted (opencode emits `tool_use`, not `tool_call`); `tokens` never captured (usage rides on `step_finish.part.tokens.total` — includes cache reads, so compare deltas not absolutes); the outer harness timeout killed the executor at 270s before its retry budget (~480s) could finish; `--report` aggregated across prompt versions — added `--run-id [ID|latest]` scoping (pilot conclusions unchanged when scoped to the clean run). **Verified sound:** the decisive run-testcase with-wins (the without-arm genuinely executed — 90.9s of real, wrong text); a demonstrated win outranks a tie; any() aggregation tolerates transient executor flakiness. **Accepted caveats:** n=1 per arm (hence fix-not-retire verdicts); the without-arm's deny note names the skill, mildly priming it toward the right dimensions (conservative for keeps); some any_of verifiers are weak (the must items carry the bar); borderline effort ties (13s/12s deltas) stay ties at n=1; SKILL_HEALTH aggregates all runs by design — scope with --run-id when comparing across fixes.
+
 ### Phase 5 — Ongoing cadence (monthly, ~1 h)
 
 - Regenerate Phase 0 table + SKILL_HEALTH (`coverage --write`).

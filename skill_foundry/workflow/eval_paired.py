@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -98,14 +99,21 @@ def verify(verifier: dict, output: str) -> bool:
 # ── arm execution ──
 
 def _execute_payload(payload: str) -> dict:
-    """Run scripts/eval-agent.py with the JSON payload; {} on failure."""
+    """Run scripts/eval-agent.py with the JSON payload; {} on failure.
+
+    The outer timeout must cover the agent's own retry budget
+    (EVAL_AGENT_ATTEMPTS x EVAL_AGENT_TIMEOUT) plus slack — killing it early
+    records executor failures the agent would have survived.
+    """
+    per_attempt = int(os.environ.get("EVAL_AGENT_TIMEOUT", "240"))
+    attempts = int(os.environ.get("EVAL_AGENT_ATTEMPTS", "2"))
     try:
         r = subprocess.run(
             [sys.executable, str(EVAL_AGENT)],
             input=payload,
             capture_output=True,
             text=True,
-            timeout=int(__import__("os").environ.get("EVAL_AGENT_TIMEOUT", "240")) + 30,
+            timeout=per_attempt * attempts + 60,
         )
         return json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {}
     except (subprocess.TimeoutExpired, json.JSONDecodeError, IndexError, OSError) as exc:
@@ -146,8 +154,17 @@ def run_arm(task: dict, arm: str, run_id: str) -> dict:
 
 # ── aggregation ──
 
-def eval_events() -> list[dict]:
-    return [e for e in metrics.events() if e.get("event") == "skill.eval"]
+def eval_events(run_id: str | None = None) -> list[dict]:
+    """All skill.eval events, optionally scoped to one run ('latest' supported)."""
+    evs = [e for e in metrics.events() if e.get("event") == "skill.eval"]
+    if run_id == "latest":
+        seen = [e.get("run_id") for e in evs]
+        if not seen:
+            return []
+        run_id = seen[-1]
+    if run_id:
+        evs = [e for e in evs if e.get("run_id") == run_id]
+    return evs
 
 
 def decision_events() -> dict[str, dict]:
@@ -254,6 +271,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--plan", action="store_true", help="List tasks × arms (no execution).")
     ap.add_argument("--run", nargs="*", metavar="ID", help="Execute both arms (optionally only the named task ids).")
     ap.add_argument("--report", action="store_true", help="Aggregate recorded skill.eval events + advice.")
+    ap.add_argument(
+        "--run-id",
+        default=None,
+        metavar="ID|latest",
+        help="Scope --report to one run (default: all recorded events).",
+    )
     ap.add_argument("--decide", metavar="SKILL=keep|fix|retire", help="Record a decision.")
     ap.add_argument("--reason", default="", help="Reason for --decide (required with it).")
     ap.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
@@ -291,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
         jobs = [(t, arm) for t in selected for arm in ("with", "without")]
         results: list[dict] = []
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-            futures = {pool.submit(run_arm, t, arm, run_id): (t["id"], arm) for t, a2 in jobs for arm in [a2]}
+            futures = {pool.submit(run_arm, t, arm, run_id): (t["id"], arm) for t, arm in jobs}
             for fut in as_completed(futures):
                 results.append(fut.result())
                 r = fut.result()
@@ -302,7 +325,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if ok == len(results) else 1
 
     if args.report:
-        events = eval_events()
+        events = eval_events(args.run_id)
         rows = summarize(tasks, events)
         advice = recommend(rows)
         decisions = decision_events()
