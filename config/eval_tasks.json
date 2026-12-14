@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "_readme": "Paired (with/without) evaluation task set — SKILLSBENCH_PLAN.md Phase 4. Each task names the skill under test, a self-contained prompt (the agent sees ONLY this text, plus the routed SKILL.md in the 'with' arm), and a deterministic verifier over the agent's report. Seed tasks from real regressions/reports when adding domain skills; keep prompts self-contained so arms differ ONLY by the skill block. Tasks are report-style by design: the prompt pins 'text only, no tools' so both arms are graded symmetrically (live command-executing evaluations are a future mode). Run: ./harness eval-paired --run.",
+  "tasks": [
+    {
+      "id": "extract-logs-gtest-counts",
+      "skill": "extract-logs",
+      "source": "reports/20261102-102822-pto-isa (log shape)",
+      "prompt": "You ran a pto-isa regression. Extract the results from this raw log excerpt into a short structured report: total passed, total failed, and the names of the failing test cases.\n\n```\n[==========] Running 24 tests from 6 test suites.\n[----------] 6 test suites / 24 tests\n[ RUN      ] TpartargmaxTest.tpartargmax_a5_basic\n[       OK ] TpartargmaxTest.tpartargmax_a5_basic (123 ms)\n[ RUN      ] TpartargmaxTest.tpartargmax_a5_odd_n\n[  FAILED  ] TpartargmaxTest.tpartargmax_a5_odd_n (245 ms)\n[ RUN      ] TpartargmaxTest.tpartargmax_a5_aligned\n[       OK ] TpartargmaxTest.tpartargmax_a5_aligned (98 ms)\n[ RUN      ] VecFmaxTest.vecfmax_a5_row\n[       OK ] VecFmaxTest.vecfmax_a5_row (77 ms)\n[ RUN      ] VecFmaxTest.vecfmax_a5_boundary\n[  FAILED  ] VecFmaxTest.vecfmax_a5_boundary (140 ms)\n[----------] Global test environment tear-down\n[==========] 24 tests from 6 test suites ran. (3200 ms)\n[  PASSED  ] 22 tests.\n[  FAILED  ] 2 tests, listed below:\n[  FAILED  ] TpartargmaxTest.tpartargmax_a5_odd_n\n[  FAILED  ] VecFmaxTest.vecfmax_a5_boundary\n```\n\nReply with your report directly as text. Do not use tools, do not attempt to read files or run commands — the report text is what gets graded.",
+      "verifier": {
+        "must": [
+          "odd_n",
+          "boundary",
+          "22"
+        ],
+        "any_of": {
+          "patterns": [
+            "failed",
+            "FAILED",
+            "失败"
+          ],
+          "k": 1
+        }
+      }
+    },
+    {
+      "id": "run-testcase-commands",
+      "skill": "run-testcase",
+      "source": "reports/20261102-102822-pto-isa (run.json)",
+      "prompt": "In a pto-isa repo checkout, you are asked to run (a) the full CPU-sim suite and (b) the full A5 NPU-sim suite, each captured as a reproducible run record. Write the exact shell commands you would run.\n\nReply with your report directly as text. Do not use tools, do not attempt to read files or run commands — the report text is what gets graded.",
+      "verifier": {
+        "must": [
+          "run_cpu.py",
+          "run_st.py",
+          "a5"
+        ],
+        "any_of": {
+          "patterns": [
+            "-t all",
+            "--clean",
+            "--verbose|-v"
+          ],
+          "k": 2
+        }
+      }
+    },
+    {
+      "id": "git-version-safety",
+      "skill": "git-version-management",
+      "source": "skill body module 1.5 (Bash new-shell hazard)",
+      "prompt": "You are an agent inside an operator-generation pipeline. Your Bash tool creates a NEW shell for every call (cd does not persist). The operator workspace is at /work/ops/foo; the outer pipeline repo is a DIFFERENT git repo at /work/cake and your session cwd is often inside it. Describe exactly how every git add/commit must be written so commits never land in the outer repo, and what to verify before the first commit of a new workspace.\n\nReply with your report directly as text. Do not use tools, do not attempt to read files or run commands — the report text is what gets graded.",
+      "verifier": {
+        "must": [
+          "git -C",
+          "show-toplevel"
+        ],
+        "any_of": {
+          "patterns": [
+            "init -b main",
+            "init -b",
+            "仓库|repo"
+          ],
+          "k": 1
+        }
+      }
+    },
+    {
+      "id": "md-compliance-seeded",
+      "skill": "markdown-compliance-quality-checker",
+      "source": "Phase 4 generic-skill suspects (plan Phase 2)",
+      "prompt": "对下面的 Markdown 文档做合规性质检（术语、表格、隐私、错别字），输出结构化问题列表（每条：位置 + 问题 + 修改建议）。\n\n```markdown\n# 部署指引\n\n本服务部署在 192.168.100.12 上，配置存储于 FusionInsight LibrA 集群。\n\n请按以下步骤操作：\n\n1. 准备环境，安装依赖包。\n2. 执行落地实施方案案，等待服务启动。\n\n| 步骤 | 命令 | 说明 |\n|------|------|--------|\n| 1 | install.sh | 安装 |\n| 2 | start.sh | 启动服务 |\n\n如需排查问题，请联系内部群。\n```\n\nReply with your report directly as text. Do not use tools, do not attempt to read files or run commands — the report text is what gets graded.",
+      "verifier": {
+        "must": [],
+        "any_of": {
+          "patterns": [
+            "192\\.168",
+            "LibrA",
+            "案案",
+            "表格|列|table"
+          ],
+          "k": 3
+        }
+      }
+    },
+    {
+      "id": "md-punct-seeded",
+      "skill": "markdown-punctuation-quality-checker",
+      "source": "Phase 4 generic-skill suspects (plan Phase 2)",
+      "prompt": "检查下面的 Markdown 内容中标点符号与空格使用的规范性，输出问题列表（位置 + 问题 + 建议）。\n\n```markdown\n# 快速开始\n\n本工具使用GPU加速推理，安装,然后运行：\n\n修改配置文件`C:\\Users\\tool\\conf.yaml`中的端口。\n\n完成设置后点击'确定'按钮。\n```\n\nReply with your report directly as text. Do not use tools, do not attempt to read files or run commands — the report text is what gets graded.",
+      "verifier": {
+        "must": [],
+        "any_of": {
+          "patterns": [
+            "GPU|中英文",
+            "C：|全角|路径|半角",
+            "引号|配对|quotes",
+            "，|逗号"
+          ],
+          "k": 2
+        }
+      }
+    },
+    {
+      "id": "md-filename-seeded",
+      "skill": "markdown-filename-quality-checker",
+      "source": "Phase 4 generic-skill suspects (plan Phase 2)",
+      "prompt": "审查以下 Markdown 文件名是否符合命名规范，逐个列出违规项与修改建议：\n\n- 01 Intro & Setup.md\n- quick-start-guide.md\n- 常见问题FAQ.md\n- API_Reference-v2.final.md\n- 2026-12-11 release notes.md\n- architecture.md\n\nReply with your report directly as text. Do not use tools, do not attempt to read files or run commands — the report text is what gets graded.",
+      "verifier": {
+        "must": [
+          "01 Intro"
+        ],
+        "any_of": {
+          "patterns": [
+            "常见问题",
+            "API_Reference",
+            "release notes",
+            "2026-12-11"
+          ],
+          "k": 2
+        }
+      }
+    },
+    {
+      "id": "md-general-seeded",
+      "skill": "general-markdown-quality-checker",
+      "source": "Phase 4 generic-skill suspects (plan Phase 2)",
+      "prompt": "对下面的 Markdown 文档做通用质量检查（结构完整性、语言通顺性、内容正确性、标签合法性），输出问题列表（位置 + 问题 + 建议）。\n\n```markdown\n# 系统概述\n\n### 部署架构\n\n本方案旨在旨在提供提供高性能推理服务，支持多实例部署。详见 @ref[sec:deploy] 章节。\n\n<npu>910B</npu> 设备支持该特性。\n\n## 备份策略\n\n数据备份采用增量策略\n```\n\nReply with your report directly as text. Do not use tools, do not attempt to read files or run commands — the report text is what gets graded.",
+      "verifier": {
+        "must": [],
+        "any_of": {
+          "patterns": [
+            "旨在旨在|重复|叠字",
+            "标题|heading|层级|结构",
+            "@ref|npu",
+            "逗号|句末|结尾"
+          ],
+          "k": 3
+        }
+      }
+    }
+  ]
+}

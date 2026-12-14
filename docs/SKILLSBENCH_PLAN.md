@@ -123,16 +123,27 @@ whose first content line is `N. …` does not count as ordered steps.
 
 **Goal:** recommendation #6 — measure whether skills help instead of assuming it.
 
-**Actions**
-- New workflow `skill_foundry/workflow/eval_paired.py` + `./harness eval-paired`:
-  1. **Task set:** 10–20 representative tasks mined from `reports/` history and the outcome-join (include at least one task per evaluated skill's boundary).
-  2. **Two arms per task:** *with* the skill routed normally, and *without* (agent told the skill exists but is unavailable; equivalently a deny list) — same model, same seeds, fresh session each arm.
-  3. **Measure:** success (verifier/pass-fail from the outcome join), wall time, cycles/turns, token cost, and human spot-check on the with-arm output.
-  4. **Record:** write results as `skill.eval` events into `.cache/metrics.jsonl`; extend `coverage.py` to surface per-skill win/loss.
-- **Decision rule:** keep a skill only if the with-arm wins on quality or ties on quality with clearly less effort. Losers → fix boundary/description first (cheap; description edits are already exempt from add-only), then retire via deprecation if they keep losing.
-- Run it first on the **generic-skill suspects** from Phase 2 and the **highest-load skills** from SKILL_HEALTH — those move the most tokens per win.
+**Actions** (as implemented 2026-12-14)
 
-**Done when:** at least one full paired run recorded in SKILL_HEALTH; a keep/fix/retire decision made for every evaluated skill.
+- New workflow `skill_foundry/workflow/eval_paired.py` + `./harness eval-paired`: ✅ — verbs `--plan` / `--run [ids]` / `--report` / `--decide SKILL=keep|fix|retire --reason`; results recorded as `skill.eval` (+ `skill.eval.decision`) events; `coverage --write` surfaces a "Skill evals" section in SKILL_HEALTH.md. Arms execute via `scripts/eval-agent.py` (opencode, model `EVAL_AGENT_MODEL` default `cannbot/DeepSeek-V4-Pro`) in an **empty isolated temp cwd** — the without-arm deny-list is real, not advisory. Task prompts pin "reply as text, no tools" so both arms grade symmetrically (bare-model tool-exploration was found to silently kill runs — recorded as a Phase-4 learning).
+- Task set: ✅ `config/eval_tasks.json` — 7 pilot tasks (5 generic-skill suspects from Phase 2 + 2 domain skills seeded from `reports/` history), each with a deterministic verifier (`must` + k-of-n `any_of` regexes over the report). Live command-executing evaluations remain a future mode.
+- Decision rule: ✅ implemented as `recommend()` — with-wins (quality or effort ≥15s) → keep; tie → fix boundary; without-wins → retire candidate; both-fail → inconclusive.
+
+**Pilot run (2026-12-14, 14/14 arms executed):**
+
+| skill | outcome | effort | decision |
+|---|---|---|---|
+| `run-testcase` | **with-wins** — without-arm failed the verifier, 5× slower | 18s vs 91s | **keep** |
+| `extract-logs` | tie (simple gtest counts are model-covered) | 13s vs 12s | fix — narrow to malformed/mixed logs + parser |
+| `git-version-management` | tie | 22s vs 35s | fix — narrow to pipeline `git -C` discipline |
+| `markdown-compliance-quality-checker` | tie | 35s vs 25s | fix — keep only for rule-file + CHECKPOINT pipeline |
+| `markdown-punctuation-quality-checker` | tie | 17s vs 29s | fix — rule-driven batch pipeline only |
+| `markdown-filename-quality-checker` | tie | 28s vs 24s | fix — rules-file pipeline only |
+| `general-markdown-quality-checker` | tie | 28s vs 29s | fix — narrow to npu/@ref tags + router role |
+
+The SkillsBench hypothesis is confirmed empirically: **generic skills tie (pretraining-covered) — the domain skill with repo-specific SOP content wins decisively**. Follow-up: apply the six boundary-narrowing description fixes (description edits are exempt from add-only), re-run after, retire anything that still fails to demonstrate value.
+
+**Done when:** at least one full paired run recorded in SKILL_HEALTH; a keep/fix/retire decision made for every evaluated skill. **(done 2026-12-14 — run `20261214-115649` + completion retries, 14/14 arms, decisions recorded for all 7 evaluated skills: 1 keep / 6 fix / 0 retire)**)
 
 ### Phase 5 — Ongoing cadence (monthly, ~1 h)
 

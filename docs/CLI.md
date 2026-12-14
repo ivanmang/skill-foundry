@@ -18,6 +18,7 @@ _Auto-generated from `skill_foundry/verbs.py` — edit that file, then run `./ha
 | `metrics` | Show product-loop telemetry | [--calibrate EVENT_ID --outcome approve\|reject \| --pending] |
 | `session-report` | Per-prompt report: thinking, skills used, skills missed | [--session X.jsonl] [--prompt N] [--json] |
 | `routing-report` | Auto-generate a skill-routing report for one task | [--st <id> \| --cwd <path>] [--task <id>] [--session <id>] [--notes <file>] [--out <file>] [--stdout] [--json] |
+| `eval-paired` | Paired (with/without) skill evaluation | [--plan \| --run [id …] \| --report \| --decide SKILL=keep\|fix\|retire --reason] [--json] |
 | `menu` | Curated menu (bare ./harness default) | |
 | `selfcheck` | Compile + spec + reference integrity + index freshness + demo smoke | |
 | `help` | Show this help — or `./harness help <verb>` | |

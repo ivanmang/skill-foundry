@@ -67,6 +67,11 @@ PRODUCT_VERBS: list[tuple[str, str, str]] = [
         "Auto-generate a skill-routing report for one task",
         "[--st <id> | --cwd <path>] [--task <id>] [--session <id>] [--notes <file>] [--out <file>] [--stdout] [--json]",
     ),
+    (
+        "eval-paired",
+        "Paired (with/without) skill evaluation",
+        "[--plan | --run [id …] | --report | --decide SKILL=keep|fix|retire --reason] [--json]",
+    ),
 ]
 
 # (verb, one-line summary) — shell verbs, rendered after the product verbs.
@@ -198,6 +203,18 @@ used, skills missed. Defaults to the current session ($PI_SESSION_FILE).
 
 Example: ./harness session-report
 Example: ./harness session-report --session ~/.pi/agent/sessions/foo.jsonl --prompt 2
+""",
+    "eval-paired": """\
+./harness eval-paired [--plan | --run [id …] | --report | --decide SKILL=keep|fix|retire --reason '…'] [--json]
+Paired (with/without) skill evaluation (SKILLSBENCH_PLAN.md Phase 4): run each task in
+config/eval_tasks.json twice through the same model — with the routed SKILL.md and
+without it — grade both reports with a deterministic verifier, record skill.eval
+events, and recommend keep / fix-boundary / retire per skill.
+Examples:
+  ./harness eval-paired --plan
+  ./harness eval-paired --run            # all tasks × both arms
+  ./harness eval-paired --report
+  ./harness eval-paired --decide git-version-management=fix --reason 'tie: model covers it'
 """,
     "routing-report": """\
 ./harness routing-report [--st <id> | --cwd <path>] [--task <id>] [--repo <path>] [--session <id>] [--notes <file>] [--out <file>] [--stdout] [--json]

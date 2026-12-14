@@ -21,8 +21,55 @@ from collections import Counter
 from skill_foundry.paths import ROOT as HARNESS  # noqa: E402
 from skill_foundry.lib import metrics  # noqa: E402
 from skill_foundry.lib import audit  # noqa: E402
+from skill_foundry.workflow import eval_paired  # noqa: E402
 
 REPORT = HARNESS / "docs" / "SKILL_HEALTH.md"
+
+
+def _render_evals(eval_data: dict | None) -> list[str]:
+    """Paired (with/without) evaluation results (plan Phase 4)."""
+    lines = [
+        "## Skill evals (paired with/without)",
+        "",
+        "_[SKILLSBENCH_PLAN.md](SKILLSBENCH_PLAN.md) Phase 4 — each task runs twice "
+        "through the same model (routed SKILL.md vs deny-listed), graded by a "
+        "deterministic verifier; `skill.eval` events in the telemetry. Run: "
+        "`./harness eval-paired --run` · decide: `./harness eval-paired --decide "
+        "<skill>=keep|fix|retire --reason '…'`.**_",
+        "",
+    ]
+    if not eval_data or not eval_data.get("rows"):
+        return lines + ["_(no paired runs recorded yet — `./harness eval-paired --run`)_", ""]
+
+    lines += [
+        "| skill | task | with | without | outcome | effort (with vs without) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in eval_data["rows"]:
+        effort = (
+            f"{r['with_wall']:.0f}s vs {r['without_wall']:.0f}s"
+            if r["with_wall"] is not None and r["without_wall"] is not None
+            else "—"
+        )
+        lines.append(
+            f"| `{r['skill']}` | {r['task']} | {'✓' if r['with_pass'] else '✗'} | "
+            f"{'✓' if r['without_pass'] else '✗'} | {r['outcome']} | {effort} |"
+        )
+
+    advice = eval_data.get("advice") or {}
+    decisions = eval_data.get("decisions") or {}
+    by_skill: dict[str, list[dict]] = {}
+    for r in eval_data["rows"]:
+        by_skill.setdefault(r["skill"], []).append(r)
+    lines += ["", "### Decisions", "", "| skill | advice | recorded decision |", "|---|---|---|"]
+    for skill in sorted(by_skill):
+        d = decisions.get(skill)
+        lines.append(
+            f"| `{skill}` | {advice.get(skill, '—')} | "
+            f"{d['verdict'] + ' — ' + d['reason'] if d else '(pending)'} |"
+        )
+    lines.append("")
+    return lines
 
 
 def _render_audit(rows: list[dict]) -> list[str]:
@@ -106,7 +153,10 @@ def _render_audit(rows: list[dict]) -> list[str]:
 
 
 def render_markdown(
-    h: dict, outcomes: dict | None = None, audit_rows: list[dict] | None = None
+    h: dict,
+    outcomes: dict | None = None,
+    audit_rows: list[dict] | None = None,
+    eval_data: dict | None = None,
 ) -> str:
     lines = [
         "# Skill Health",
@@ -124,6 +174,20 @@ def render_markdown(
     if audit_rows is None:
         audit_rows = audit.audit_skills()
     lines += _render_audit(audit_rows)
+
+    # ── paired (with/without) skill evals (Phase 4) ──
+    if eval_data is None:
+        eval_data = {}
+        try:
+            rows = eval_paired.summarize(eval_paired.load_tasks(), eval_paired.eval_events())
+            eval_data = {
+                "rows": rows,
+                "advice": eval_paired.recommend(rows),
+                "decisions": eval_paired.decision_events(),
+            }
+        except SystemExit:
+            pass  # no/invalid task set — the section renders empty
+    lines += _render_evals(eval_data)
 
     # ── skills loaded (used) ──
     loads = h.get("skill_loads") or {}
@@ -299,16 +363,31 @@ def main(argv: list[str] | None = None) -> int:
     h = metrics.skill_health()
     o = metrics.skill_outcomes()
     rows = audit.audit_skills()
+    eval_data = {}
+    try:
+        erows = eval_paired.summarize(eval_paired.load_tasks(), eval_paired.eval_events())
+        eval_data = {
+            "rows": erows,
+            "advice": eval_paired.recommend(erows),
+            "decisions": eval_paired.decision_events(),
+        }
+    except SystemExit:
+        pass
     if args.json:
         print(
             json.dumps(
-                {"health": h, "outcomes": o, "audit": {"summary": audit.summarize(rows), "skills": rows}},
+                {
+                    "health": h,
+                    "outcomes": o,
+                    "audit": {"summary": audit.summarize(rows), "skills": rows},
+                    "evals": eval_data,
+                },
                 indent=2,
             )
         )
         return 0
 
-    md = render_markdown(h, o, rows)
+    md = render_markdown(h, o, rows, eval_data)
     print(md)
     if args.write:
         REPORT.write_text(md, encoding="utf-8")
