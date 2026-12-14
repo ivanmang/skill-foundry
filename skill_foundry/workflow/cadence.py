@@ -20,8 +20,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import time
+from contextlib import redirect_stdout
 
 from skill_foundry.paths import ROOT, SKILLS  # noqa: E402
 from skill_foundry.lib import audit, metrics  # noqa: E402
@@ -216,7 +218,10 @@ def main(argv: list[str] | None = None) -> int:
 
     wrote = False
     if not args.no_write:
-        coverage.main(["--write"])
+        # Regenerate SKILL_HEALTH.md — the side effect is the point;
+        # coverage's own stdout report would pollute this output (esp. --json).
+        with redirect_stdout(io.StringIO()):
+            coverage.main(["--write"])
         wrote = True
 
     summary = audit.summarize(audit.audit_skills())

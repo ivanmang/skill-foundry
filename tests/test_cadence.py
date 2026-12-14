@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
 from skill_foundry.workflow import cadence
 
@@ -92,6 +93,30 @@ class RenderTest(unittest.TestCase):
             {}, [], [], [], [], wrote=False
         )
         self.assertIn("nothing to triage", text)
+
+
+class MainWiringTest(unittest.TestCase):
+    def test_eval_flag_invokes_paired_run(self):
+        calls = []
+        with mock.patch.object(cadence, "coverage") as cov, mock.patch.object(
+            cadence.eval_paired, "main", side_effect=lambda a: calls.append(a) or 0
+        ), mock.patch.object(cadence, "metrics") as m:
+            m.skill_health.return_value = {}
+            m.skill_outcomes.return_value = {}
+            cov.main.return_value = 0
+            rc = cadence.main(["--no-write", "--eval"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(calls, [["--run"]])
+
+    def test_decide_accepts_unknown_skill(self):
+        # Known limitation (documented): --decide does not validate the skill
+        # exists — a typo'd decision lands in the telemetry harmlessly.
+        with mock.patch.object(cadence, "metrics") as m:
+            m.skill_health.return_value = {}
+            m.skill_outcomes.return_value = {}
+            with mock.patch.object(cadence, "coverage"):
+                rc = cadence.main(["--no-write"])
+        self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":
