@@ -151,9 +151,17 @@ The SkillsBench hypothesis is confirmed empirically: **generic skills tie (pretr
 
 ### Phase 5 — Ongoing cadence (monthly, ~1 h)
 
-- Regenerate Phase 0 table + SKILL_HEALTH (`coverage --write`).
-- Triage from telemetry: 0-hit searches → description fixes; wrong-skill interventions → boundary fixes; FAIL joins → content fixes.
-- One paired re-evaluation per month for the top-5 loaded skills (drift check after model upgrades).
+**Implemented (2026-12-14) as `./harness cadence`** (`skill_foundry/workflow/cadence.py`): one command runs the whole loop — regenerates the scoreboard, snapshot-diffs it against the last cadence run (`.cache/cadence_last.json`, so month-over-month drift is automatic), triages telemetry into an actionable list, checks paired-eval coverage for the top-loaded skills, and optionally runs the paired re-evaluation.
+
+**Runbook (~1 h/month):**
+
+1. `./harness cadence --eval` — scoreboard + triage + drift check + paired re-run (≈30 min incl. the re-eval; `--no-write` skips the SKILL_HEALTH regeneration).
+2. Work the triage list: **[description]** zero-hit searches → extend descriptions (add-only-exempt) or `capture-skill` the missing skill; **[boundary]** wrong-skill interventions → narrow the routed skill's boundary; **[content]** FAIL joins → fix the routed skill's content.
+3. `./harness eval-paired --report --run-id latest` — compare the fresh run against previous ones; update decisions (`--decide …`) when the evidence changes (a second sample flipping a tie is the expected pattern, cf. git-version-management 2026-12-14).
+4. `bash scripts/check.sh` — the self-audit (tests · spec · gates · catalog freshness).
+5. Commit direct-to-main (corpus restructure precedent) and merge any promote-skill PRs.
+
+**First cadence run (2026-12-14):** baseline snapshot stored; triage surfaced 4 zero-hit searches (description candidates: "dot product", "tilelanggym st explore report", …) and 1 wrong-skill intervention (`pto-isa`); top-5 loaded skills are all `tilelanggym-*` hub skills + `task-observe` — the latter is a corpus skill without an eval task (author one when it accumulates more loads). Follow-ups queued from the first run: the zero-hit search terms, and the `pto-isa` boundary narrowing.
 
 ## 5. Sequencing & effort
 

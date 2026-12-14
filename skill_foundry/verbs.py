@@ -72,6 +72,11 @@ PRODUCT_VERBS: list[tuple[str, str, str]] = [
         "Paired (with/without) skill evaluation",
         "[--plan | --run [id …] | --report | --decide SKILL=keep|fix|retire --reason] [--json]",
     ),
+    (
+        "cadence",
+        "Monthly skill-health cadence (scoreboard + triage + drift check)",
+        "[--no-write | --eval | --json]",
+    ),
 ]
 
 # (verb, one-line summary) — shell verbs, rendered after the product verbs.
@@ -231,6 +236,15 @@ Example: ./harness routing-report --st sp6 --task tilelangGym/sp6
     "selfcheck": """\
 ./harness selfcheck — compile + skill-spec + reference integrity + index freshness + demo smoke.
 Example: ./harness selfcheck
+""",
+    "cadence": """\
+./harness cadence [--no-write | --eval | --json]
+Monthly skill-health cadence (SKILLSBENCH_PLAN.md Phase 5): regenerate the scoreboard,
+snapshot-diff it against the last run, triage telemetry into actions (zero-hit searches
+→ description fixes · wrong-skill interventions → boundary fixes · FAIL joins → content
+fixes), and check paired-eval coverage for the top-loaded skills. --eval also runs the
+paired re-evaluation.
+Example: ./harness cadence --eval
 """,
 }
 

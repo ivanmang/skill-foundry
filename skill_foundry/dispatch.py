@@ -31,6 +31,7 @@ VERB_MODULES: dict[str, tuple[str, list[str] | None]] = {
     "session-report": ("skill_foundry.cli.session_report", None),
     "routing-report": ("skill_foundry.cli.routing_report", None),
     "eval-paired": ("skill_foundry.workflow.eval_paired", None),
+    "cadence": ("skill_foundry.workflow.cadence", None),
     # shell
     "menu": ("skill_foundry.cli.menu", None),
     "complete": ("skill_foundry.cli.complete", None),
