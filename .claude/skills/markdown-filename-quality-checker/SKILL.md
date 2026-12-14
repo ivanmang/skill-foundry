@@ -1,6 +1,6 @@
 ---
 name: markdown-filename-quality-checker
-description: Use when checking Markdown filenames against spec, on a single file or a directory of files.
+description: Use when checking Markdown filenames against the spec — the pipeline's rules files (output/filename/rules/*.json) define it — across single files or directories; not for common-sense filename review of a handful of files (paired-eval tie, 2026-12-14).
 category: doc-quality
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot

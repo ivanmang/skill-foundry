@@ -4,6 +4,9 @@ description: >
   Parse raw gtest / ctest / run_cpu.py / run_st.py logs into a normalized
   results object (passed/failed/skipped counts + per-case status). Use after a
   run, or when asked to extract or normalize test logs into structured results.
+  Strongest on malformed / mixed-format / partial logs and batch normalization
+  via the standalone parser (scripts/parse_gtest.py); not for single clean
+  gtest summaries a model can read directly (paired-eval tie, 2026-12-14).
 license: CANN Open Software License Agreement Version 2.0
 compatibility: Requires python3. A standalone parser ships in scripts/parse_gtest.py.
 category: regression

@@ -1,6 +1,6 @@
 ---
 name: general-markdown-quality-checker
-description: Use when checking general Markdown quality — structure, fluency, correctness, and npu/@ref tag validity. Routes to the punct/compliance/filename/AscendC/aclnn checkers.
+description: Use when checking general Markdown quality — structure, fluency, correctness, and npu/@ref tag validity. Value concentrated in the npu/@ref tag rules and routing to the specialist checkers; not for basic structure/fluency checks the model can do directly (paired-eval tie, 2026-12-14).
   对Markdown（MD）文档进行通用质量检查：结构完整性、语言通顺性、内容正确性，以及文档标签（npu标签/@ref位置标签）合法性，输出结构化问题列表及修改建议。适用于直接输入内容、单个文档、多个文档/目录三种场景。
   专项质检请分流给对应技能：
   - 标点/空格/路径 → markdown-punctuation-quality-checker

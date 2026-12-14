@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-14T03:48:05.653216+00:00",
+  "generated": "2026-12-14T07:07:18.439520+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -511,7 +511,7 @@
     },
     {
       "name": "extract-logs",
-      "description": "Parse raw gtest / ctest / run_cpu.py / run_st.py logs into a normalized results object (passed/failed/skipped counts + per-case status). Use after a run, or when asked to extract or normalize test logs into structured results.",
+      "description": "Parse raw gtest / ctest / run_cpu.py / run_st.py logs into a normalized results object (passed/failed/skipped counts + per-case status). Use after a run, or when asked to extract or normalize test logs into structured results. Strongest on malformed / mixed-format / partial logs and batch normalization via the standalone parser (scripts/parse_gtest.py); not for single clean gtest summaries a model can read directly (paired-eval tie, 2026-12-14).",
       "category": "regression",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -608,7 +608,7 @@
     },
     {
       "name": "general-markdown-quality-checker",
-      "description": "Use when checking general Markdown quality \u2014 structure, fluency, correctness, and npu/@ref tag validity. Routes to the punct/compliance/filename/AscendC/aclnn checkers.",
+      "description": "Use when checking general Markdown quality \u2014 structure, fluency, correctness, and npu/@ref tag validity. Value concentrated in the npu/@ref tag rules and routing to the specialist checkers; not for basic structure/fluency checks the model can do directly (paired-eval tie, 2026-12-14).",
       "category": "doc-quality",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -634,7 +634,7 @@
     },
     {
       "name": "git-version-management",
-      "description": "Use when managing git for operator workspaces \u2014 initialization, per-stage commits, worktree parallel isolation, and audit tracing.",
+      "description": "Use when managing git for operator workspaces \u2014 initialization, per-stage commits, worktree parallel isolation, and audit tracing. Scoped to the pipeline's git -C discipline, per-stage file-pattern adds, and workspace isolation checks; not for general git questions the model can answer directly (paired-eval tie, 2026-12-14).",
       "category": "repo-ops",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -647,7 +647,7 @@
     },
     {
       "name": "markdown-compliance-quality-checker",
-      "description": "Use when checking Markdown compliance \u2014 terminology, tables, privacy, typos, and non-standard or discontinued-product terms.",
+      "description": "Use when checking Markdown compliance \u2014 terminology, tables, privacy, typos, and non-standard or discontinued-product terms. Use inside the doc-QA pipeline where the rules files and CHECKPOINT workflow exist; not for ad-hoc single-doc spot checks a model can do directly (paired-eval tie, 2026-12-14).",
       "category": "doc-quality",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -660,7 +660,7 @@
     },
     {
       "name": "markdown-filename-quality-checker",
-      "description": "Use when checking Markdown filenames against spec, on a single file or a directory of files.",
+      "description": "Use when checking Markdown filenames against the spec \u2014 the pipeline's rules files (output/filename/rules/*.json) define it \u2014 across single files or directories; not for common-sense filename review of a handful of files (paired-eval tie, 2026-12-14).",
       "category": "doc-quality",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -673,7 +673,7 @@
     },
     {
       "name": "markdown-punctuation-quality-checker",
-      "description": "Use when checking Markdown punctuation and spacing \u2014 Chinese-English mixed spacing, mismatched punctuation, and path format.",
+      "description": "Use when checking Markdown punctuation and spacing \u2014 Chinese-English mixed spacing, mismatched punctuation, and path format \u2014 under the preset rule set, for batch doc-QA pipelines; not for one-off spot checks of a short document a model can proof directly (paired-eval tie, 2026-12-14).",
       "category": "doc-quality",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,

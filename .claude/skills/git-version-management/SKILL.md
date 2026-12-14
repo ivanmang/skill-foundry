@@ -1,7 +1,7 @@
 ---
 name: git-version-management
 disable-model-invocation: true
-description: Use when managing git for operator workspaces — initialization, per-stage commits, worktree parallel isolation, and audit tracing.
+description: Use when managing git for operator workspaces — initialization, per-stage commits, worktree parallel isolation, and audit tracing. Scoped to the pipeline's git -C discipline, per-stage file-pattern adds, and workspace isolation checks; not for general git questions the model can answer directly (paired-eval tie, 2026-12-14).
 category: repo-ops
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
