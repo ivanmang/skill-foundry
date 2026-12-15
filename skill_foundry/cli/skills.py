@@ -14,6 +14,8 @@ Usage:
   ./harness skills load <name>         # print a skill's SKILL.md (+ references)
   ./harness skills --refresh            # rewrite hub/catalog.json + docs/SKILLS_INDEX.md
   ./harness skills --check              # exit 1 if catalog/index are stale (no writes)
+  ./harness skills --related <name>     # typed SkillDAG neighbors
+  ./harness skills --related <name> --type depends_on
   ./harness skills --json
 """
 
@@ -84,6 +86,7 @@ def collect() -> list[dict]:
                     "maturity": (fm.get("maturity") or "ready").strip(),
                     "status": status,
                     "path": str(d.relative_to(HARNESS)),
+                    "relations": _parse_relations(fm.get("relations")),
                 }
             )
     return out
@@ -478,7 +481,56 @@ def load_skill(
     return 0
 
 
+def _parse_relations(value: object) -> dict[str, list[str]]:
+    """Normalize a relations frontmatter value into {type: [targets]}."""
+    if not isinstance(value, dict):
+        return {}
+    out: dict[str, list[str]] = {}
+    for kind, raw in value.items():
+        if kind not in validate_skills.RELATION_TYPES:
+            continue
+        targets = validate_skills._relation_targets(raw)
+        if targets:
+            out[kind] = targets
+    return out
+
+
+def related(name: str, kind: str | None = None) -> int:
+    """Print typed neighbors of a skill. Exit 1 if the skill is unknown."""
+    skills = collect()
+    by_name = {s["name"]: s for s in skills}
+    skill = by_name.get(name)
+    if not skill:
+        print(f"unknown skill: {name}", file=sys.stderr)
+        return 1
+    rels = skill.get("relations") or {}
+    if kind:
+        if kind not in validate_skills.RELATION_TYPES:
+            print(
+                f"unknown relation type: {kind} "
+                f"(expected one of {', '.join(validate_skills.RELATION_TYPES)})",
+                file=sys.stderr,
+            )
+            return 1
+        rels = {kind: rels.get(kind, [])}
+    if not any(rels.values()):
+        print(f"{name}: no relations")
+        return 0
+    print(f"{name}")
+    for k in validate_skills.RELATION_TYPES:
+        targets = rels.get(k) or []
+        if not targets:
+            continue
+        print(f"  {k}:")
+        for t in targets:
+            desc = (by_name.get(t) or {}).get("description") or ""
+            first = desc.split(". ")[0][:100]
+            print(f"    - {t}" + (f" — {first}" if first else ""))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+
     ap = argparse.ArgumentParser(
         description="List/search skills, refresh catalog + index."
     )
@@ -523,6 +575,18 @@ def main(argv: list[str] | None = None) -> int:
         help="Preset for --install/--uninstall ('core' = origin: native).",
     )
     ap.add_argument("--entry", action="store_true", help="Entry points only.")
+    ap.add_argument(
+        "--related",
+        default=None,
+        metavar="NAME",
+        help="Show typed SkillDAG neighbors of this skill.",
+    )
+    ap.add_argument(
+        "--type",
+        default=None,
+        help="With --related: filter to one relation type "
+        "(depends_on|specializes|composes_with|similar_to|conflicts_with).",
+    )
     ap.add_argument(
         "--name",
         action="append",
@@ -569,6 +633,8 @@ def main(argv: list[str] | None = None) -> int:
         "skill_name", nargs="?", default=None, help="Skill name for 'load'."
     )
     args = ap.parse_args(argv)
+    if args.related:
+        return related(args.related, args.type)
 
     if args.sub == "load":
         if not args.skill_name:
