@@ -940,7 +940,7 @@
       "id": "st-analysis",
       "category": "tilelang",
       "origin": "library",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "skills-library",
       "description": "Run a full ST study on a TileLang (or sibling) program: promote a working-best cell through schedule and thread stages, measure single-opcode rates, and write the note up to the head-to-head table. Us"
@@ -2224,11 +2224,51 @@
     {
       "source": "st-analysis",
       "target": "tilelang-run",
+      "kind": "stage"
+    },
+    {
+      "source": "st-analysis",
+      "target": "cce-run",
+      "kind": "stage"
+    },
+    {
+      "source": "st-analysis",
+      "target": "stage-model",
+      "kind": "stage"
+    },
+    {
+      "source": "st-analysis",
+      "target": "trace-analysis",
+      "kind": "stage"
+    },
+    {
+      "source": "st-analysis",
+      "target": "single-opcode-rate",
+      "kind": "stage"
+    },
+    {
+      "source": "st-analysis",
+      "target": "tilelang-run",
+      "kind": "depends_on"
+    },
+    {
+      "source": "st-analysis",
+      "target": "cce-run",
       "kind": "composes_with"
     },
     {
       "source": "st-analysis",
       "target": "stage-model",
+      "kind": "composes_with"
+    },
+    {
+      "source": "st-analysis",
+      "target": "trace-analysis",
+      "kind": "composes_with"
+    },
+    {
+      "source": "st-analysis",
+      "target": "single-opcode-rate",
       "kind": "composes_with"
     },
     {
@@ -2519,14 +2559,14 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 258,
-    "entry_points": 12,
+    "edges": 266,
+    "entry_points": 13,
     "by_kind": {
       "skill-link": 22,
-      "depends_on": 25,
+      "depends_on": 26,
       "mention": 117,
-      "composes_with": 58,
-      "stage": 26,
+      "composes_with": 60,
+      "stage": 31,
       "similar_to": 9,
       "specializes": 1
     },
