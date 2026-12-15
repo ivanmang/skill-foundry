@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T02:26:58.989471+00:00",
+  "generated": "2026-12-15T02:30:34.064405+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -303,7 +303,7 @@
     },
     {
       "name": "cake-evo",
-      "description": "Entry point for evolving an AscendC kernel through parallel optimization variants. Routes to setup, evolve, and report skills. Use when starting a full evolution session.",
+      "description": "Use when evolving an AscendC kernel through parallel optimization variants \u2014 spawn, select the best, across multiple rounds.",
       "category": "ascendc-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
