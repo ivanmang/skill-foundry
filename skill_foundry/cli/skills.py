@@ -17,6 +17,7 @@ Usage:
   ./harness skills --related <name>     # typed SkillDAG neighbors
   ./harness skills --related <name> --type depends_on
   ./harness skills --retrieve <query>   # ranked skills for a task
+  ./harness skills --compile <query>    # retrieve + order into a DAG
   ./harness skills --json
 """
 
@@ -593,6 +594,73 @@ def retrieve(query: str, k: int = 5) -> int:
     return 0
 
 
+def compile_plan(query: str, k: int = 6) -> int:
+    """Retrieve skills for a task and order them into an executable DAG.
+
+    depends_on edges set the order (prerequisites first). composes_with edges
+    are listed as co-used. Cycles fall back to the seed order.
+    """
+    skills = collect()
+    by_name = {s["name"]: s for s in skills}
+    # reuse retrieve scoring by calling it is awkward; rank inline
+    q_tokens = set(re.findall(r"[a-z0-9]+", query.lower()))
+    scored = []
+    for s in skills:
+        name_tokens = set(re.findall(r"[a-z0-9]+", s["name"]))
+        text_tokens = set(
+            re.findall(
+                r"[a-z0-9]+",
+                (
+                    s["name"]
+                    + " "
+                    + s.get("description", "")
+                    + " "
+                    + s.get("category", "")
+                ).lower(),
+            )
+        )
+        overlap = len(q_tokens & text_tokens)
+        name_overlap = len(q_tokens & name_tokens)
+        if not overlap and not name_overlap:
+            continue
+        exact = 4 if name_tokens and name_tokens <= q_tokens else 0
+        entry = 1 if s.get("entry") else 0
+        scored.append((exact + name_overlap * 2 + entry + overlap, s["name"]))
+    if not scored:
+        print(f"no skills matched: {query}")
+        return 0
+    scored.sort(reverse=True)
+    seed = scored[0][1]
+    # gather the working set: seed + its typed neighbors
+    working = [seed]
+    rels = by_name[seed].get("relations") or {}
+    for kind in ("depends_on", "composes_with", "specializes"):
+        for t in rels.get(kind) or []:
+            if t not in working:
+                working.append(t)
+    # topo order by depends_on within the working set
+    deps = {n: set() for n in working}
+    for n in working:
+        for t in (by_name.get(n) or {}).get("relations", {}).get("depends_on") or []:
+            if t in deps:
+                deps[n].add(t)
+    ordered = []
+    remaining = set(working)
+    while remaining:
+        ready = sorted(n for n in remaining if not (deps[n] & remaining))
+        if not ready:
+            ordered.extend(sorted(remaining))
+            break
+        ordered.append(ready[0])
+        remaining.remove(ready[0])
+    print(f"query: {query}")
+    print(f"plan ({len(ordered)} steps):")
+    for i, name in enumerate(ordered, 1):
+        mark = " (entry)" if (by_name.get(name) or {}).get("entry") else ""
+        print(f"  {i}. {name}{mark}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
 
     ap = argparse.ArgumentParser(
@@ -639,6 +707,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Preset for --install/--uninstall ('core' = origin: native).",
     )
     ap.add_argument("--entry", action="store_true", help="Entry points only.")
+    ap.add_argument(
+        "--compile",
+        default=None,
+        metavar="QUERY",
+        help="Retrieve skills and order them into an executable DAG.",
+    )
     ap.add_argument(
         "--retrieve",
         default=None,
@@ -703,6 +777,8 @@ def main(argv: list[str] | None = None) -> int:
         "skill_name", nargs="?", default=None, help="Skill name for 'load'."
     )
     args = ap.parse_args(argv)
+    if args.compile:
+        return compile_plan(args.compile)
     if args.retrieve:
         return retrieve(args.retrieve)
     if args.related:
