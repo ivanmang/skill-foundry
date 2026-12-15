@@ -328,7 +328,7 @@
       "id": "dsl-baseline-generation-cv",
       "category": "ascendc-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Use when generating initial AscendDSL with scope('cube')/scope('vector') structure for CV fused operators, after the CV scaffold exists."
@@ -1512,6 +1512,11 @@
       "kind": "composes_with"
     },
     {
+      "source": "dsl-baseline-generation-cv",
+      "target": "dsl-lowering",
+      "kind": "composes_with"
+    },
+    {
       "source": "dsl-baseline-generation-easyasc",
       "target": "dsl-baseline-generation",
       "kind": "mention"
@@ -2594,13 +2599,13 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 273,
-    "entry_points": 24,
+    "edges": 274,
+    "entry_points": 25,
     "by_kind": {
       "skill-link": 22,
       "depends_on": 27,
       "mention": 120,
-      "composes_with": 63,
+      "composes_with": 64,
       "stage": 31,
       "similar_to": 9,
       "specializes": 1
