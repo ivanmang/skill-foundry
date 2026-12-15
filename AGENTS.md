@@ -21,6 +21,8 @@ for the full roles & interaction model.
    Then **load each chosen skill via `./harness skills load <name>` (never a
    bare `read`)**. Do not load the whole library. Fall back to
    `./harness skills --search <intent>` only when retrieve returns nothing.
+   **Before doing the work, tell the user the skill path you will follow, one
+   line:** `path: st-analysis → tilelang-run → stage-model`.
    This records usage/misses for the coverage report (see `task-observe`).
 2. **Use `./harness` ONLY for the skill-ops loop** — `capture-skill`,
    `promote-skill`, `teach`, `promote`, `skills`. Never route the regression
