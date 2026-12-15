@@ -85,7 +85,7 @@
       "id": "api-doc-qc-aclnn",
       "category": "doc-quality",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Quality-check aclnn operator API reference docs against preset rules: spec compliance, code-doc consistency, completeness, readability, correctness. Triggers on checking/reviewing/auditing aclnn*.md d"
@@ -166,7 +166,7 @@
       "id": "ascendc-markdown-quality-checker",
       "category": "doc-quality",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Use when checking AscendC Markdown docs for structural integrity, language fluency, spec compliance, and correctness."
@@ -472,7 +472,7 @@
       "id": "general-markdown-quality-checker",
       "category": "doc-quality",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Use when checking general Markdown quality \u2014 structure, fluency, correctness, and npu/@ref tag validity. Value concentrated in the npu/@ref tag rules and routing to the specialist checkers; not for ba"
@@ -499,7 +499,7 @@
       "id": "markdown-compliance-quality-checker",
       "category": "doc-quality",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Use when checking Markdown compliance \u2014 terminology, tables, privacy, typos, and non-standard or discontinued-product terms. Use inside the doc-QA pipeline where the rules files and CHECKPOINT workflo"
@@ -517,7 +517,7 @@
       "id": "markdown-punctuation-quality-checker",
       "category": "doc-quality",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Use when checking Markdown punctuation and spacing \u2014 Chinese-English mixed spacing, mismatched punctuation, and path format \u2014 under the preset rule set, for batch doc-QA pipelines; not for one-off spo"
@@ -2595,7 +2595,7 @@
   "stats": {
     "nodes": 136,
     "edges": 273,
-    "entry_points": 17,
+    "entry_points": 22,
     "by_kind": {
       "skill-link": 22,
       "depends_on": 27,
