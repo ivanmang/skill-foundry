@@ -2,6 +2,8 @@
 name: ops-registry-invoke
 description: Use when starting an ACLNN operator development workflow — preflight skill dependencies, then dispatch via workflow-dispatch.
 category: ops-dev
+relations:
+  composes_with: [workflow-dispatch, workflow-orchestrator]
 entry: true
 stages: workflow-dispatch, workflow-orchestrator
 license: CANN Open Software License Agreement Version 2.0

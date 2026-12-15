@@ -3,6 +3,8 @@ name: workflow-dispatch
 description: Use when routing an operator-development request — detect incremental development, then pick the workflow YAML by NPU arch and start workflow-orchestrator.
 disable-model-invocation: true
 category: workflow
+relations:
+  composes_with: [ops-incremental, workflow-orchestrator]
 entry: true
 stages: ops-incremental, workflow-orchestrator
 license: CANN Open Software License Agreement Version 2.0

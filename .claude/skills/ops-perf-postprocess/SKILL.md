@@ -2,6 +2,8 @@
 name: ops-perf-postprocess
 description: Use when re-integrating the accepted performance demo into the original project and checking both full suites for regression. Dispatched by ops-perf-optimize-workflow.
 category: perf-optimize
+relations:
+  depends_on: [ops-perf-implementation]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
