@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T08:22:56.137553+00:00",
+  "generated": "2026-12-15T08:27:36.245206+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -1390,14 +1390,8 @@
       "description": "Run a full ST study on a TileLang (or sibling) program: promote a working-best cell through schedule and thread stages, measure single-opcode rates, and write the note up to the head-to-head table. Use when analyzing a kernel's SIMT vs SIMD performance and writing the ANALYSIS report.",
       "category": "tilelang",
       "license": "Apache-2.0",
-      "entry": true,
-      "stages": [
-        "tilelang-run",
-        "cce-run",
-        "stage-model",
-        "trace-analysis",
-        "single-opcode-rate"
-      ],
+      "entry": false,
+      "stages": [],
       "keywords": [],
       "origin": "library",
       "owner": "skills-library",
