@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T08:10:27.840549+00:00",
+  "generated": "2026-12-15T08:12:21.617450+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -965,7 +965,7 @@
       "description": "Use when building a new Ascend C or Ascend950 Reg API kernel from a CPU function, math formula, code snippet, or text description.",
       "category": "ops-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
-      "entry": false,
+      "entry": true,
       "stages": [],
       "keywords": [],
       "origin": "cannbot",

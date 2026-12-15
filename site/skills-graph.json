@@ -652,7 +652,7 @@
       "id": "ops-direct-invoke-flash",
       "category": "ops-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Use when building a new Ascend C or Ascend950 Reg API kernel from a CPU function, math formula, code snippet, or text description."
@@ -2590,7 +2590,7 @@
   "stats": {
     "nodes": 136,
     "edges": 272,
-    "entry_points": 15,
+    "entry_points": 16,
     "by_kind": {
       "skill-link": 22,
       "depends_on": 26,
