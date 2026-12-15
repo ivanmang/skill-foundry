@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skills hierarchy — skill-foundry</title>
+<title>Skills graph — skill-foundry</title>
 <style>
 :root {
   --bg: #0a1420; --card: #11202f; --ink: #E7EFF5; --muted: #8CA6B9;
@@ -12,77 +12,71 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
 header {
-  padding: 10px 16px; border-bottom: 1px solid var(--line);
-  display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--navy);
+  padding: 10px 14px; border-bottom: 1px solid var(--line);
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--navy);
 }
 header h1 { font-size: 15px; margin: 0; }
 header a { color: var(--teal); text-decoration: none; font-size: 13px; }
-#search { background: #0b1a2a; border: 1px solid var(--line); color: var(--ink); padding: 5px 8px; border-radius: 5px; font-size: 13px; width: 200px; }
+#search { background: #0b1a2a; border: 1px solid var(--line); color: var(--ink); padding: 5px 8px; border-radius: 5px; font-size: 13px; width: 180px; }
 #layout { display: flex; height: calc(100vh - 48px); }
 #tree {
-  width: 420px; border-right: 1px solid var(--line); overflow: auto;
-  padding: 12px 16px; background: var(--navy); font-size: 13px;
+  width: 320px; border-right: 1px solid var(--line); overflow: auto;
+  padding: 10px 12px; background: var(--navy); font-size: 12px;
 }
-#tree h2 { font-size: 11px; color: var(--teal); margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .06em; }
-.cat { margin: 4px 0 10px; }
-.cat > summary {
-  cursor: pointer; font-weight: 600; padding: 4px 0; color: var(--ink);
-}
-.entry-block { margin: 6px 0 6px 12px; border-left: 2px solid #1d3245; padding-left: 10px; }
-.entry {
-  color: var(--teal); font-weight: 600; cursor: pointer; padding: 2px 0;
-}
-.entry:hover { text-decoration: underline; }
-.child {
-  margin: 1px 0 1px 14px; color: var(--muted); cursor: pointer; padding: 1px 0;
-}
-.child:hover { color: var(--ink); }
-.kind { font-size: 10px; color: #5a7a90; margin-right: 4px; }
-.loose { margin: 1px 0 1px 12px; color: var(--muted); cursor: pointer; font-size: 12px; }
-.loose:hover { color: var(--ink); }
-#detail {
-  flex: 1; padding: 20px 28px; overflow: auto;
-}
-#detail h2 { margin: 0 0 8px; color: var(--teal); font-size: 18px; }
-#detail .meta { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
-#detail a { color: var(--teal); }
-#detail ul { padding-left: 18px; }
-#detail li { margin: 3px 0; }
-.badge { display: inline-block; background: #1a3044; color: var(--teal); font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+#tree h2 { font-size: 11px; color: var(--teal); margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+.entry-block { margin: 4px 0 4px 8px; border-left: 2px solid #1d3245; padding-left: 8px; }
+.entry { color: var(--teal); font-weight: 600; cursor: pointer; }
+.child { margin: 1px 0 1px 12px; color: var(--muted); cursor: pointer; }
+.child:hover, .entry:hover { color: #fff; }
+.kind { font-size: 10px; color: #5a7a90; margin-right: 3px; }
+.loose { margin: 1px 0 1px 8px; color: var(--muted); cursor: pointer; font-size: 11px; }
+#canvas-wrap { flex: 1; position: relative; overflow: hidden; cursor: grab; background: #0a1420; }
+#canvas-wrap:active { cursor: grabbing; }
+canvas { width: 100%; height: 100%; display: block; }
+#side { width: 240px; border-left: 1px solid var(--line); background: var(--navy); padding: 12px; overflow: auto; font-size: 12px; }
+#side h2 { font-size: 13px; margin: 0 0 8px; color: var(--teal); }
+#side a { color: var(--teal); }
+#tooltip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--line); padding: 8px 10px; border-radius: 6px; font-size: 12px; display: none; z-index: 10; }
+#tooltip b { color: var(--teal); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Skills hierarchy</h1>
+  <h1>Skills graph</h1>
   <a href="../index.html">← skill-foundry</a>
   <span id="stats" style="font-size:12px;color:#8CA6B9"></span>
-  <input id="search" placeholder="filter skills…" />
+  <input id="search" placeholder="filter…" />
 </header>
 <div id="layout">
   <nav id="tree"></nav>
-  <main id="detail"><h2>Select a skill</h2><div class="meta">Click an entry point or a stage on the left.</div></main>
+  <div id="canvas-wrap">
+    <canvas id="c"></canvas>
+    <div id="tooltip"></div>
+  </div>
+  <aside id="side"><h2>Selected</h2><div id="detail" style="color:#8CA6B9">Click a skill.</div></aside>
 </div>
 <script>
 const REPO = "https://github.com/ivanmang/skill-foundry/blob/main/.claude/skills";
+const KIND_COLOR = {
+  depends_on: "#fbbf24", composes_with: "#67e8f9", specializes: "#c4b5fd",
+  similar_to: "#f9a8d4", stage: "#2dd4bf", conflicts_with: "#fca5a5"
+};
 
 async function main() {
   const RAW = await fetch("skills-graph.json").then(r => r.json());
   const byId = Object.fromEntries(RAW.nodes.map(n => [n.id, n]));
-  const typed = RAW.edges.filter(e =>
-    ["stage", "depends_on", "composes_with", "specializes", "similar_to"].includes(e.kind)
-  );
+  const typed = RAW.edges.filter(e => KIND_COLOR[e.kind]);
   const entries = RAW.nodes.filter(n => n.entry);
   const entryIds = new Set(entries.map(e => e.id));
 
   document.getElementById("stats").textContent =
-    RAW.stats.nodes + " skills · " + entries.length + " entry points";
+    RAW.stats.nodes + " skills · " + entries.length + " entry points · " + typed.length + " typed edges";
 
-  // children of an entry: stage / composes_with / depends_on targets
   function childrenOf(id) {
     const seen = new Set();
     const out = [];
     for (const e of typed) {
-      if (e.source === id && !seen.has(e.target) && byId[e.target]) {
+      if (e.source === id && ["stage","composes_with","depends_on"].includes(e.kind) && !seen.has(e.target) && byId[e.target]) {
         seen.add(e.target);
         out.push({ kind: e.kind, node: byId[e.target] });
       }
@@ -90,86 +84,191 @@ async function main() {
     return out;
   }
 
-  // group entries by category
+  // tree
+  const tree = document.getElementById("tree");
   const byCat = {};
   entries.forEach(e => (byCat[e.category] = byCat[e.category] || []).push(e));
-  // skills not under any entry
-  const underEntry = new Set(entryIds);
-  entries.forEach(e => childrenOf(e.id).forEach(c => underEntry.add(c.node.id)));
+  const under = new Set(entryIds);
+  entries.forEach(e => childrenOf(e.id).forEach(c => under.add(c.node.id)));
   const looseByCat = {};
-  RAW.nodes.forEach(n => {
-    if (underEntry.has(n.id)) return;
-    (looseByCat[n.category] = looseByCat[n.category] || []).push(n);
-  });
-
-  const tree = document.getElementById("tree");
+  RAW.nodes.forEach(n => { if (!under.has(n.id)) (looseByCat[n.category] = looseByCat[n.category] || []).push(n); });
   const cats = [...new Set([...Object.keys(byCat), ...Object.keys(looseByCat)])].sort();
-
   cats.forEach(cat => {
     const h = document.createElement("h2");
     h.textContent = cat;
     tree.appendChild(h);
-
     (byCat[cat] || []).forEach(e => {
       const block = document.createElement("div");
       block.className = "entry-block";
       const head = document.createElement("div");
       head.className = "entry";
       head.textContent = e.id;
-      head.onclick = () => show(e);
+      head.onclick = () => select(e.id);
       block.appendChild(head);
       childrenOf(e.id).forEach(c => {
         const row = document.createElement("div");
         row.className = "child";
         row.innerHTML = '<span class="kind">' + c.kind + "</span>" + c.node.id;
-        row.onclick = () => show(c.node);
+        row.onclick = () => select(c.node.id);
         block.appendChild(row);
       });
       tree.appendChild(block);
     });
-
     (looseByCat[cat] || []).forEach(n => {
       const row = document.createElement("div");
       row.className = "loose";
       row.textContent = n.id;
-      row.onclick = () => show(n);
+      row.onclick = () => select(n.id);
       tree.appendChild(row);
     });
   });
 
-  function show(n) {
-    const rel = typed.filter(e => e.source === n.id || e.target === n.id);
-    let html = "<h2>" + n.id + (n.entry ? '<span class="badge">entry</span>' : "") + "</h2>";
-    html += '<div class="meta">' + n.category + " · " + n.origin + "</div>";
-    html += "<p>" + (n.description || "") + "</p>";
-    html += '<p><a href="' + REPO + "/" + n.id + '/SKILL.md" target="_blank">open on GitHub</a></p>';
+  // graph layout: one column per entry, stages stacked, leftovers in a band
+  const COL_W = 240, ROW_H = 32, GAP = 50;
+  const placed = new Set();
+  const nodes = [];
+  let col = 0;
+  entries.forEach(e => {
+    const kids = childrenOf(e.id);
+    const x = 60 + col * (COL_W + GAP);
+    nodes.push(Object.assign({}, e, { x, y: 40 }));
+    placed.add(e.id);
+    kids.forEach((c, i) => {
+      if (placed.has(c.node.id)) return;
+      nodes.push(Object.assign({}, c.node, { x, y: 90 + i * ROW_H }));
+      placed.add(c.node.id);
+    });
+    col++;
+  });
+  let lx = 60, ly = 90 + 10 * ROW_H;
+  RAW.nodes.forEach(n => {
+    if (placed.has(n.id)) return;
+    nodes.push(Object.assign({}, n, { x: lx, y: ly }));
+    lx += 130;
+    if (lx > 60 + Math.max(entries.length, 6) * (COL_W + GAP)) { lx = 60; ly += ROW_H; }
+  });
+  const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
+
+  const wrap = document.getElementById("canvas-wrap");
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  const tooltip = document.getElementById("tooltip");
+  let W = 800, H = 600, scale = 0.65, ox = 10, oy = 10, selected = null, search = "";
+
+  function resize() {
+    W = wrap.clientWidth || 800; H = wrap.clientHeight || 600;
+    canvas.width = W * devicePixelRatio; canvas.height = H * devicePixelRatio;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function select(id) {
+    const n = nodeById[id];
+    if (!n) return;
+    selected = n;
+    const rel = typed.filter(e => e.source === id || e.target === id);
+    let html = "<b>" + n.id + "</b>" + (n.entry ? " · entry" : "") + "<br>" + n.category + "<br><br>" + (n.description || "") +
+      '<br><br><a href="' + REPO + "/" + n.id + '/SKILL.md" target="_blank">open on GitHub</a>';
     if (rel.length) {
-      html += "<h3>Relations</h3><ul>";
+      html += "<br><br><b>Relations</b><ul>";
       rel.forEach(e => {
-        const other = e.source === n.id ? e.target : e.source;
-        const dir = e.source === n.id ? "→" : "←";
-        html += "<li>" + e.kind + " " + dir + " " + other + "</li>";
+        const other = e.source === id ? e.target : e.source;
+        html += "<li>" + e.kind + " → " + other + "</li>";
       });
       html += "</ul>";
     }
     document.getElementById("detail").innerHTML = html;
   }
 
-  // filter
-  document.getElementById("search").addEventListener("input", ev => {
-    const q = ev.target.value.toLowerCase();
-    tree.querySelectorAll(".entry, .child, .loose").forEach(el => {
-      const text = el.textContent.toLowerCase();
-      el.style.display = !q || text.includes(q) ? "" : "none";
-    });
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(scale, scale);
+    for (const e of typed) {
+      const a = nodeById[e.source], b = nodeById[e.target];
+      if (!a || !b) continue;
+      const hi = selected && (e.source === selected.id || e.target === selected.id);
+      ctx.strokeStyle = KIND_COLOR[e.kind];
+      ctx.globalAlpha = hi ? 1 : 0.4;
+      ctx.lineWidth = hi ? 2.2 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    for (const n of nodes) {
+      const match = !search || n.id.toLowerCase().includes(search);
+      const isSel = selected && selected.id === n.id;
+      ctx.globalAlpha = match ? 1 : 0.08;
+      ctx.fillStyle = n.entry ? "#2dd4bf" : "#4a6a80";
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, isSel ? 9 : (n.entry ? 7 : 4), 0, Math.PI * 2);
+      ctx.fill();
+      if (n.entry || isSel || (search && match)) {
+        ctx.fillStyle = "#E7EFF5";
+        ctx.font = n.entry ? "bold 12px system-ui" : "11px system-ui";
+        ctx.fillText(n.id, n.x + 12, n.y + 4);
+      }
+    }
+    ctx.restore();
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  function worldPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top - oy) / scale };
+  }
+  function hit(e) {
+    const p = worldPos(e);
+    for (const n of nodes) {
+      const dx = n.x - p.x, dy = n.y - p.y;
+      if (dx * dx + dy * dy < 100) return n;
+    }
+    return null;
+  }
+  canvas.addEventListener("wheel", function(e) {
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const f = e.deltaY < 0 ? 1.1 : 0.9;
+    ox = mx - (mx - ox) * f; oy = my - (my - oy) * f;
+    scale = Math.max(0.25, Math.min(2.5, scale * f));
+  }, { passive: false });
+  let dragging = false, lastX = 0, lastY = 0, moved = false;
+  canvas.addEventListener("mousedown", e => { dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener("mouseup", e => {
+    if (dragging && !moved) { const n = hit(e); if (n) select(n.id); }
+    dragging = false;
+  });
+  window.addEventListener("mousemove", e => {
+    if (dragging) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      ox += dx; oy += dy; lastX = e.clientX; lastY = e.clientY;
+    }
+    const n = hit(e);
+    canvas.style.cursor = n ? "pointer" : "grab";
+    if (n) {
+      tooltip.style.display = "block";
+      tooltip.style.left = (e.clientX + 12) + "px";
+      tooltip.style.top = (e.clientY + 12) + "px";
+      tooltip.innerHTML = "<b>" + n.id + "</b>" + (n.entry ? " · entry" : "");
+    } else tooltip.style.display = "none";
   });
 
-  // open the first entry so the page is not empty
-  if (entries.length) show(entries[0]);
+  document.getElementById("search").addEventListener("input", ev => {
+    search = ev.target.value.toLowerCase();
+    tree.querySelectorAll(".entry, .child, .loose").forEach(el => {
+      el.style.display = !search || el.textContent.toLowerCase().includes(search) ? "" : "none";
+    });
+  });
 }
-main().catch(err => {
-  document.getElementById("stats").textContent = "failed to load: " + err;
-});
+main().catch(err => { document.getElementById("stats").textContent = "failed: " + err; });
 </script>
 </body>
 </html>
