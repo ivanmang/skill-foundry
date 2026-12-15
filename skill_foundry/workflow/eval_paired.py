@@ -51,6 +51,7 @@ EFFORT_DELTA_S = 15.0
 
 # ── task set ──
 
+
 def load_tasks() -> list[dict]:
     data = json.loads(TASKS_FILE.read_text(encoding="utf-8"))
     tasks = data.get("tasks") or []
@@ -79,6 +80,7 @@ def arm_prompt(task: dict, arm: str) -> str:
 
 # ── verifier ──
 
+
 def verify(verifier: dict, output: str) -> bool:
     """Deterministic grading: every `must` regex + k-of-n `any_of` patterns."""
     for pattern in verifier.get("must") or []:
@@ -98,6 +100,7 @@ def verify(verifier: dict, output: str) -> bool:
 
 # ── arm execution ──
 
+
 def _execute_payload(payload: str) -> dict:
     """Run scripts/eval-agent.py with the JSON payload; {} on failure.
 
@@ -116,7 +119,12 @@ def _execute_payload(payload: str) -> dict:
             timeout=per_attempt * attempts + 60,
         )
         return json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {}
-    except (subprocess.TimeoutExpired, json.JSONDecodeError, IndexError, OSError) as exc:
+    except (
+        subprocess.TimeoutExpired,
+        json.JSONDecodeError,
+        IndexError,
+        OSError,
+    ) as exc:
         return {"ok": False, "error": f"executor: {exc}"}
 
 
@@ -124,7 +132,9 @@ def run_arm(task: dict, arm: str, run_id: str) -> dict:
     prompt = arm_prompt(task, arm)
     payload = json.dumps({"prompt": prompt}, ensure_ascii=False)
     result = _execute_payload(payload)
-    success = bool(result.get("ok")) and verify(task.get("verifier") or {}, result.get("output") or "")
+    success = bool(result.get("ok")) and verify(
+        task.get("verifier") or {}, result.get("output") or ""
+    )
     event_id = metrics.record(
         "skill.eval",
         skill=task["skill"],
@@ -153,6 +163,7 @@ def run_arm(task: dict, arm: str, run_id: str) -> dict:
 
 
 # ── aggregation ──
+
 
 def eval_events(run_id: str | None = None) -> list[dict]:
     """All skill.eval events, optionally scoped to one run ('latest' supported)."""
@@ -187,8 +198,12 @@ def summarize(tasks: list[dict], events: list[dict]) -> list[dict]:
         withouts = by_task_arm.get((t["id"], "without")) or []
         w_pass = any(e.get("success") for e in withs)
         o_pass = any(e.get("success") for e in withouts)
-        w_wall = [e["wall_s"] for e in withs if isinstance(e.get("wall_s"), (int, float))]
-        o_wall = [e["wall_s"] for e in withouts if isinstance(e.get("wall_s"), (int, float))]
+        w_wall = [
+            e["wall_s"] for e in withs if isinstance(e.get("wall_s"), (int, float))
+        ]
+        o_wall = [
+            e["wall_s"] for e in withouts if isinstance(e.get("wall_s"), (int, float))
+        ]
         w_eff = sum(w_wall) / len(w_wall) if w_wall else None
         o_eff = sum(o_wall) / len(o_wall) if o_wall else None
         if not withs or not withouts:
@@ -198,7 +213,11 @@ def summarize(tasks: list[dict], events: list[dict]) -> list[dict]:
         elif o_pass and not w_pass:
             outcome = "without-wins"
         elif w_pass and o_pass:
-            if w_eff is not None and o_eff is not None and (o_eff - w_eff) >= EFFORT_DELTA_S:
+            if (
+                w_eff is not None
+                and o_eff is not None
+                and (o_eff - w_eff) >= EFFORT_DELTA_S
+            ):
                 outcome = "with-wins (effort)"
             else:
                 outcome = "tie"
@@ -244,7 +263,9 @@ def recommend(rows: list[dict]) -> dict[str, str]:
                 "to the cases only the skill adds"
             )
         elif "both-fail" in outcomes:
-            advice[skill] = "inconclusive — task too hard or verifier too strict; retry with a better task"
+            advice[skill] = (
+                "inconclusive — task too hard or verifier too strict; retry with a better task"
+            )
         elif "incomplete" in outcomes:
             advice[skill] = "incomplete — run both arms"
         else:
@@ -253,6 +274,7 @@ def recommend(rows: list[dict]) -> dict[str, str]:
 
 
 # ── CLI ──
+
 
 def _print_row(r: dict) -> None:
     wall = (
@@ -268,17 +290,32 @@ def _print_row(r: dict) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Paired (with/without) skill evaluation.")
-    ap.add_argument("--plan", action="store_true", help="List tasks × arms (no execution).")
-    ap.add_argument("--run", nargs="*", metavar="ID", help="Execute both arms (optionally only the named task ids).")
-    ap.add_argument("--report", action="store_true", help="Aggregate recorded skill.eval events + advice.")
+    ap.add_argument(
+        "--plan", action="store_true", help="List tasks × arms (no execution)."
+    )
+    ap.add_argument(
+        "--run",
+        nargs="*",
+        metavar="ID",
+        help="Execute both arms (optionally only the named task ids).",
+    )
+    ap.add_argument(
+        "--report",
+        action="store_true",
+        help="Aggregate recorded skill.eval events + advice.",
+    )
     ap.add_argument(
         "--run-id",
         default=None,
         metavar="ID|latest",
         help="Scope --report to one run (default: all recorded events).",
     )
-    ap.add_argument("--decide", metavar="SKILL=keep|fix|retire", help="Record a decision.")
-    ap.add_argument("--reason", default="", help="Reason for --decide (required with it).")
+    ap.add_argument(
+        "--decide", metavar="SKILL=keep|fix|retire", help="Record a decision."
+    )
+    ap.add_argument(
+        "--reason", default="", help="Reason for --decide (required with it)."
+    )
     ap.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
     args = ap.parse_args(argv)
 
@@ -297,7 +334,10 @@ def main(argv: list[str] | None = None) -> int:
             print("--reason is required with --decide", file=sys.stderr)
             return 2
         metrics.record(
-            "skill.eval.decision", skill=skill, verdict=verdict, reason=args.reason.strip()
+            "skill.eval.decision",
+            skill=skill,
+            verdict=verdict,
+            reason=args.reason.strip(),
         )
         print(f"✓ recorded decision: {skill} → {verdict}")
         return 0
@@ -314,14 +354,21 @@ def main(argv: list[str] | None = None) -> int:
         jobs = [(t, arm) for t in selected for arm in ("with", "without")]
         results: list[dict] = []
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-            futures = {pool.submit(run_arm, t, arm, run_id): (t["id"], arm) for t, arm in jobs}
+            futures = {
+                pool.submit(run_arm, t, arm, run_id): (t["id"], arm) for t, arm in jobs
+            }
             for fut in as_completed(futures):
                 results.append(fut.result())
                 r = fut.result()
                 mark = "✓" if r["verified"] else ("·" if r["executed"] else "✗")
-                print(f"  {mark} [{r['arm']:7s}] {r['task']} ({r['wall_s'] or '?'}s)", flush=True)
+                print(
+                    f"  {mark} [{r['arm']:7s}] {r['task']} ({r['wall_s'] or '?'}s)",
+                    flush=True,
+                )
         ok = sum(1 for r in results if r["executed"])
-        print(f"run {run_id}: {ok}/{len(results)} arms executed; {len(results)} skill.eval events recorded")
+        print(
+            f"run {run_id}: {ok}/{len(results)} arms executed; {len(results)} skill.eval events recorded"
+        )
         return 0 if ok == len(results) else 1
 
     if args.report:
@@ -330,10 +377,18 @@ def main(argv: list[str] | None = None) -> int:
         advice = recommend(rows)
         decisions = decision_events()
         if args.json:
-            print(json.dumps({"rows": rows, "advice": advice, "decisions": decisions}, ensure_ascii=False, indent=2))
+            print(
+                json.dumps(
+                    {"rows": rows, "advice": advice, "decisions": decisions},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
             return 0
         if not rows:
-            print("no skill.eval events recorded yet — run: ./harness eval-paired --run")
+            print(
+                "no skill.eval events recorded yet — run: ./harness eval-paired --run"
+            )
             return 0
         by_skill: dict[str, list[dict]] = {}
         for r in rows:

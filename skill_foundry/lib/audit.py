@@ -367,7 +367,9 @@ def style_violations(
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="SkillsBench audit of the skill corpus.")
-    ap.add_argument("--root", default=None, help="Skills dir (default: published corpus).")
+    ap.add_argument(
+        "--root", default=None, help="Skills dir (default: published corpus)."
+    )
     args = ap.parse_args(argv)
 
     rows = audit_skills(Path(args.root) if args.root else None)

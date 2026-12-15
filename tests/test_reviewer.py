@@ -137,13 +137,18 @@ owner: o
         self.assertTrue(any("human-source" in r for r in rs), rs)
 
     def test_frontmatter_source_field_satisfies(self):
-        text = self._BODY.replace("owner: o\n", "owner: o\nsource: LRN-20261209-171359-9e167119\n")
+        text = self._BODY.replace(
+            "owner: o\n", "owner: o\nsource: LRN-20261209-171359-9e167119\n"
+        )
         v, rs = self._review(text)
         self.assertEqual(v, "approve")
         self.assertEqual(rs, [])
 
     def test_body_source_line_satisfies(self):
-        text = self._BODY + "\nSource: command log from session 2026-12-11 (camodel sv8 run)\n"
+        text = (
+            self._BODY
+            + "\nSource: command log from session 2026-12-11 (camodel sv8 run)\n"
+        )
         v, rs = self._review(text)
         self.assertEqual(v, "approve")
         self.assertEqual(rs, [])
@@ -156,7 +161,8 @@ owner: o
 
     def test_nested_metadata_source_does_not_count(self):
         text = self._BODY.replace(
-            "owner: o\n", "owner: o\nmetadata:\n  source: somesrc\n  fingerprint: deadbeef\n"
+            "owner: o\n",
+            "owner: o\nmetadata:\n  source: somesrc\n  fingerprint: deadbeef\n",
         )
         v, rs = self._review(text)
         self.assertEqual(v, "reject")
@@ -165,15 +171,23 @@ owner: o
     def test_learning_loop_appends_are_not_checked(self):
         # new_skill defaults to False — the promote/learning loop's appends to
         # an existing skill never require a source citation.
-        v, rs = self._review("- add a useful gotcha about buffer sizing", new_skill=False)
+        v, rs = self._review(
+            "- add a useful gotcha about buffer sizing", new_skill=False
+        )
         self.assertEqual(v, "approve")
         self.assertEqual(rs, [])
 
     def test_has_human_source_forms(self):
         self.assertTrue(reviewer.has_human_source("source: session log 42\n"))
-        self.assertTrue(reviewer.has_human_source("---\nx: y\n---\n\nHuman source: PR #7 review\n"))
+        self.assertTrue(
+            reviewer.has_human_source("---\nx: y\n---\n\nHuman source: PR #7 review\n")
+        )
         self.assertFalse(reviewer.has_human_source("---\nx: y\n---\n\njust prose\n"))
-        self.assertFalse(reviewer.has_human_source("---\nx: y\n---\n\n  source: indented-metadata-line\n"))
+        self.assertFalse(
+            reviewer.has_human_source(
+                "---\nx: y\n---\n\n  source: indented-metadata-line\n"
+            )
+        )
         # empty markers and fenced examples are not citations
         self.assertFalse(reviewer.has_human_source("---\nsource:\n---\n\n1. S.\n"))
         self.assertFalse(reviewer.has_human_source("---\nx: y\n---\n\nSource:\n"))

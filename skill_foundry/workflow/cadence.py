@@ -35,6 +35,7 @@ TOP_N = 5
 
 # ── triage ──
 
+
 def triage(health: dict, outcomes: dict | None = None) -> list[dict]:
     """Telemetry → actionable items, each {kind, target, evidence, action}."""
     items: list[dict] = []
@@ -85,6 +86,7 @@ def triage(health: dict, outcomes: dict | None = None) -> list[dict]:
 
 # ── top-loaded × eval coverage ──
 
+
 def top_loaded(health: dict, n: int = TOP_N) -> list[tuple[str, int]]:
     loads = health.get("skill_loads") or {}
     return sorted(loads.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
@@ -105,7 +107,9 @@ def eval_coverage(skills: list[str]) -> list[dict]:
         if not in_corpus:
             status = "outside the published corpus (hub/external) — no eval task"
         elif skill in task_skills:
-            status = f"in eval task set — decision: {d['verdict'] if d else '(none yet)'}"
+            status = (
+                f"in eval task set — decision: {d['verdict'] if d else '(none yet)'}"
+            )
         else:
             status = "corpus skill without an eval task — author one in config/eval_tasks.json"
         rows.append({"skill": skill, "status": status})
@@ -113,6 +117,7 @@ def eval_coverage(skills: list[str]) -> list[dict]:
 
 
 # ── scoreboard snapshot diff ──
+
 
 def _load_snapshot() -> dict | None:
     try:
@@ -149,6 +154,7 @@ def snapshot_diff(current: dict, previous: dict | None) -> list[str]:
 
 # ── report ──
 
+
 def render_report(
     summary: dict,
     diff: list[str],
@@ -166,8 +172,13 @@ def render_report(
         "|---|---|",
     ]
     for key in (
-        "live", "body_over_soft", "body_over_hard", "no_boundary",
-        "no_fallback", "not_proc_first", "no_source",
+        "live",
+        "body_over_soft",
+        "body_over_hard",
+        "no_boundary",
+        "no_fallback",
+        "not_proc_first",
+        "no_source",
     ):
         if key in summary:
             lines.append(f"| {key} | {summary[key]} |")
@@ -182,7 +193,9 @@ def render_report(
                 f"               ↳ {it['action']}"
             )
     else:
-        lines.append("  (nothing to triage — no zero-hit searches, interventions, or FAIL joins)")
+        lines.append(
+            "  (nothing to triage — no zero-hit searches, interventions, or FAIL joins)"
+        )
 
     lines += [
         "",
@@ -207,9 +220,15 @@ def render_report(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Monthly skill-health cadence (plan Phase 5).")
-    ap.add_argument("--no-write", action="store_true", help="Do not regenerate SKILL_HEALTH.md.")
-    ap.add_argument("--eval", action="store_true", help="Also run the paired re-evaluation.")
+    ap = argparse.ArgumentParser(
+        description="Monthly skill-health cadence (plan Phase 5)."
+    )
+    ap.add_argument(
+        "--no-write", action="store_true", help="Do not regenerate SKILL_HEALTH.md."
+    )
+    ap.add_argument(
+        "--eval", action="store_true", help="Also run the paired re-evaluation."
+    )
     ap.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
     args = ap.parse_args(argv)
 

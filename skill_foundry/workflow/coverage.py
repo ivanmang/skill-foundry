@@ -39,7 +39,10 @@ def _render_evals(eval_data: dict | None) -> list[str]:
         "",
     ]
     if not eval_data or not eval_data.get("rows"):
-        return lines + ["_(no paired runs recorded yet — `./harness eval-paired --run`)_", ""]
+        return lines + [
+            "_(no paired runs recorded yet — `./harness eval-paired --run`)_",
+            "",
+        ]
 
     lines += [
         "| skill | task | with | without | outcome | effort (with vs without) |",
@@ -61,7 +64,13 @@ def _render_evals(eval_data: dict | None) -> list[str]:
     by_skill: dict[str, list[dict]] = {}
     for r in eval_data["rows"]:
         by_skill.setdefault(r["skill"], []).append(r)
-    lines += ["", "### Decisions", "", "| skill | advice | recorded decision |", "|---|---|---|"]
+    lines += [
+        "",
+        "### Decisions",
+        "",
+        "| skill | advice | recorded decision |",
+        "|---|---|---|",
+    ]
     for skill in sorted(by_skill):
         d = decisions.get(skill)
         lines.append(
@@ -120,7 +129,9 @@ def _render_audit(rows: list[dict]) -> list[str]:
                 f"{flag(r, 'proc_first')} | {flag(r, 'source')} |"
             )
 
-    table(audit.top_offenders(rows, "body_lines"), "Worst 10 — body lines", "body_lines")
+    table(
+        audit.top_offenders(rows, "body_lines"), "Worst 10 — body lines", "body_lines"
+    )
     table(
         audit.top_offenders(rows, "ref_lines"),
         "Worst 10 — reference weight (bundle size)",
@@ -140,8 +151,14 @@ def _render_audit(rows: list[dict]) -> list[str]:
         ]
     )
     for r in sorted(rows, key=lambda r: (-r["body_lines"], r["name"])):
-        note = "deprecated" if r["deprecated"] else (
-            f"over hard cap ({audit.BODY_HARD_LINES})" if r["body_lines"] > audit.BODY_HARD_LINES else ""
+        note = (
+            "deprecated"
+            if r["deprecated"]
+            else (
+                f"over hard cap ({audit.BODY_HARD_LINES})"
+                if r["body_lines"] > audit.BODY_HARD_LINES
+                else ""
+            )
         )
         lines.append(
             f"| `{r['name']}` | {r['body_lines']} | {r['ref_files']} | {r['ref_lines']} | "
@@ -179,7 +196,9 @@ def render_markdown(
     if eval_data is None:
         eval_data = {}
         try:
-            rows = eval_paired.summarize(eval_paired.load_tasks(), eval_paired.eval_events())
+            rows = eval_paired.summarize(
+                eval_paired.load_tasks(), eval_paired.eval_events()
+            )
             eval_data = {
                 "rows": rows,
                 "advice": eval_paired.recommend(rows),
@@ -365,7 +384,9 @@ def main(argv: list[str] | None = None) -> int:
     rows = audit.audit_skills()
     eval_data = {}
     try:
-        erows = eval_paired.summarize(eval_paired.load_tasks(), eval_paired.eval_events())
+        erows = eval_paired.summarize(
+            eval_paired.load_tasks(), eval_paired.eval_events()
+        )
         eval_data = {
             "rows": erows,
             "advice": eval_paired.recommend(erows),
