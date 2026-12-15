@@ -13,277 +13,191 @@
 body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
 header {
   padding: 10px 14px; border-bottom: 1px solid var(--line);
-  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
-  background: var(--navy);
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--navy);
 }
-header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+header h1 { font-size: 15px; margin: 0; }
 header a { color: var(--teal); text-decoration: none; font-size: 13px; }
-header .stats { font-size: 12px; color: var(--muted); }
-#search {
-  background: #0b1a2a; border: 1px solid var(--line); color: var(--ink);
-  padding: 5px 8px; border-radius: 5px; font-size: 13px; width: 180px;
-}
-#toggles { display: flex; gap: 8px; font-size: 12px; }
-#toggles label { color: var(--muted); display: flex; align-items: center; gap: 4px; }
-#filters { display: flex; gap: 5px; flex-wrap: wrap; }
-#filters label {
-  font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 3px;
-  background: #0b1a2a; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);
-}
-#layout { display: flex; height: calc(100vh - 64px); }
-#canvas-wrap { flex: 1; position: relative; background: #0a1420; overflow: hidden; cursor: grab; }
-#canvas-wrap:active { cursor: grabbing; }
+#search { background: #0b1a2a; border: 1px solid var(--line); color: var(--ink); padding: 5px 8px; border-radius: 5px; font-size: 13px; width: 180px; }
+#layout { display: flex; height: calc(100vh - 48px); }
+#tree { width: 300px; border-right: 1px solid var(--line); overflow: auto; padding: 10px; background: var(--navy); font-size: 12px; }
+#tree h2 { font-size: 12px; color: var(--teal); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+#tree details { margin: 2px 0; }
+#tree summary { cursor: pointer; padding: 3px 4px; border-radius: 4px; }
+#tree summary:hover { background: #1a3044; }
+#tree .entry { color: var(--teal); font-weight: 600; }
+#tree ul { margin: 2px 0 6px 16px; padding: 0; list-style: none; }
+#tree li { padding: 1px 0; color: var(--muted); }
+#tree li b { color: var(--ink); font-weight: 500; }
+#canvas-wrap { flex: 1; position: relative; overflow: hidden; cursor: grab; }
 canvas { width: 100%; height: 100%; display: block; }
-#side {
-  width: 280px; border-left: 1px solid var(--line); background: var(--navy);
-  padding: 12px; overflow: auto; font-size: 12px;
-}
+#side { width: 260px; border-left: 1px solid var(--line); background: var(--navy); padding: 12px; overflow: auto; font-size: 12px; }
 #side h2 { font-size: 13px; margin: 0 0 8px; color: var(--teal); }
-#side .muted { color: var(--muted); }
 #side a { color: var(--teal); }
-#side ul { margin: 4px 0 10px; padding-left: 16px; }
-#tooltip {
-  position: absolute; pointer-events: none; background: var(--card);
-  border: 1px solid var(--line); padding: 8px 10px; border-radius: 6px;
-  font-size: 12px; max-width: 280px; display: none; z-index: 10;
-}
+#tooltip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--line); padding: 8px 10px; border-radius: 6px; font-size: 12px; display: none; z-index: 10; }
 #tooltip b { color: var(--teal); }
-#legend, #edge-legend { display: flex; gap: 8px; font-size: 11px; flex-wrap: wrap; }
-.swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; }
-.eline { display: inline-block; width: 16px; height: 0; border-top-width: 2px; margin-right: 3px; }
+.kind { font-size: 10px; color: var(--muted); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Skills Graph</h1>
+  <h1>Skills structure</h1>
   <a href="../index.html">← skill-foundry</a>
-  <span class="stats" id="stats">loading…</span>
+  <span id="stats" style="font-size:12px;color:#8CA6B9"></span>
   <input id="search" placeholder="search skill…" />
-  <div id="toggles">
-    <label><input type="checkbox" id="show-mentions"> mentions</label>
-    <label><input type="checkbox" id="show-labels" checked> entry labels</label>
-  </div>
-  <div id="filters"></div>
-  <div id="legend"></div>
-  <div id="edge-legend"></div>
 </header>
 <div id="layout">
+  <nav id="tree"></nav>
   <div id="canvas-wrap">
     <canvas id="c"></canvas>
     <div id="tooltip"></div>
   </div>
-  <aside id="side">
-    <h2>Selected skill</h2>
-    <div id="detail" class="muted">Click a skill to see its relations.</div>
-  </aside>
+  <aside id="side"><h2>Selected</h2><div id="detail" style="color:#8CA6B9">Click a skill.</div></aside>
 </div>
 <script>
-const CAT_DESC = {"ascendc-dev": "AscendC kernel development, generation, and lowering", "triton": "Triton kernel skills and workflows", "tilelang": "TileLang skills imported from skills-library", "ops-dev": "Operator development, invocation, and registry flows", "perf-optimize": "Performance optimization workflows and advisors", "perf-analysis": "Profiling, bottleneck analysis, and reports", "regression": "Test running, log extraction, and report review", "repo-ops": "Repository operations, imports, and maintenance", "doc-quality": "Markdown and documentation quality checkers", "formula": "Math formula extraction and conversion", "technique": "Reusable technique and pattern skills", "workflow": "Cross-cutting workflow orchestration", "doc-gen": "API and operator documentation generation", "run": "Execution and run helpers", "analysis": "General analysis utilities", "knowledge": "Reference knowledge bases", "routing": "Skill routing and dispatch", "tooling": "Tooling and harness helpers"};
 const REPO = "https://github.com/ivanmang/skill-foundry/blob/main/.claude/skills";
+const KIND_COLOR = {
+  depends_on: "#fbbf24", composes_with: "#67e8f9", specializes: "#c4b5fd",
+  similar_to: "#f9a8d4", stage: "#2dd4bf", conflicts_with: "#fca5a5"
+};
 
 async function main() {
   const RAW = await fetch("skills-graph.json").then(r => r.json());
-  for (const n of RAW.nodes) {
-    n.group = (n.category === "tilelang" || n.origin === "library") ? "tilelang" : n.category;
-  }
-  const palette = ["#2dd4bf","#86efac","#fca5a5","#fcd34d","#c4b5fd","#f9a8d4","#67e8f9","#fdba74","#a5b4fc","#bef264","#f0abfc","#93c5fd","#fde68a","#6ee7b7","#fda4af","#d8b4fe","#94a3b8"];
-  const groups = [...new Set(RAW.nodes.map(n => n.group))].sort();
-  const groupColor = Object.fromEntries(groups.map((g,i) => [g, palette[i % palette.length]]));
-  groupColor.tilelang = "#fb923c";
+  const byId = Object.fromEntries(RAW.nodes.map(n => [n.id, n]));
+  const typed = RAW.edges.filter(e => KIND_COLOR[e.kind]);
+  const entries = RAW.nodes.filter(n => n.entry);
 
-  // Wider clusters, more gap, so labels and edges have room
-  const COLS = 4, CLUSTER_W = 420, CLUSTER_H = 340, GAP = 60;
-  const byGroup = {};
-  groups.forEach(g => byGroup[g] = []);
-  RAW.nodes.forEach(n => byGroup[n.group].push(n));
+  document.getElementById("stats").textContent =
+    RAW.stats.nodes + " skills · " + entries.length + " entry points · " + typed.length + " typed edges";
 
-  const nodes = [];
-  groups.forEach((g, gi) => {
-    const col = gi % COLS;
-    const row = Math.floor(gi / COLS);
-    const cx = col * (CLUSTER_W + GAP) + CLUSTER_W / 2;
-    const cy = row * (CLUSTER_H + GAP) + CLUSTER_H / 2;
-    const list = byGroup[g];
-    const colsIn = Math.max(3, Math.ceil(Math.sqrt(list.length)));
-    const rowsIn = Math.ceil(list.length / colsIn);
-    list.forEach((n, i) => {
-      const r = Math.floor(i / colsIn);
-      const c = i % colsIn;
-      nodes.push(Object.assign({}, n, {
-        x: cx - (colsIn - 1) * 18 + c * 36,
-        y: cy - 20 + r * 28,
-        clusterX: cx, clusterY: cy,
-        clusterW: CLUSTER_W, clusterH: CLUSTER_H,
-        url: REPO + "/" + n.id + "/SKILL.md"
-      }));
+  // Build tree: entry points with their stage/composes/depends children
+  const tree = document.getElementById("tree");
+  const byCat = {};
+  entries.forEach(e => (byCat[e.category] = byCat[e.category] || []).push(e));
+  const h = document.createElement("h2");
+  h.textContent = "Entry points";
+  tree.appendChild(h);
+  Object.keys(byCat).sort().forEach(cat => {
+    const d = document.createElement("details");
+    d.open = true;
+    d.innerHTML = "<summary>" + cat + "</summary>";
+    const ul = document.createElement("ul");
+    byCat[cat].forEach(e => {
+      const kids = typed.filter(x => x.source === e.id && (x.kind === "stage" || x.kind === "composes_with" || x.kind === "depends_on"));
+      const li = document.createElement("li");
+      li.innerHTML = '<span class="entry">' + e.id + "</span>";
+      if (kids.length) {
+        const sub = document.createElement("ul");
+        kids.forEach(k => {
+          const sli = document.createElement("li");
+          sli.innerHTML = '<span class="kind">' + k.kind + "</span> <b>" + k.target + "</b>";
+          sli.style.cursor = "pointer";
+          sli.onclick = () => select(byId[k.target]);
+          sub.appendChild(sli);
+        });
+        li.appendChild(sub);
+      }
+      li.querySelector(".entry").style.cursor = "pointer";
+      li.querySelector(".entry").onclick = () => select(e);
+      ul.appendChild(li);
     });
+    d.appendChild(ul);
+    tree.appendChild(d);
   });
-  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
-  const edges = RAW.edges.filter(e => byId[e.source] && byId[e.target]);
+
+  // Layout: one column per entry-point workflow, stages stacked under it
+  const COL_W = 220, ROW_H = 36, GAP = 40;
+  const placed = new Set();
+  const nodes = [];
+  let col = 0;
+  entries.forEach(e => {
+    const kids = typed
+      .filter(x => x.source === e.id && (x.kind === "stage" || x.kind === "composes_with" || x.kind === "depends_on"))
+      .map(x => x.target);
+    const x = 80 + col * (COL_W + GAP);
+    nodes.push(Object.assign({}, e, { x, y: 50, url: REPO + "/" + e.id + "/SKILL.md" }));
+    placed.add(e.id);
+    kids.forEach((kid, i) => {
+      if (placed.has(kid) || !byId[kid]) return;
+      nodes.push(Object.assign({}, byId[kid], { x, y: 100 + i * ROW_H, url: REPO + "/" + kid + "/SKILL.md" }));
+      placed.add(kid);
+    });
+    col++;
+  });
+  // leftovers in a bottom band
+  let lx = 80, ly = 100 + 8 * ROW_H;
+  RAW.nodes.forEach(n => {
+    if (placed.has(n.id)) return;
+    nodes.push(Object.assign({}, n, { x: lx, y: ly, url: REPO + "/" + n.id + "/SKILL.md" }));
+    lx += 140;
+    if (lx > 80 + 8 * (COL_W + GAP)) { lx = 80; ly += ROW_H; }
+  });
+  const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
 
   const wrap = document.getElementById("canvas-wrap");
   const canvas = document.getElementById("c");
   const ctx = canvas.getContext("2d");
   const tooltip = document.getElementById("tooltip");
-  let W = 800, H = 600, scale = 0.55, ox = 20, oy = 20;
-  let showMentions = false;
-  let showLabels = true;
-  let selected = null;
+  let W = 800, H = 600, scale = 0.7, ox = 20, oy = 20, selected = null, search = "";
 
   function resize() {
-    W = wrap.clientWidth || 800;
-    H = wrap.clientHeight || 600;
-    canvas.width = W * devicePixelRatio;
-    canvas.height = H * devicePixelRatio;
-    canvas.style.width = W + "px";
-    canvas.style.height = H + "px";
+    W = wrap.clientWidth || 800; H = wrap.clientHeight || 600;
+    canvas.width = W * devicePixelRatio; canvas.height = H * devicePixelRatio;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
     ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   }
   resize();
   window.addEventListener("resize", resize);
-
-  const filters = document.getElementById("filters");
-  const activeGroups = new Set(groups);
-  groups.forEach(g => {
-    const lab = document.createElement("label");
-    const label = g === "tilelang" ? "TileLang" : g;
-    lab.innerHTML = '<input type="checkbox" checked> ' + label;
-    lab.querySelector("input").addEventListener("change", e => {
-      if (e.target.checked) activeGroups.add(g); else activeGroups.delete(g);
-    });
-    filters.appendChild(lab);
-  });
-  const legend = document.getElementById("legend");
-  groups.forEach(g => {
-    const s = document.createElement("span");
-    const label = g === "tilelang" ? "TileLang" : g;
-    s.innerHTML = '<i class="swatch" style="background:' + groupColor[g] + '"></i>' + label;
-    legend.appendChild(s);
-  });
-  const edgeTypes = [
-    ["depends_on", "#fbbf24", "depends on"],
-    ["specializes", "#c4b5fd", "specializes"],
-    ["composes_with", "#67e8f9", "composes with"],
-    ["similar_to", "#f9a8d4", "similar to"],
-    ["conflicts_with", "#fca5a5", "conflicts"],
-    ["stage", "#2dd4bf", "stage"]
-  ];
-  const edgeLegend = document.getElementById("edge-legend");
-  edgeTypes.forEach(([k, c, label]) => {
-    const s = document.createElement("span");
-    s.innerHTML = '<i class="eline" style="border-top-style:solid;border-top-color:' + c + '"></i>' + label;
-    edgeLegend.appendChild(s);
-  });
-  document.getElementById("stats").textContent =
-    RAW.stats.nodes + " skills · " + RAW.stats.edges + " edges · " + RAW.stats.entry_points + " entry points";
-
-  document.getElementById("show-mentions").addEventListener("change", e => showMentions = e.target.checked);
-  document.getElementById("show-labels").addEventListener("change", e => showLabels = e.target.checked);
-  let search = "";
   document.getElementById("search").addEventListener("input", e => search = e.target.value.toLowerCase());
 
-  const kindColor = {
-    stage: "#2dd4bf", "skill-link": "#86efac", mention: "#2a3a4a",
-    depends_on: "#fbbf24", specializes: "#c4b5fd", composes_with: "#67e8f9",
-    similar_to: "#f9a8d4", conflicts_with: "#fca5a5"
-  };
-
-  function showDetail(n) {
-    const related = edges.filter(e => e.source === n.id || e.target === n.id)
-      .filter(e => e.kind !== "mention");
-    let html = "<b>" + n.id + "</b><br><span class=\"muted\">" + n.category + " · " + n.origin +
-      (n.entry ? " · entry" : "") + "</span><br><br>" + n.description +
-      '<br><br><a href="' + n.url + '" target="_blank">open on GitHub</a>';
-    if (related.length) {
+  function select(n) {
+    if (!n) return;
+    selected = nodeById[n.id] || n;
+    const rel = typed.filter(e => e.source === n.id || e.target === n.id);
+    let html = "<b>" + n.id + "</b>" + (n.entry ? " · entry" : "") + "<br>" + n.category + "<br><br>" + (n.description || "") +
+      '<br><br><a href="' + (REPO + "/" + n.id + "/SKILL.md") + '" target="_blank">open on GitHub</a>';
+    if (rel.length) {
       html += "<br><br><b>Relations</b><ul>";
-      related.forEach(e => {
+      rel.forEach(e => {
         const other = e.source === n.id ? e.target : e.source;
-        const dir = e.source === n.id ? "→" : "←";
-        html += "<li>" + e.kind + " " + dir + " " + other + "</li>";
+        html += "<li>" + e.kind + " → " + other + "</li>";
       });
       html += "</ul>";
     }
     document.getElementById("detail").innerHTML = html;
   }
+  window.select = select;
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
-
-    const drawn = new Set();
-    for (const n of nodes) {
-      if (drawn.has(n.group)) continue;
-      drawn.add(n.group);
-      if (!activeGroups.has(n.group)) continue;
-      const x = n.clusterX - n.clusterW / 2;
-      const y = n.clusterY - n.clusterH / 2;
-      ctx.strokeStyle = groupColor[n.group] || "#3a4f62";
-      ctx.globalAlpha = 0.3;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x, y, n.clusterW, n.clusterH);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = groupColor[n.group];
-      ctx.font = "bold 14px system-ui";
-      const title = n.group === "tilelang" ? "TileLang (skills-library)" : n.group;
-      ctx.fillText(title + "  (" + byGroup[n.group].length + ")", x + 10, y + 20);
-      ctx.fillStyle = "#8CA6B9";
-      ctx.font = "12px system-ui";
-      ctx.fillText((CAT_DESC[n.group] || "").slice(0, 60), x + 10, y + 38);
-    }
-    ctx.globalAlpha = 1;
-
-    // Edges: skip mentions unless toggled; draw typed/stage thicker with a small arrow
-    for (const e of edges) {
-      if (e.kind === "mention" && !showMentions) continue;
-      if (e.kind === "skill-link" && !showMentions) continue;
-      const a = byId[e.source], b = byId[e.target];
-      if (!a || !b || !activeGroups.has(a.group) || !activeGroups.has(b.group)) continue;
-      const highlight = selected && (e.source === selected.id || e.target === selected.id);
-      ctx.strokeStyle = kindColor[e.kind] || "#3a4f62";
-      ctx.globalAlpha = highlight ? 0.95 : (e.kind === "mention" ? 0.12 : 0.7);
-      ctx.lineWidth = highlight ? 2.4 : (e.kind === "depends_on" || e.kind === "stage" ? 1.8 : 1.2);
-      ctx.setLineDash(e.kind === "conflicts_with" ? [5, 3] : []);
+    // edges
+    for (const e of typed) {
+      const a = nodeById[e.source], b = nodeById[e.target];
+      if (!a || !b) continue;
+      const hi = selected && (e.source === selected.id || e.target === selected.id);
+      ctx.strokeStyle = KIND_COLOR[e.kind];
+      ctx.globalAlpha = hi ? 1 : 0.45;
+      ctx.lineWidth = hi ? 2.2 : 1.2;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
-      // arrow head at target
-      if (e.kind !== "mention") {
-        const ang = Math.atan2(b.y - a.y, b.x - a.x);
-        const len = 8;
-        ctx.beginPath();
-        ctx.moveTo(b.x, b.y);
-        ctx.lineTo(b.x - len * Math.cos(ang - 0.4), b.y - len * Math.sin(ang - 0.4));
-        ctx.lineTo(b.x - len * Math.cos(ang + 0.4), b.y - len * Math.sin(ang + 0.4));
-        ctx.closePath();
-        ctx.fillStyle = ctx.strokeStyle;
-        ctx.fill();
-      }
     }
-    ctx.setLineDash([]);
     ctx.globalAlpha = 1;
-
+    // nodes
     for (const n of nodes) {
-      if (!activeGroups.has(n.group)) continue;
       const match = !search || n.id.toLowerCase().includes(search);
       const isSel = selected && selected.id === n.id;
-      ctx.globalAlpha = match ? 1 : 0.08;
-      ctx.fillStyle = groupColor[n.group] || "#94a3b8";
+      ctx.globalAlpha = match ? 1 : 0.1;
+      ctx.fillStyle = n.entry ? "#2dd4bf" : "#3a4f62";
       ctx.beginPath();
-      const r = isSel ? 10 : (n.entry ? 8 : 5);
-      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.arc(n.x, n.y, isSel ? 9 : (n.entry ? 7 : 4), 0, Math.PI * 2);
       ctx.fill();
-      if (n.entry || isSel) {
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = isSel ? 2 : 1.4;
-        ctx.stroke();
-      }
-      // Labels only for entry points (or when searching / selected) to avoid overlap
-      if (match && ((showLabels && n.entry) || search || isSel)) {
+      if (n.entry || isSel || (search && match)) {
         ctx.fillStyle = "#E7EFF5";
-        ctx.font = "12px system-ui";
+        ctx.font = n.entry ? "bold 12px system-ui" : "11px system-ui";
         ctx.fillText(n.id, n.x + 12, n.y + 4);
       }
     }
@@ -293,54 +207,48 @@ async function main() {
   draw();
 
   function worldPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    return { x: (e.clientX - rect.left - ox) / scale, y: (e.clientY - rect.top - oy) / scale };
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top - oy) / scale };
   }
-  function hitNode(e) {
+  function hit(e) {
     const p = worldPos(e);
     for (const n of nodes) {
       const dx = n.x - p.x, dy = n.y - p.y;
-      if (dx * dx + dy * dy < 120) return n;
+      if (dx * dx + dy * dy < 100) return n;
     }
     return null;
   }
   canvas.addEventListener("wheel", function(e) {
     e.preventDefault();
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
     const f = e.deltaY < 0 ? 1.1 : 0.9;
-    ox = mx - (mx - ox) * f;
-    oy = my - (my - oy) * f;
-    scale = Math.max(0.25, Math.min(3, scale * f));
+    ox = mx - (mx - ox) * f; oy = my - (my - oy) * f;
+    scale = Math.max(0.3, Math.min(2.5, scale * f));
   }, { passive: false });
-  let dragging = false, lastX, lastY, moved = false;
-  canvas.addEventListener("mousedown", function(e) { dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY; });
-  window.addEventListener("mouseup", function(e) {
-    if (dragging && !moved) {
-      const n = hitNode(e);
-      if (n) { selected = n; showDetail(n); }
-    }
+  let dragging = false, lx, ly, moved = false;
+  canvas.addEventListener("mousedown", e => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener("mouseup", e => {
+    if (dragging && !moved) { const n = hit(e); if (n) select(n); }
     dragging = false;
   });
-  window.addEventListener("mousemove", function(e) {
+  window.addEventListener("mousemove", e => {
     if (dragging) {
-      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
       if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
-      ox += dx; oy += dy; lastX = e.clientX; lastY = e.clientY;
+      ox += dx; oy += dy; lx = e.clientX; ly = e.clientY;
     }
-    const n = hitNode(e);
+    const n = hit(e);
     canvas.style.cursor = n ? "pointer" : "grab";
     if (n) {
       tooltip.style.display = "block";
-      tooltip.style.left = (e.clientX + 14) + "px";
-      tooltip.style.top = (e.clientY + 14) + "px";
-      tooltip.innerHTML = "<b>" + n.id + "</b><br>" + n.category + (n.entry ? " · entry" : "");
+      tooltip.style.left = (e.clientX + 12) + "px";
+      tooltip.style.top = (e.clientY + 12) + "px";
+      tooltip.innerHTML = "<b>" + n.id + "</b>" + (n.entry ? " · entry" : "");
     } else tooltip.style.display = "none";
   });
 }
-main().catch(err => {
-  document.getElementById("stats").textContent = "failed to load graph: " + err;
-});
+main().catch(err => { document.getElementById("stats").textContent = "failed: " + err; });
 </script>
 </body>
 </html>
