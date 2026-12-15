@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-14T08:06:21.124557+00:00",
+  "generated": "2026-12-15T02:26:39.416154+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -354,8 +354,47 @@
       "status": "published"
     },
     {
+      "name": "code-perf-analyze",
+      "description": "Tag an AscendC operator, score expert rules, and generate concrete optimization suggestions from profiling data. Use after the workspace is initialized.",
+      "category": "ascendc-dev",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "cannbot",
+      "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "code-perf-profile",
+      "description": "Initialize a performance-optimization workspace and extract profiling metrics for an AscendC operator. Use when starting a new optimization session or refreshing profiling data.",
+      "category": "ascendc-dev",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "cannbot",
+      "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "code-perf-report",
+      "description": "Format optimization suggestions into a reviewable report, compare before/after metrics, and capture validated improvements as rules. Use after analysis produces suggestions.",
+      "category": "ascendc-dev",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "cannbot",
+      "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "code-performance-advisor",
-      "description": "Diagnose AscendC kernel performance bottlenecks from profiling data (msprof). Matches expert rules first, falls back to LLM analysis. Use when speedup is below target after correctness passes.",
+      "description": "Entry point for AscendC kernel performance optimization. Routes to profile, analyze, and report skills. Use when starting or continuing a full optimization session.",
       "category": "ascendc-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
