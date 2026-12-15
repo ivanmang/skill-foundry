@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T08:09:16.803283+00:00",
+  "generated": "2026-12-15T08:10:27.840549+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -59,7 +59,7 @@
       "description": "Classify an op by reading its source (Python / PyTorch / AscendC) and emit `op_classification.json` with KB recommendations as the load-bearing output. Invoked by the Python orchestrator at Phase O1.7, or by a human for one-off inspection: `Skill(name=\"aog-op-classify\", args=\"workspace/{op}\")`. Use when Phase O1.7 needs operator classification and KB recommendations.",
       "category": "ascendc-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
-      "entry": false,
+      "entry": true,
       "stages": [],
       "keywords": [],
       "origin": "cannbot",

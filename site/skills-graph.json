@@ -40,7 +40,7 @@
       "id": "aog-op-classify",
       "category": "ascendc-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Classify an op by reading its source (Python / PyTorch / AscendC) and emit `op_classification.json` with KB recommendations as the load-bearing output. Invoked by the Python orchestrator at Phase O1.7"
@@ -2590,7 +2590,7 @@
   "stats": {
     "nodes": 136,
     "edges": 272,
-    "entry_points": 14,
+    "entry_points": 15,
     "by_kind": {
       "skill-link": 22,
       "depends_on": 26,
