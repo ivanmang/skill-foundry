@@ -531,6 +531,31 @@ def related(name: str, kind: str | None = None) -> int:
     return 0
 
 
+def _name_score(q_tokens: set[str], name_tokens: set[str]) -> int:
+    """Name overlap, with a stem match so 'analyse' hits 'analysis'.
+
+    A name token is covered if it is in the query or shares a 4-char stem
+    with a query token. All name tokens covered counts as an exact match,
+    so 'st analyse' covers 'st-analysis'.
+    """
+
+    def covered(n: str) -> bool:
+        if n in q_tokens:
+            return True
+        if len(n) < 4:
+            return False
+        return any(
+            len(q) >= 4 and (q.startswith(n[:4]) or n.startswith(q[:4]))
+            for q in q_tokens
+        )
+
+    covered_n = [n for n in name_tokens if covered(n)]
+    exact = 4 if name_tokens and len(covered_n) == len(name_tokens) else 0
+    overlap = len(q_tokens & name_tokens)
+    stem = len(covered_n) - overlap
+    return exact + overlap * 2 + max(stem, 0) * 2
+
+
 def retrieve(query: str, k: int = 5) -> int:
     """Rank skills for a task and expand from the best seed along typed edges.
 
@@ -556,16 +581,14 @@ def retrieve(query: str, k: int = 5) -> int:
             )
         )
         overlap = len(q_tokens & text_tokens)
-        name_overlap = len(q_tokens & name_tokens)
-        if not overlap and not name_overlap:
+        name_score = _name_score(q_tokens, name_tokens)
+        if not overlap and not name_score:
             continue
         # Name tokens count more than description tokens so "lower a DSL"
         # prefers dsl-lowering over an entry point that merely mentions DSL.
-        exact = 4 if name_tokens and name_tokens <= q_tokens else 0
+        # Stem match so "analyse" hits "analysis".
         entry = 1 if s.get("entry") else 0
-        scored.append(
-            (exact + name_overlap * 2 + entry + overlap, exact, entry, s["name"])
-        )
+        scored.append((name_score + entry + overlap, name_score, entry, s["name"]))
     if not scored:
         print(f"no skills matched: {query}")
         return 0
@@ -620,12 +643,11 @@ def compile_plan(query: str, k: int = 6) -> int:
             )
         )
         overlap = len(q_tokens & text_tokens)
-        name_overlap = len(q_tokens & name_tokens)
-        if not overlap and not name_overlap:
+        name_score = _name_score(q_tokens, name_tokens)
+        if not overlap and not name_score:
             continue
-        exact = 4 if name_tokens and name_tokens <= q_tokens else 0
         entry = 1 if s.get("entry") else 0
-        scored.append((exact + name_overlap * 2 + entry + overlap, s["name"]))
+        scored.append((name_score + entry + overlap, s["name"]))
     if not scored:
         print(f"no skills matched: {query}")
         return 0
