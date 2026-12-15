@@ -922,7 +922,7 @@
       "id": "skill-trace",
       "category": "ascendc-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Track skill invocations, durations, and outcomes during operator generation. Records which skills were called, their inputs/outputs, and correlates with final results. MUST use when: (1) Starting any "
@@ -2177,6 +2177,11 @@
       "kind": "depends_on"
     },
     {
+      "source": "skill-trace",
+      "target": "cake-evo",
+      "kind": "composes_with"
+    },
+    {
       "source": "skills-library-router",
       "target": "tilelang-run",
       "kind": "composes_with"
@@ -2245,6 +2250,31 @@
       "source": "st-analysis",
       "target": "single-opcode-rate",
       "kind": "stage"
+    },
+    {
+      "source": "st-analysis",
+      "target": "tilelang-run",
+      "kind": "mention"
+    },
+    {
+      "source": "st-analysis",
+      "target": "cce-run",
+      "kind": "mention"
+    },
+    {
+      "source": "st-analysis",
+      "target": "stage-model",
+      "kind": "mention"
+    },
+    {
+      "source": "st-analysis",
+      "target": "single-opcode-rate",
+      "kind": "mention"
+    },
+    {
+      "source": "st-analysis",
+      "target": "trace-analysis",
+      "kind": "mention"
     },
     {
       "source": "st-analysis",
@@ -2559,13 +2589,13 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 266,
-    "entry_points": 13,
+    "edges": 272,
+    "entry_points": 14,
     "by_kind": {
       "skill-link": 22,
       "depends_on": 26,
-      "mention": 117,
-      "composes_with": 60,
+      "mention": 122,
+      "composes_with": 61,
       "stage": 31,
       "similar_to": 9,
       "specializes": 1
