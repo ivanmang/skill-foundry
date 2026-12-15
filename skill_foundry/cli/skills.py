@@ -555,11 +555,16 @@ def retrieve(query: str, k: int = 5) -> int:
             )
         )
         overlap = len(q_tokens & text_tokens)
-        if not overlap:
+        name_overlap = len(q_tokens & name_tokens)
+        if not overlap and not name_overlap:
             continue
-        exact = 3 if name_tokens and name_tokens <= q_tokens else 0
-        entry = 2 if s.get("entry") else 0
-        scored.append((exact + entry + overlap, exact, entry, s["name"]))
+        # Name tokens count more than description tokens so "lower a DSL"
+        # prefers dsl-lowering over an entry point that merely mentions DSL.
+        exact = 4 if name_tokens and name_tokens <= q_tokens else 0
+        entry = 1 if s.get("entry") else 0
+        scored.append(
+            (exact + name_overlap * 2 + entry + overlap, exact, entry, s["name"])
+        )
     if not scored:
         print(f"no skills matched: {query}")
         return 0
