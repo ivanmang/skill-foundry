@@ -67,7 +67,7 @@
       "id": "aog-report-gen",
       "category": "ascendc-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Generate or refresh a project-level REPORT.md for an output/{project}/ directory (cross-generation migration or backward-generation project). Wraps src/scripts/gen_report_tables.py (table injection vi"
@@ -2595,7 +2595,7 @@
   "stats": {
     "nodes": 136,
     "edges": 273,
-    "entry_points": 22,
+    "entry_points": 23,
     "by_kind": {
       "skill-link": 22,
       "depends_on": 27,

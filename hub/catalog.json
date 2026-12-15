@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T08:16:21.045110+00:00",
+  "generated": "2026-12-15T08:17:24.024953+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -98,7 +98,7 @@
       "description": "Generate or refresh a project-level REPORT.md for an output/{project}/ directory (cross-generation migration or backward-generation project). Wraps src/scripts/gen_report_tables.py (table injection via <!-- BEGIN-GEN:* --> markers) and the canonical 9-section structure defined in OUTPUT_PROJECT_LAYOUT.md \u00a74. It is restricted to arch22\u2192arch35 migration and backward-generation projects under `output/`. Use when an AscendC kernel project needs its report initialized, refreshed, or audited. Usage: /aog-report-gen {project_name}              # refresh tables in existing REPORT.md /aog-report-gen {project_name} --init       # create REPORT.md from template if absent /aog-report-gen {project_name} --audit      # dry-run: check sections + freshness, no edits",
       "category": "ascendc-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
-      "entry": false,
+      "entry": true,
       "stages": [],
       "keywords": [],
       "origin": "cannbot",
