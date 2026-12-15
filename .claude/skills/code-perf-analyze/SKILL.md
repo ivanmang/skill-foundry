@@ -2,6 +2,8 @@
 name: code-perf-analyze
 description: Tag an AscendC operator, score expert rules, and generate concrete optimization suggestions from profiling data. Use after the workspace is initialized.
 category: ascendc-dev
+relations:
+  depends_on: [code-perf-profile]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

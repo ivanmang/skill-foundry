@@ -7,8 +7,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Generate Huawei CANN ACLNN operator API reference documentation. Use when asked to: generate ACLNN operator docs; analyze chip/product support differences; extract operator info (parameters, constrain",
-      "group": "doc-gen"
+      "description": "Generate Huawei CANN ACLNN operator API reference documentation. Use when asked to: generate ACLNN operator docs; analyze chip/product support differences; extract operator info (parameters, constrain"
     },
     {
       "id": "aog-a3-author",
@@ -17,8 +16,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Generate per-op `run_a3_reference.py` + `input_gen.py` + `manifest.json` for an arch22\u2192arch35 migration workspace by parsing the upstream ops-nn op directory's `examples/test_aclnn_{op}.cpp` (aclnn si",
-      "group": "ascendc-dev"
+      "description": "Generate per-op `run_a3_reference.py` + `input_gen.py` + `manifest.json` for an arch22\u2192arch35 migration workspace by parsing the upstream ops-nn op directory's `examples/test_aclnn_{op}.cpp` (aclnn si"
     },
     {
       "id": "aog-input-gen-builder",
@@ -27,8 +25,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Phase O2.5 input_gen.py + edge dataset generator for the bundled orchestrator. Reads a source-architecture AscendC package or a differentiable forward spec, infers the case_gen SCHEMA (tensor_inputs, ",
-      "group": "ascendc-dev"
+      "description": "Phase O2.5 input_gen.py + edge dataset generator for the bundled orchestrator. Reads a source-architecture AscendC package or a differentiable forward spec, infers the case_gen SCHEMA (tensor_inputs, "
     },
     {
       "id": "aog-knowledge-maintain",
@@ -37,8 +34,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Review AscendC runtime findings, deduplicate them against the installed cannbot-knowledge repository, and stage user-local c-tier intake entries. Use when an operator run produces new knowledge or the",
-      "group": "ascendc-dev"
+      "description": "Review AscendC runtime findings, deduplicate them against the installed cannbot-knowledge repository, and stage user-local c-tier intake entries. Use when an operator run produces new knowledge or the"
     },
     {
       "id": "aog-op-classify",
@@ -47,8 +43,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Classify an op by reading its source (Python / PyTorch / AscendC) and emit `op_classification.json` with KB recommendations as the load-bearing output. Invoked by the Python orchestrator at Phase O1.7",
-      "group": "ascendc-dev"
+      "description": "Classify an op by reading its source (Python / PyTorch / AscendC) and emit `op_classification.json` with KB recommendations as the load-bearing output. Invoked by the Python orchestrator at Phase O1.7"
     },
     {
       "id": "aog-perf-eval",
@@ -57,8 +52,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when measuring an AscendC operator's performance in an op-gen output directory. Dual-method evaluation: torch_npu.profiler (kernel_details.csv) plus wall-clock timing.",
-      "group": "ascendc-dev"
+      "description": "Use when measuring an AscendC operator's performance in an op-gen output directory. Dual-method evaluation: torch_npu.profiler (kernel_details.csv) plus wall-clock timing."
     },
     {
       "id": "aog-prior-art-verify",
@@ -67,8 +61,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when an arch22\u2192arch35 migration can reuse an existing arch35 candidate. Scan, provenance-stage, build, measure, and learn from it without replacing the selected independent truth or customer-facin",
-      "group": "ascendc-dev"
+      "description": "Use when an arch22\u2192arch35 migration can reuse an existing arch35 candidate. Scan, provenance-stage, build, measure, and learn from it without replacing the selected independent truth or customer-facin"
     },
     {
       "id": "aog-report-gen",
@@ -77,8 +70,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Generate or refresh a project-level REPORT.md for an output/{project}/ directory (cross-generation migration or backward-generation project). Wraps src/scripts/gen_report_tables.py (table injection vi",
-      "group": "ascendc-dev"
+      "description": "Generate or refresh a project-level REPORT.md for an output/{project}/ directory (cross-generation migration or backward-generation project). Wraps src/scripts/gen_report_tables.py (table injection vi"
     },
     {
       "id": "aog-self-critic",
@@ -87,8 +79,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Self-supervision skill \u2014 invoke to audit the current working session against recurring failure patterns user has had to correct across prior sessions. Goal: catch reward-hacking, priority drift, infra",
-      "group": "ascendc-dev"
+      "description": "Self-supervision skill \u2014 invoke to audit the current working session against recurring failure patterns user has had to correct across prior sessions. Goal: catch reward-hacking, priority drift, infra"
     },
     {
       "id": "api-doc-qc-aclnn",
@@ -97,8 +88,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Quality-check aclnn operator API reference docs against preset rules: spec compliance, code-doc consistency, completeness, readability, correctness. Triggers on checking/reviewing/auditing aclnn*.md d",
-      "group": "doc-quality"
+      "description": "Quality-check aclnn operator API reference docs against preset rules: spec compliance, code-doc consistency, completeness, readability, correctness. Triggers on checking/reviewing/auditing aclnn*.md d"
     },
     {
       "id": "ascend-call-generation",
@@ -107,8 +97,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when scaffolding an AscendC project (pybind, CMake, host code, kernel skeleton) from functional PyTorch for pure Vector operators. Stage after functional-conversion, before dsl-baseline-generation",
-      "group": "ascendc-dev"
+      "description": "Use when scaffolding an AscendC project (pybind, CMake, host code, kernel skeleton) from functional PyTorch for pure Vector operators. Stage after functional-conversion, before dsl-baseline-generation"
     },
     {
       "id": "ascend-call-generation-cv",
@@ -117,8 +106,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when scaffolding an AscendC CV project (workspace alloc, AIC+AIV dispatch, Catlass headers) from functional PyTorch for Cube+Vector fused operators. Stage after functional-conversion with operator",
-      "group": "ascendc-dev"
+      "description": "Use when scaffolding an AscendC CV project (workspace alloc, AIC+AIV dispatch, Catlass headers) from functional PyTorch for Cube+Vector fused operators. Stage after functional-conversion with operator"
     },
     {
       "id": "ascendc-api-retrieval",
@@ -127,8 +115,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Search/reference Ascend C operator development API documentation (LocalTensor, GlobalTensor, TPipe, TQue, DataCopy, vector/matrix/math/tiling/sync APIs). Use before generating any Ascend C code or ans",
-      "group": "knowledge"
+      "description": "Search/reference Ascend C operator development API documentation (LocalTensor, GlobalTensor, TPipe, TQue, DataCopy, vector/matrix/math/tiling/sync APIs). Use before generating any Ascend C code or ans"
     },
     {
       "id": "ascendc-backward-gen",
@@ -137,8 +124,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when generating the backward (gradient) AscendC operator from a differentiable PyTorch forward op and verifying accuracy on NPU.",
-      "group": "ascendc-dev"
+      "description": "Use when generating the backward (gradient) AscendC operator from a differentiable PyTorch forward op and verifying accuracy on NPU."
     },
     {
       "id": "ascendc-build-system",
@@ -147,8 +133,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when building Ascend C operator code or troubleshooting builds \u2014 editing kernel/host code and CMakeLists.txt, diagnosing missing or wrong .o artifacts.",
-      "group": "ascendc-dev"
+      "description": "Use when building Ascend C operator code or troubleshooting builds \u2014 editing kernel/host code and CMakeLists.txt, diagnosing missing or wrong .o artifacts."
     },
     {
       "id": "ascendc-cross-gen-port",
@@ -157,8 +142,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when porting an AscendC operator across chip generations (e.g. arch22->arch35), with the target arch given in natural language.",
-      "group": "ascendc-dev"
+      "description": "Use when porting an AscendC operator across chip generations (e.g. arch22->arch35), with the target arch given in natural language."
     },
     {
       "id": "ascendc-doc-gen",
@@ -167,8 +151,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when generating AscendC API reference docs from C++ headers. Runs four LLM stages (chipdiff -> extract -> generate -> review) in an external orchestration flow.",
-      "group": "doc-gen"
+      "description": "Use when generating AscendC API reference docs from C++ headers. Runs four LLM stages (chipdiff -> extract -> generate -> review) in an external orchestration flow."
     },
     {
       "id": "ascendc-evaluation",
@@ -177,8 +160,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Multi-case operator evaluation with precision testing and performance profiling, use when you want to evaluate the performance and correctness of your AscendC operator implementation.",
-      "group": "ascendc-dev"
+      "description": "Multi-case operator evaluation with precision testing and performance profiling, use when you want to evaluate the performance and correctness of your AscendC operator implementation."
     },
     {
       "id": "ascendc-markdown-quality-checker",
@@ -187,8 +169,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when checking AscendC Markdown docs for structural integrity, language fluency, spec compliance, and correctness.",
-      "group": "doc-quality"
+      "description": "Use when checking AscendC Markdown docs for structural integrity, language fluency, spec compliance, and correctness."
     },
     {
       "id": "ascendc-op-debug",
@@ -197,8 +178,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when debugging AscendC runtime problems \u2014 precision errors, crashes, hangs, and multi-core inconsistencies \u2014 via a hypothesis-driven protocol with 3-layer evidence.",
-      "group": "ascendc-dev"
+      "description": "Use when debugging AscendC runtime problems \u2014 precision errors, crashes, hangs, and multi-core inconsistencies \u2014 via a hypothesis-driven protocol with 3-layer evidence."
     },
     {
       "id": "ascendc-performance-review",
@@ -207,8 +187,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when statically reviewing AscendC code for performance bad smells (no execution), or gathering static evidence for bottleneck analysis. Indexed PRC checklist.",
-      "group": "perf-optimize"
+      "description": "Use when statically reviewing AscendC code for performance bad smells (no execution), or gathering static evidence for bottleneck analysis. Indexed PRC checklist."
     },
     {
       "id": "blackbox-tester",
@@ -217,8 +196,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when running TTK black-box precision acceptance for a workflow's vendor custom operators \u2014 L0/L1 forward + L2 negative suites, golden plugins, and result.csv gate conclusions.",
-      "group": "ops-dev"
+      "description": "Use when running TTK black-box precision acceptance for a workflow's vendor custom operators \u2014 L0/L1 forward + L2 negative suites, golden plugins, and result.csv gate conclusions."
     },
     {
       "id": "cake-code-review",
@@ -227,8 +205,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when reviewing AscendC kernel code for red-line violations and algorithm correctness, after dsl-lowering and before ascendc-evaluation.",
-      "group": "ascendc-dev"
+      "description": "Use when reviewing AscendC kernel code for red-line violations and algorithm correctness, after dsl-lowering and before ascendc-evaluation."
     },
     {
       "id": "cake-evo",
@@ -237,8 +214,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Entry point for evolving an AscendC kernel through parallel optimization variants. Routes to setup, evolve, and report skills. Use when starting a full evolution session.",
-      "group": "ascendc-dev"
+      "description": "Entry point for evolving an AscendC kernel through parallel optimization variants. Routes to setup, evolve, and report skills. Use when starting a full evolution session."
     },
     {
       "id": "cake-evo-evolve",
@@ -247,8 +223,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Run parallel evolution rounds for an AscendC kernel \u2014 spawn variants, evaluate, classify, and decide whether to continue. Use after cake-evo-setup has produced a shared workspace.",
-      "group": "ascendc-dev"
+      "description": "Run parallel evolution rounds for an AscendC kernel \u2014 spawn variants, evaluate, classify, and decide whether to continue. Use after cake-evo-setup has produced a shared workspace."
     },
     {
       "id": "cake-evo-report",
@@ -257,8 +232,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Summarize an AscendC kernel evolution session \u2014 best variants, speedups, and output paths. Use after evolution rounds finish.",
-      "group": "ascendc-dev"
+      "description": "Summarize an AscendC kernel evolution session \u2014 best variants, speedups, and output paths. Use after evolution rounds finish."
     },
     {
       "id": "cake-evo-setup",
@@ -267,8 +241,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Collect configuration and run shared pre-steps for an AscendC kernel evolution session (description mode or baseline-kernel mode). Use before launching evolution rounds.",
-      "group": "ascendc-dev"
+      "description": "Collect configuration and run shared pre-steps for an AscendC kernel evolution session (description mode or baseline-kernel mode). Use before launching evolution rounds."
     },
     {
       "id": "cake-review",
@@ -277,8 +250,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Comprehensive review of the entire kernel generation process after all stages complete. Analyzes problems encountered during generation, compile/environment issues, and skill/agent document quality. P",
-      "group": "ascendc-dev"
+      "description": "Comprehensive review of the entire kernel generation process after all stages complete. Analyzes problems encountered during generation, compile/environment issues, and skill/agent document quality. P"
     },
     {
       "id": "cce-opcode-burst",
@@ -287,8 +259,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Drive a hand-written CCE opcode (LDS, F2F, FFMA, STS) to its best line via the burst ladder, using the reference single-op schedules. Use when tuning a single-opcode CCE schedule against the measured ",
-      "group": "tilelang"
+      "description": "Drive a hand-written CCE opcode (LDS, F2F, FFMA, STS) to its best line via the burst ladder, using the reference single-op schedules. Use when tuning a single-opcode CCE schedule against the measured "
     },
     {
       "id": "cce-run",
@@ -297,8 +268,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Compile, launch, and read a hand-written CCE body on Ascend, with the __simt_vf__ language reference. Use after writing a CCE body and before measuring it.",
-      "group": "tilelang"
+      "description": "Compile, launch, and read a hand-written CCE body on Ascend, with the __simt_vf__ language reference. Use after writing a CCE body and before measuring it."
     },
     {
       "id": "code-perf-analyze",
@@ -307,8 +277,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Tag an AscendC operator, score expert rules, and generate concrete optimization suggestions from profiling data. Use after the workspace is initialized.",
-      "group": "ascendc-dev"
+      "description": "Tag an AscendC operator, score expert rules, and generate concrete optimization suggestions from profiling data. Use after the workspace is initialized."
     },
     {
       "id": "code-perf-profile",
@@ -317,8 +286,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Initialize a performance-optimization workspace and extract profiling metrics for an AscendC operator. Use when starting a new optimization session or refreshing profiling data.",
-      "group": "ascendc-dev"
+      "description": "Initialize a performance-optimization workspace and extract profiling metrics for an AscendC operator. Use when starting a new optimization session or refreshing profiling data."
     },
     {
       "id": "code-perf-report",
@@ -327,8 +295,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Format optimization suggestions into a reviewable report, compare before/after metrics, and capture validated improvements as rules. Use after analysis produces suggestions.",
-      "group": "ascendc-dev"
+      "description": "Format optimization suggestions into a reviewable report, compare before/after metrics, and capture validated improvements as rules. Use after analysis produces suggestions."
     },
     {
       "id": "code-performance-advisor",
@@ -337,8 +304,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Entry point for AscendC kernel performance optimization. Routes to profile, analyze, and report skills. Use when starting or continuing a full optimization session.",
-      "group": "ascendc-dev"
+      "description": "Entry point for AscendC kernel performance optimization. Routes to profile, analyze, and report skills. Use when starting or continuing a full optimization session."
     },
     {
       "id": "design-template",
@@ -347,8 +313,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when rendering one bundled ACLNN operator design document from a caller-selected .md.templ file into a caller-provided output path; not for implementing kernels, creating executable tests, or auth",
-      "group": "ops-dev"
+      "description": "Use when rendering one bundled ACLNN operator design document from a caller-selected .md.templ file into a caller-provided output path; not for implementing kernels, creating executable tests, or auth"
     },
     {
       "id": "dsl-baseline-generation",
@@ -357,8 +322,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when generating initial AscendDSL code (class structure, compute, tiling) from functional PyTorch for pure Vector operators, after the project scaffold exists.",
-      "group": "ascendc-dev"
+      "description": "Use when generating initial AscendDSL code (class structure, compute, tiling) from functional PyTorch for pure Vector operators, after the project scaffold exists."
     },
     {
       "id": "dsl-baseline-generation-cv",
@@ -367,8 +331,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when generating initial AscendDSL with scope('cube')/scope('vector') structure for CV fused operators, after the CV scaffold exists.",
-      "group": "ascendc-dev"
+      "description": "Use when generating initial AscendDSL with scope('cube')/scope('vector') structure for CV fused operators, after the CV scaffold exists."
     },
     {
       "id": "dsl-baseline-generation-easyasc",
@@ -377,8 +340,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when generating initial easyasc-DSL code (Python @kernel() with GMTensor/Tensor/Var) from functional PyTorch. Default target `from easyasc.a2 import *`.",
-      "group": "ascendc-dev"
+      "description": "Use when generating initial easyasc-DSL code (Python @kernel() with GMTensor/Tensor/Var) from functional PyTorch. Default target `from easyasc.a2 import *`."
     },
     {
       "id": "dsl-easyasc-codegen",
@@ -387,8 +349,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when authoring AscendC kernels via the easyasc Python DSL \u2014 write @kernel functions, smoke-test in the simulator, then compile to AscendC (a2) or stop at simulator validation (a5).",
-      "group": "ascendc-dev"
+      "description": "Use when authoring AscendC kernels via the easyasc Python DSL \u2014 write @kernel functions, smoke-test in the simulator, then compile to AscendC (a2) or stop at simulator validation (a5)."
     },
     {
       "id": "dsl-easyasc-post",
@@ -397,8 +358,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when post-processing easyasc's native AscendC codegen output into cake's expected output/ layout so evaluation can consume it.",
-      "group": "ascendc-dev"
+      "description": "Use when post-processing easyasc's native AscendC codegen output into cake's expected output/ layout so evaluation can consume it."
     },
     {
       "id": "dsl-lowering",
@@ -407,8 +367,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when translating operator DSL into AscendC code through multiple passes, or diagnosing DSL compilation errors.",
-      "group": "ascendc-dev"
+      "description": "Use when translating operator DSL into AscendC code through multiple passes, or diagnosing DSL compilation errors."
     },
     {
       "id": "dsl-lowering-cv",
@@ -417,8 +376,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when lowering CV (Cube+Vector) DSL to AscendC via 5 passes \u2014 compile each pass and auto-fix errors with built-in correction examples and Catlass references.",
-      "group": "ascendc-dev"
+      "description": "Use when lowering CV (Cube+Vector) DSL to AscendC via 5 passes \u2014 compile each pass and auto-fix errors with built-in correction examples and Catlass references."
     },
     {
       "id": "dsl-optimization",
@@ -427,8 +385,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when iteratively optimizing AscendDSL for performance (tiling tuning, vectorization, pipelining) after correctness passes but speedup is below target.",
-      "group": "ascendc-dev"
+      "description": "Use when iteratively optimizing AscendDSL for performance (tiling tuning, vectorization, pipelining) after correctness passes but speedup is below target."
     },
     {
       "id": "easyasc-codegen",
@@ -437,8 +394,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when running easyasc codegen on the DSL from dsl-baseline-generation-easyasc and staging the built AscendC project for CAKE evaluation (a2 only).",
-      "group": "ascendc-dev"
+      "description": "Use when running easyasc codegen on the DSL from dsl-baseline-generation-easyasc and staging the built AscendC project for CAKE evaluation (a2 only)."
     },
     {
       "id": "easyasc-dsl-bridge",
@@ -447,8 +403,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when wiring an easyasc-codegen kernel into CAKE evaluation \u2014 generate the torch_npu pybind cpp and ModelNew wrapper with easyasc-style EXECOP dispatch.",
-      "group": "ascendc-dev"
+      "description": "Use when wiring an easyasc-codegen kernel into CAKE evaluation \u2014 generate the torch_npu pybind cpp and ModelNew wrapper with easyasc-style EXECOP dispatch."
     },
     {
       "id": "extract-logs",
@@ -457,8 +412,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Parse raw gtest / ctest / run_cpu.py / run_st.py logs into a normalized results object (passed/failed/skipped counts + per-case status). Use after a run, or when asked to extract or normalize test log",
-      "group": "regression"
+      "description": "Parse raw gtest / ctest / run_cpu.py / run_st.py logs into a normalized results object (passed/failed/skipped counts + per-case status). Use after a run, or when asked to extract or normalize test log"
     },
     {
       "id": "formula-block-scale",
@@ -467,8 +421,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Write and check the block-scale formula (one scale for the whole input, then divide): the signature, the SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when the code red",
-      "group": "tilelang"
+      "description": "Write and check the block-scale formula (one scale for the whole input, then divide): the signature, the SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when the code red"
     },
     {
       "id": "formula-column-scale",
@@ -477,8 +430,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Write and check the column-scale formula (one scale per column, multiply by the inverse): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a scale is compu",
-      "group": "tilelang"
+      "description": "Write and check the column-scale formula (one scale per column, multiply by the inverse): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a scale is compu"
     },
     {
       "id": "formula-dot-product",
@@ -487,8 +439,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Write and check the dot-product formula (one sum per output row) in TileLang and hand-written CCE: signatures, SIMT spellings to write vs refuse, measured rows, and run/read recipes for both shelves. ",
-      "group": "tilelang"
+      "description": "Write and check the dot-product formula (one sum per output row) in TileLang and hand-written CCE: signatures, SIMT spellings to write vs refuse, measured rows, and run/read recipes for both shelves. "
     },
     {
       "id": "formula-group-scale-broadcast",
@@ -497,8 +448,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Write and check the group-scale-broadcast formula (one scale per group, then broadcast-multiply): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a per-gr",
-      "group": "tilelang"
+      "description": "Write and check the group-scale-broadcast formula (one scale per group, then broadcast-multiply): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a per-gr"
     },
     {
       "id": "full-analysis-pipeline",
@@ -507,8 +457,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Orchestrate the full regression flow end to end: run-testcase -> extract-logs -> generate-report -> review-inconsistencies, then hand off to skill-maintainer when corrections or reusable patterns surf",
-      "group": "regression"
+      "description": "Orchestrate the full regression flow end to end: run-testcase -> extract-logs -> generate-report -> review-inconsistencies, then hand off to skill-maintainer when corrections or reusable patterns surf"
     },
     {
       "id": "functional-conversion",
@@ -517,8 +466,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when converting a PyTorch nn.Module reference to stateless functional API (module_fn + get_inputs), before ascend-call-generation.",
-      "group": "ascendc-dev"
+      "description": "Use when converting a PyTorch nn.Module reference to stateless functional API (module_fn + get_inputs), before ascend-call-generation."
     },
     {
       "id": "general-markdown-quality-checker",
@@ -527,8 +475,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when checking general Markdown quality \u2014 structure, fluency, correctness, and npu/@ref tag validity. Value concentrated in the npu/@ref tag rules and routing to the specialist checkers; not for ba",
-      "group": "doc-quality"
+      "description": "Use when checking general Markdown quality \u2014 structure, fluency, correctness, and npu/@ref tag validity. Value concentrated in the npu/@ref tag rules and routing to the specialist checkers; not for ba"
     },
     {
       "id": "generate-report",
@@ -537,8 +484,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Turn normalized run results into a Markdown summary and a standalone HTML report. Use when asked to generate a report or dashboard from a regression run, or after the pipeline has produced results.",
-      "group": "regression"
+      "description": "Turn normalized run results into a Markdown summary and a standalone HTML report. Use when asked to generate a report or dashboard from a regression run, or after the pipeline has produced results."
     },
     {
       "id": "git-version-management",
@@ -547,8 +493,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when managing git for operator workspaces \u2014 initialization, per-stage commits, worktree parallel isolation, and audit tracing. Scoped to the pipeline's git -C discipline, per-stage file-pattern ad",
-      "group": "repo-ops"
+      "description": "Use when managing git for operator workspaces \u2014 initialization, per-stage commits, worktree parallel isolation, and audit tracing. Scoped to the pipeline's git -C discipline, per-stage file-pattern ad"
     },
     {
       "id": "markdown-compliance-quality-checker",
@@ -557,8 +502,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when checking Markdown compliance \u2014 terminology, tables, privacy, typos, and non-standard or discontinued-product terms. Use inside the doc-QA pipeline where the rules files and CHECKPOINT workflo",
-      "group": "doc-quality"
+      "description": "Use when checking Markdown compliance \u2014 terminology, tables, privacy, typos, and non-standard or discontinued-product terms. Use inside the doc-QA pipeline where the rules files and CHECKPOINT workflo"
     },
     {
       "id": "markdown-filename-quality-checker",
@@ -567,8 +511,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when checking Markdown filenames against the spec \u2014 the pipeline's rules files (output/filename/rules/*.json) define it \u2014 across single files or directories; not for common-sense filename review o",
-      "group": "doc-quality"
+      "description": "Use when checking Markdown filenames against the spec \u2014 the pipeline's rules files (output/filename/rules/*.json) define it \u2014 across single files or directories; not for common-sense filename review o"
     },
     {
       "id": "markdown-punctuation-quality-checker",
@@ -577,8 +520,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when checking Markdown punctuation and spacing \u2014 Chinese-English mixed spacing, mismatched punctuation, and path format \u2014 under the preset rule set, for batch doc-QA pipelines; not for one-off spo",
-      "group": "doc-quality"
+      "description": "Use when checking Markdown punctuation and spacing \u2014 Chinese-English mixed spacing, mismatched punctuation, and path format \u2014 under the preset rule set, for batch doc-QA pipelines; not for one-off spo"
     },
     {
       "id": "npu-a5-exu-model",
@@ -587,8 +529,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Use when writing or scheduling A5 (NPU_ARCH 3101) CCE vector kernels: deciding which EXU an instruction issues on, whether ops dual-issue, why slide-heavy loops serialize, or balancing work across EXQ",
-      "group": "ascendc-dev"
+      "description": "Use when writing or scheduling A5 (NPU_ARCH 3101) CCE vector kernels: deciding which EXU an instruction issues on, whether ops dual-issue, why slide-heavy loops serialize, or balancing work across EXQ"
     },
     {
       "id": "npu-a6-migration",
@@ -597,8 +538,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Use when porting A5 kernels to A6 (NPU_ARCH 9201 / DavidV121 / dav_9201) or writing A6-native kernels: 3-EXU model, v2 instruction split, bank/service-rule deltas, i-cache, sync, and split-arch build ",
-      "group": "ascendc-dev"
+      "description": "Use when porting A5 kernels to A6 (NPU_ARCH 9201 / DavidV121 / dav_9201) or writing A6-native kernels: 3-EXU model, v2 instruction split, bank/service-rule deltas, i-cache, sync, and split-arch build "
     },
     {
       "id": "npu-cce-run",
@@ -607,8 +547,7 @@
       "entry": false,
       "maturity": "deprecated",
       "owner": "skill-foundry",
-      "description": "Compile, launch, record, and decode a hand-written CCE body (`.asc`) on the Ascend simulator. Use when you have a __simt_vf__ / __vector__ body \u2014 a single-op Schedule from skill:npu-op-burst, a hand-w",
-      "group": "ascendc-dev"
+      "description": "Compile, launch, record, and decode a hand-written CCE body (`.asc`) on the Ascend simulator. Use when you have a __simt_vf__ / __vector__ body \u2014 a single-op Schedule from skill:npu-op-burst, a hand-w"
     },
     {
       "id": "npu-dist-modes",
@@ -617,8 +556,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Use when choosing vlds/vsts distribution modes (NORM/DINTLV/E2B/BRC/UNPK/BLK loads, NORM/PK/PK4/INTLV stores) or deciding whether a data rearrangement should be an EXU instruction or a load/store mode",
-      "group": "ascendc-dev"
+      "description": "Use when choosing vlds/vsts distribution modes (NORM/DINTLV/E2B/BRC/UNPK/BLK loads, NORM/PK/PK4/INTLV stores) or deciding whether a data rearrangement should be an EXU instruction or a load/store mode"
     },
     {
       "id": "npu-i-cache-stall",
@@ -627,8 +565,7 @@
       "entry": false,
       "maturity": "deprecated",
       "owner": "skill-foundry",
-      "description": "Diagnose a long empty strip in a SIMT VF window where every warp issues nothing \u2014 an I-cache / I-stream (or cold first-launch) stall, not warp stagger. Use when a single-op Schedule or case kernel cha",
-      "group": "perf-analysis"
+      "description": "Diagnose a long empty strip in a SIMT VF window where every warp issues nothing \u2014 an I-cache / I-stream (or cold first-launch) stall, not warp stagger. Use when a single-op Schedule or case kernel cha"
     },
     {
       "id": "npu-loop-patterns",
@@ -637,8 +574,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Use when structuring hot vector loops on A5/A6 \u2014 unroll width, loop-carried dependencies, tail handling, predicates (plt/POST_UPDATE), pointer addressing, scalar/ASU pressure \u2014 AND when reviewing kern",
-      "group": "ascendc-dev"
+      "description": "Use when structuring hot vector loops on A5/A6 \u2014 unroll width, loop-carried dependencies, tail handling, predicates (plt/POST_UPDATE), pointer addressing, scalar/ASU pressure \u2014 AND when reviewing kern"
     },
     {
       "id": "npu-op-burst",
@@ -647,8 +583,7 @@
       "entry": false,
       "maturity": "deprecated",
       "owner": "skill-foundry",
-      "description": "Drive a hand-written CCE single opcode (SIMT_LDS / SIMT_F2F / SIMT_FFMA / SIMT_STS) to its best measured rate. Use when a roof or stage model needs a real per-opcode line, when a kernel beats a record",
-      "group": "perf-analysis"
+      "description": "Drive a hand-written CCE single opcode (SIMT_LDS / SIMT_F2F / SIMT_FFMA / SIMT_STS) to its best measured rate. Use when a roof or stage model needs a real per-opcode line, when a kernel beats a record"
     },
     {
       "id": "npu-perf-method",
@@ -657,8 +592,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Use when estimating vector-kernel cycles before measuring, diagnosing which resource bounds a kernel (roofline), or reviewing store patterns: resource budget model, store-cost cliff, LNEXP per-slot vs",
-      "group": "perf-optimize"
+      "description": "Use when estimating vector-kernel cycles before measuring, diagnosing which resource bounds a kernel (roofline), or reviewing store patterns: resource budget model, store-cost cliff, LNEXP per-slot vs"
     },
     {
       "id": "npu-reduce-recipes",
@@ -667,8 +601,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Use when writing or optimizing vector reductions (per-group absmax, row reduce, cascade/pack) on A5 or A6: choosing vcmax/vcgmax/vmax-tree recipes, deferring packs, or porting A5 reduce intrinsics to ",
-      "group": "ascendc-dev"
+      "description": "Use when writing or optimizing vector reductions (per-group absmax, row reduce, cascade/pack) on A5 or A6: choosing vcmax/vcgmax/vmax-tree recipes, deferring packs, or porting A5 reduce intrinsics to "
     },
     {
       "id": "npu-single-opcode-rate",
@@ -677,8 +610,7 @@
       "entry": false,
       "maturity": "deprecated",
       "owner": "skill-foundry",
-      "description": "Measure one instruction (opcode) in isolation on the Ascend NPU simulator to learn its rate, then use that rate to reason about a whole kernel. Use when building a roof or stage model, attributing ker",
-      "group": "perf-analysis"
+      "description": "Measure one instruction (opcode) in isolation on the Ascend NPU simulator to learn its rate, then use that rate to reason about a whole kernel. Use when building a roof or stage model, attributing ker"
     },
     {
       "id": "npu-stage-model",
@@ -687,8 +619,7 @@
       "entry": false,
       "maturity": "deprecated",
       "owner": "skill-foundry",
-      "description": "Build a staged theoretical bound for a kernel and compare the schedules a body can actually run against that budget. Use when an ST study asks for the theoretical model (a separate <case>-theoretical.",
-      "group": "perf-analysis"
+      "description": "Build a staged theoretical bound for a kernel and compare the schedules a body can actually run against that budget. Use when an ST study asks for the theoretical model (a separate <case>-theoretical."
     },
     {
       "id": "op-dashboard",
@@ -697,8 +628,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "\"Generate self-contained interactive HTML dashboard (4 tabs: algo flow, UB tiling, precision, performance) from an AscendC operator output directory. Use when asked to visualize or report operator res",
-      "group": "ascendc-dev"
+      "description": "\"Generate self-contained interactive HTML dashboard (4 tabs: algo flow, UB tiling, precision, performance) from an AscendC operator output directory. Use when asked to visualize or report operator res"
     },
     {
       "id": "op-desc-generation",
@@ -707,8 +637,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when generating an operator description JSON (shapes, dtypes, attributes) from an API description or user spec \u2014 the first step in the cake pipeline.",
-      "group": "ascendc-dev"
+      "description": "Use when generating an operator description JSON (shapes, dtypes, attributes) from an API description or user spec \u2014 the first step in the cake pipeline."
     },
     {
       "id": "ops-direct-invoke",
@@ -717,8 +646,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when the user asks to develop, fix, or continue an operator via direct invocation \u2014 the main-session PM entry for requirement alignment, orchestration, and delivery.",
-      "group": "ops-dev"
+      "description": "Use when the user asks to develop, fix, or continue an operator via direct invocation \u2014 the main-session PM entry for requirement alignment, orchestration, and delivery."
     },
     {
       "id": "ops-direct-invoke-flash",
@@ -727,8 +655,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when building a new Ascend C or Ascend950 Reg API kernel from a CPU function, math formula, code snippet, or text description.",
-      "group": "ops-dev"
+      "description": "Use when building a new Ascend C or Ascend950 Reg API kernel from a CPU function, math formula, code snippet, or text description."
     },
     {
       "id": "ops-direct-invoke-maintain",
@@ -737,8 +664,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when maintaining the ops-direct-invoke workflow itself \u2014 architecture, roles, workflow skills, and plugin assets.",
-      "group": "ops-dev"
+      "description": "Use when maintaining the ops-direct-invoke workflow itself \u2014 architecture, roles, workflow skills, and plugin assets."
     },
     {
       "id": "ops-incremental",
@@ -747,8 +673,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when incrementally developing an existing Ascend C operator \u2014 feature completion, fixes, compatibility, tests, or docs \u2014 producing a task-specific workflow.yaml.",
-      "group": "ops-dev"
+      "description": "Use when incrementally developing an existing Ascend C operator \u2014 feature completion, fixes, compatibility, tests, or docs \u2014 producing a task-specific workflow.yaml."
     },
     {
       "id": "ops-perf-acceptance-criteria",
@@ -757,8 +682,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when judging whether a performance-optimization stage passes \u2014 shared acceptance criteria (collection protocol, precision, jitter/net-gain, generalization ratio). Dispatched by ops-perf-optimize-w",
-      "group": "perf-optimize"
+      "description": "Use when judging whether a performance-optimization stage passes \u2014 shared acceptance criteria (collection protocol, precision, jitter/net-gain, generalization ratio). Dispatched by ops-perf-optimize-w"
     },
     {
       "id": "ops-perf-analysis",
@@ -767,8 +691,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when diagnosing bottlenecks and designing an optimization plan for a frozen performance task \u2014 baseline profiling, per-case diagnosis, and an implementation contract. Dispatched by ops-perf-optimi",
-      "group": "perf-optimize"
+      "description": "Use when diagnosing bottlenecks and designing an optimization plan for a frozen performance task \u2014 baseline profiling, per-case diagnosis, and an implementation contract. Dispatched by ops-perf-optimi"
     },
     {
       "id": "ops-perf-baseline-evaluate",
@@ -777,8 +700,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when establishing per-case performance baselines for an accepted optimization task \u2014 env/NPU check, case freeze/generation, msprof collection, speedup vs reference. Dispatched by ops-perf-optimize",
-      "group": "perf-optimize"
+      "description": "Use when establishing per-case performance baselines for an accepted optimization task \u2014 env/NPU check, case freeze/generation, msprof collection, speedup vs reference. Dispatched by ops-perf-optimize"
     },
     {
       "id": "ops-perf-implementation",
@@ -787,8 +709,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when implementing and gating optimization candidates in isolation, selecting the final one, and running demo acceptance. Dispatched by ops-perf-optimize-workflow.",
-      "group": "perf-optimize"
+      "description": "Use when implementing and gating optimization candidates in isolation, selecting the final one, and running demo acceptance. Dispatched by ops-perf-optimize-workflow."
     },
     {
       "id": "ops-perf-optimize-workflow",
@@ -797,8 +718,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Five-stage main orchestrator for AscendC / CANNBot-DSL operator performance optimization. Triggers only when the user explicitly requests performance optimization/tuning of a concrete operator or code",
-      "group": "perf-optimize"
+      "description": "Five-stage main orchestrator for AscendC / CANNBot-DSL operator performance optimization. Triggers only when the user explicitly requests performance optimization/tuning of a concrete operator or code"
     },
     {
       "id": "ops-perf-postprocess",
@@ -807,8 +727,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when re-integrating the accepted performance demo into the original project and checking both full suites for regression. Dispatched by ops-perf-optimize-workflow.",
-      "group": "perf-optimize"
+      "description": "Use when re-integrating the accepted performance demo into the original project and checking both full suites for regression. Dispatched by ops-perf-optimize-workflow."
     },
     {
       "id": "ops-perf-preparation",
@@ -817,8 +736,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when preparing an isolated demo for performance work \u2014 strip the project while preserving the invocation and verify baseline precision with TTK. Dispatched by ops-perf-optimize-workflow.",
-      "group": "perf-optimize"
+      "description": "Use when preparing an isolated demo for performance work \u2014 strip the project while preserving the invocation and verify baseline precision with TTK. Dispatched by ops-perf-optimize-workflow."
     },
     {
       "id": "ops-perf-profile-feature-extractor",
@@ -827,8 +745,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when simple profile metrics are insufficient and you need diagnostic-level features \u2014 pipeline flow graph, per-instruction timing, dependencies, and bubbles. Dispatched by ops-perf-optimize-workfl",
-      "group": "perf-optimize"
+      "description": "Use when simple profile metrics are insufficient and you need diagnostic-level features \u2014 pipeline flow graph, per-instruction timing, dependencies, and bubbles. Dispatched by ops-perf-optimize-workfl"
     },
     {
       "id": "ops-registry-invoke",
@@ -837,8 +754,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when starting an ACLNN operator development workflow \u2014 preflight skill dependencies, then dispatch via workflow-dispatch.",
-      "group": "ops-dev"
+      "description": "Use when starting an ACLNN operator development workflow \u2014 preflight skill dependencies, then dispatch via workflow-dispatch."
     },
     {
       "id": "ops-requirement-analysis",
@@ -847,8 +763,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Produce a REQUIREMENTS.md for a to-be-developed operator: op-name resolution -> model / competitor (TF-PyTorch) / CANN-proposal research -> requirement summary. Triggers on operator requirement docs.",
-      "group": "ops-dev"
+      "description": "Produce a REQUIREMENTS.md for a to-be-developed operator: op-name resolution -> model / competitor (TF-PyTorch) / CANN-proposal research -> requirement summary. Triggers on operator requirement docs."
     },
     {
       "id": "pto-isa",
@@ -857,8 +772,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Run and triage pto-isa regression: CPU simulator ST and NPU simulator ST (A5/A3/A6, incl. the A6 dav_9201 / v200 workflow), plus env/soc handling and known failure patterns. Use when working in the pt",
-      "group": "regression"
+      "description": "Run and triage pto-isa regression: CPU simulator ST and NPU simulator ST (A5/A3/A6, incl. the A6 dav_9201 / v200 workflow), plus env/soc handling and known failure patterns. Use when working in the pt"
     },
     {
       "id": "pto-vmi",
@@ -867,8 +781,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Run and triage pto-vmi regression: DSL ST and CCE ST on the A5 simulator (ptoas-vmi msprof / bisheng + camodel), plus the CCE-vs-VMI CA metrics workflow (EX / IPC / vf_real / dual-issue / stalls). Use",
-      "group": "regression"
+      "description": "Run and triage pto-vmi regression: DSL ST and CCE ST on the A5 simulator (ptoas-vmi msprof / bisheng + camodel), plus the CCE-vs-VMI CA metrics workflow (EX / IPC / vf_real / dual-issue / stalls). Use"
     },
     {
       "id": "pypto-op-orchestrator",
@@ -877,8 +790,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when developing or tuning a PyPTO operator \u2014 start the pypto-op-develop or pypto-op-tune workflow.",
-      "group": "ops-dev"
+      "description": "Use when developing or tuning a PyPTO operator \u2014 start the pypto-op-develop or pypto-op-tune workflow."
     },
     {
       "id": "reference-generation",
@@ -887,8 +799,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when generating the reference PyTorch implementation (nn.Module with get_init_inputs/get_random_inputs) from an operator description JSON, after op-desc-generation.",
-      "group": "ascendc-dev"
+      "description": "Use when generating the reference PyTorch implementation (nn.Module with get_init_inputs/get_random_inputs) from an operator description JSON, after op-desc-generation."
     },
     {
       "id": "remote-cann-development",
@@ -897,8 +808,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Unified remote NPU development \u2014 sync, exec, and test across multiple NPU backends (docker containers, hdspace cloud) via a single Python CLI. Use when: (1) syncing code to any remote NPU server (2) e",
-      "group": "ascendc-dev"
+      "description": "Unified remote NPU development \u2014 sync, exec, and test across multiple NPU backends (docker containers, hdspace cloud) via a single Python CLI. Use when: (1) syncing code to any remote NPU server (2) e"
     },
     {
       "id": "repo-build-guide",
@@ -907,8 +817,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when building Ascend C direct-invoke source or the cann_bench wheel, or debugging compiles, installs, and load paths.",
-      "group": "repo-ops"
+      "description": "Use when building Ascend C direct-invoke source or the cann_bench wheel, or debugging compiles, installs, and load paths."
     },
     {
       "id": "repo-coding-rules",
@@ -917,8 +826,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "CANN Bench candidate-operator implementation authenticity, wrapper boundaries, project interfaces, and Ascend C code-quality requirements. Use when coding, fixing, or reviewing.",
-      "group": "repo-ops"
+      "description": "CANN Bench candidate-operator implementation authenticity, wrapper boundaries, project interfaces, and Ascend C code-quality requirements. Use when coding, fixing, or reviewing."
     },
     {
       "id": "repo-env-check",
@@ -927,8 +835,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when checking the chosen conda/Python + CANN development environment during requirement alignment, and recording authorization and evidence.",
-      "group": "repo-ops"
+      "description": "Use when checking the chosen conda/Python + CANN development environment during requirement alignment, and recording authorization and evidence."
     },
     {
       "id": "repo-knowledge",
@@ -937,8 +844,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when you need CANN Bench direct-invoke project knowledge \u2014 evaluation tasks, submission interface, and precision/scoring contracts.",
-      "group": "repo-ops"
+      "description": "Use when you need CANN Bench direct-invoke project knowledge \u2014 evaluation tasks, submission interface, and precision/scoring contracts."
     },
     {
       "id": "repo-op-templates",
@@ -947,8 +853,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Reuse the direct_launch_example skeleton and operator templates from cann-bench. Use when creating a new project or adding an operator.",
-      "group": "repo-ops"
+      "description": "Reuse the direct_launch_example skeleton and operator templates from cann-bench. Use when creating a new project or adding an operator."
     },
     {
       "id": "repo-requirement",
@@ -957,8 +862,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when centrally aligning operator requirements, environments, and modification permissions into a reusable task contract.",
-      "group": "repo-ops"
+      "description": "Use when centrally aligning operator requirements, environments, and modification permissions into a reusable task contract."
     },
     {
       "id": "repo-test-develop",
@@ -967,8 +871,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when organizing proto/golden/cases.yaml and reusing kernel_eval for direct-invoke operator black-box, white-box, and regression testing.",
-      "group": "repo-ops"
+      "description": "Use when organizing proto/golden/cases.yaml and reusing kernel_eval for direct-invoke operator black-box, white-box, and regression testing."
     },
     {
       "id": "review-inconsistencies",
@@ -977,8 +880,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Compare a regression run against the pinned baseline (or another run): detect pass->fail regressions, fail->pass fixes, new/removed cases, and perf regressions using avg and p99 (flag p99 +15% even if",
-      "group": "regression"
+      "description": "Compare a regression run against the pinned baseline (or another run): detect pass->fail regressions, fail->pass fixes, new/removed cases, and perf regressions using avg and p99 (flag p99 +15% even if"
     },
     {
       "id": "run-testcase",
@@ -987,8 +889,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Run one or more pto-isa benchmark/regression suites (CPU simulator ST and NPU simulator ST) and capture a reproducible run record. Use when asked to run a regression, run the suite matrix, execute a s",
-      "group": "regression"
+      "description": "Run one or more pto-isa benchmark/regression suites (CPU simulator ST and NPU simulator ST) and capture a reproducible run record. Use when asked to run a regression, run the suite matrix, execute a s"
     },
     {
       "id": "single-opcode-rate",
@@ -997,8 +898,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Measure one opcode's busy cycles, IPC, and warps across a thread sweep (128/256/512/1024), and draw the single-opcode/uarch chart. Use to build the uarch reference table for an ST study.",
-      "group": "tilelang"
+      "description": "Measure one opcode's busy cycles, IPC, and warps across a thread sweep (128/256/512/1024), and draw the single-opcode/uarch chart. Use to build the uarch reference table for an ST study."
     },
     {
       "id": "skill-import",
@@ -1007,8 +907,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Integrate external skills and knowledge libraries into the skill-foundry corpus: register a source, scan it for relevance, convert relevant units into drafts, then validate and promote them through th",
-      "group": "repo-ops"
+      "description": "Integrate external skills and knowledge libraries into the skill-foundry corpus: register a source, scan it for relevance, convert relevant units into drafts, then validate and promote them through th"
     },
     {
       "id": "skill-maintainer",
@@ -1017,8 +916,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Review regression results and user corrections, then propose or apply minimal, reviewable updates to the skills: capture lessons as LRN entries and promote them (gated + LLM-reviewed) into the shared ",
-      "group": "regression"
+      "description": "Review regression results and user corrections, then propose or apply minimal, reviewable updates to the skills: capture lessons as LRN entries and promote them (gated + LLM-reviewed) into the shared "
     },
     {
       "id": "skill-trace",
@@ -1027,8 +925,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Track skill invocations, durations, and outcomes during operator generation. Records which skills were called, their inputs/outputs, and correlates with final results. MUST use when: (1) Starting any ",
-      "group": "ascendc-dev"
+      "description": "Track skill invocations, durations, and outcomes during operator generation. Records which skills were called, their inputs/outputs, and correlates with final results. MUST use when: (1) Starting any "
     },
     {
       "id": "skills-library-router",
@@ -1037,8 +934,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Route a task to the right skills-library entry: match a formula by signature, run an ST study, write or run TileLang/CCE bodies, measure an opcode, or draw a trace. Use first, before opening any speci",
-      "group": "tilelang"
+      "description": "Route a task to the right skills-library entry: match a formula by signature, run an ST study, write or run TileLang/CCE bodies, measure an opcode, or draw a trace. Use first, before opening any speci"
     },
     {
       "id": "st-analysis",
@@ -1047,8 +943,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Run a full ST study on a TileLang (or sibling) program: promote a working-best cell through schedule and thread stages, measure single-opcode rates, and write the note up to the head-to-head table. Us",
-      "group": "tilelang"
+      "description": "Run a full ST study on a TileLang (or sibling) program: promote a working-best cell through schedule and thread stages, measure single-opcode rates, and write the note up to the head-to-head table. Us"
     },
     {
       "id": "st-verifier",
@@ -1057,8 +952,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when accepting ACLNN ST test artifacts \u2014 verify case-structure coverage, design conformance, and full framework inclusion.",
-      "group": "ops-dev"
+      "description": "Use when accepting ACLNN ST test artifacts \u2014 verify case-structure coverage, design conformance, and full framework inclusion."
     },
     {
       "id": "stage-model",
@@ -1067,8 +961,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Build the staged theoretical model (Base \u2192 Op-matched \u2192 Serial \u2192 optional stages) for a case, write the TileLang stage schedules, build a roof, and diagnose a long all-warp 0-IPC hole. Use when the st",
-      "group": "tilelang"
+      "description": "Build the staged theoretical model (Base \u2192 Op-matched \u2192 Serial \u2192 optional stages) for a case, write the TileLang stage schedules, build a roof, and diagnose a long all-warp 0-IPC hole. Use when the st"
     },
     {
       "id": "task-observe",
@@ -1077,8 +970,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skill-foundry",
-      "description": "Record skill usage and human interventions so the skill-health loop can see which skills were used, which were missing, and why a human had to step in. MUST use at task start and whenever loading a sk",
-      "group": "regression"
+      "description": "Record skill usage and human interventions so the skill-health loop can see which skills were used, which were missing, and why a human had to step in. MUST use at task start and whenever loading a sk"
     },
     {
       "id": "task-progress",
@@ -1087,8 +979,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Track and manage task progress via a PROGRESS.md. MUST use when: (1) Starting a new task or operator workflow, (2) Entering or completing any step/stage/substage, (3) After context compaction or reset",
-      "group": "ascendc-dev"
+      "description": "Track and manage task progress via a PROGRESS.md. MUST use when: (1) Starting a new task or operator workflow, (2) Entering or completing any step/stage/substage, (3) After context compaction or reset"
     },
     {
       "id": "tilelang-run",
@@ -1097,8 +988,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Compile, launch, and read the counters of a TileLang body on Ascend, plus the contiguous-load SIMT reference body. Use when you have a TileLang kernel to run and read its dump, or need the load-patter",
-      "group": "tilelang"
+      "description": "Compile, launch, and read the counters of a TileLang body on Ascend, plus the contiguous-load SIMT reference body. Use when you have a TileLang kernel to run and read its dump, or need the load-patter"
     },
     {
       "id": "tiling-exception-coverage",
@@ -1107,8 +997,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "\"Exception-scenario coverage for Ascend C operator tiling UTs: a 31-item checklist with failure/degradation assertion discipline. Use when writing tiling gtest exception (negative) cases or auditing a",
-      "group": "ops-dev"
+      "description": "\"Exception-scenario coverage for Ascend C operator tiling UTs: a 31-item checklist with failure/degradation assertion discipline. Use when writing tiling gtest exception (negative) cases or auditing a"
     },
     {
       "id": "tiling-ut-harness",
@@ -1117,8 +1006,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when building and running CANN TilingFunc gtest UTs on x86 (registry dlopen of op_host .so) \u2014 faking PlatFormInfos and constructing OpTilingContextBuilder.",
-      "group": "ops-dev"
+      "description": "Use when building and running CANN TilingFunc gtest UTs on x86 (registry dlopen of op_host .so) \u2014 faking PlatFormInfos and constructing OpTilingContextBuilder."
     },
     {
       "id": "tool-perf-analysis",
@@ -1127,8 +1015,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when interpreting an NPU Profiling .npu-rep report or deciding how to optimize an operator \u2014 metrics, bottleneck verdict, and optimization directions with evidence.",
-      "group": "perf-analysis"
+      "description": "Use when interpreting an NPU Profiling .npu-rep report or deciding how to optimize an operator \u2014 metrics, bottleneck verdict, and optimization directions with evidence."
     },
     {
       "id": "tool-perf-practice",
@@ -1137,8 +1024,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when querying Ascend C optimization best practices by operator family during an implementation phase.",
-      "group": "perf-analysis"
+      "description": "Use when querying Ascend C optimization best practices by operator family during an implementation phase."
     },
     {
       "id": "tool-perf-report",
@@ -1147,8 +1033,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when generating an interactive HTML performance report from collected msOpProf data, or viewing/rebuilding a report.",
-      "group": "perf-analysis"
+      "description": "Use when generating an interactive HTML performance report from collected msOpProf data, or viewing/rebuilding a report."
     },
     {
       "id": "trace-analysis",
@@ -1157,8 +1042,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "skills-library",
-      "description": "Pair a recorded trace with its numbers: get one opcode's busy cycles, draw instruction/IPC/warp figures, and lay out result tables. Use when you have a trace dump and need figures or per-opcode number",
-      "group": "tilelang"
+      "description": "Pair a recorded trace with its numbers: get one opcode's busy cycles, draw instruction/IPC/warp figures, and lay out result tables. Use when you have a trace dump and need figures or per-opcode number"
     },
     {
       "id": "triton-agent-loop",
@@ -1167,8 +1051,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when optimizing a Triton Ascend operator \u2014 multi-round flow control where the main agent schedules rounds and sub-CLIs run Phase 0-8.",
-      "group": "triton"
+      "description": "Use when optimizing a Triton Ascend operator \u2014 multi-round flow control where the main agent schedules rounds and sub-CLIs run Phase 0-8."
     },
     {
       "id": "triton-npu-analyze-compiler-source",
@@ -1177,8 +1060,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when an optimize round has compiler source analysis enabled and needs source-backed explanation for a performance-related lowering symptom, suspicious pass effect, or compiler-side behavior that p",
-      "group": "triton"
+      "description": "Use when an optimize round has compiler source analysis enabled and needs source-backed explanation for a performance-related lowering symptom, suspicious pass effect, or compiler-side behavior that p"
     },
     {
       "id": "triton-npu-analyze-ir",
@@ -1187,8 +1069,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when an agent needs to capture, archive, or inspect Triton Ascend compiler IR for an operator workflow, especially to analyze dumped Triton or Bisheng IR stages, reason about likely performance is",
-      "group": "triton"
+      "description": "Use when an agent needs to capture, archive, or inspect Triton Ascend compiler IR for an operator workflow, especially to analyze dumped Triton or Bisheng IR stages, reason about likely performance is"
     },
     {
       "id": "triton-npu-analyze-round-performance",
@@ -1197,8 +1078,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when an optimize round needs deep performance diagnosis from round-local profile and optional IR evidence, especially to explain scalar/vector/cube imbalance, frequent data movement, weak pipeline",
-      "group": "triton"
+      "description": "Use when an optimize round needs deep performance diagnosis from round-local profile and optional IR evidence, especially to explain scalar/vector/cube imbalance, frequent data movement, weak pipeline"
     },
     {
       "id": "triton-npu-cann-ext-api-patterns",
@@ -1207,8 +1087,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "A5-only specialized optimization pattern references for Triton Ascend NPU kernels that use CANN Triton extension APIs. Use when optimizing an A5 Triton Ascend NPU kernel that relies on CANN Triton ext",
-      "group": "triton"
+      "description": "A5-only specialized optimization pattern references for Triton Ascend NPU kernels that use CANN Triton extension APIs. Use when optimizing an A5 Triton Ascend NPU kernel that relies on CANN Triton ext"
     },
     {
       "id": "triton-npu-convert",
@@ -1217,8 +1096,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Convert one PyTorch operator to a Triton, TileLang, or AscendC Ascend NPU implementation through a spec-first workflow, preserve its public API and input helpers, and validate it with run-test-convert",
-      "group": "triton"
+      "description": "Convert one PyTorch operator to a Triton, TileLang, or AscendC Ascend NPU implementation through a spec-first workflow, preserve its public API and input helpers, and validate it with run-test-convert"
     },
     {
       "id": "triton-npu-gen-bench",
@@ -1227,8 +1105,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Generate benchmark code for an Ascend NPU operator. Use when there is a need to create a new benchmark file for a given operator.",
-      "group": "triton"
+      "description": "Generate benchmark code for an Ascend NPU operator. Use when there is a need to create a new benchmark file for a given operator."
     },
     {
       "id": "triton-npu-gen-test",
@@ -1237,8 +1114,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Generate correctness test code for an Ascend NPU operator from source code and task context. Use when you need to author a new operator test file, choose between standalone and differential test style",
-      "group": "triton"
+      "description": "Generate correctness test code for an Ascend NPU operator from source code and task context. Use when you need to author a new operator test file, choose between standalone and differential test style"
     },
     {
       "id": "triton-npu-op-coding-guide",
@@ -1247,8 +1123,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Per-category Triton-Ascend operator-writing guidance \u2014 writing essentials, common mistakes with fixes, and recommended skeleton patterns. Use when implementing or converting a Triton Ascend NPU operat",
-      "group": "triton"
+      "description": "Per-category Triton-Ascend operator-writing guidance \u2014 writing essentials, common mistakes with fixes, and recommended skeleton patterns. Use when implementing or converting a Triton Ascend NPU operat"
     },
     {
       "id": "triton-npu-optimize",
@@ -1257,8 +1132,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when iteratively optimizing an Ascend NPU operator through correctness and performance gates with a canonical baseline and profiler-backed diagnosis.",
-      "group": "triton"
+      "description": "Use when iteratively optimizing an Ascend NPU operator through correctness and performance gates with a canonical baseline and profiler-backed diagnosis."
     },
     {
       "id": "triton-npu-optimize-knowledge",
@@ -1267,8 +1141,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Symptom routing contract for Triton Ascend NPU optimize pattern selection. Use when choosing an optimization direction or submitting symptom IDs during an optimize round. Pattern card content lives in",
-      "group": "triton"
+      "description": "Symptom routing contract for Triton Ascend NPU optimize pattern selection. Use when choosing an optimization direction or submitting symptom IDs during an optimize round. Pattern card content lives in"
     },
     {
       "id": "triton-npu-optimize-state",
@@ -1277,8 +1150,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Manage temporary optimize workflow state in an Ascend NPU optimize workspace, including baseline acceptance, round start, same-round strategy-state updates, and round submission. Use when the optimize",
-      "group": "triton"
+      "description": "Manage temporary optimize workflow state in an Ascend NPU optimize workspace, including baseline acceptance, round start, same-round strategy-state updates, and round submission. Use when the optimize"
     },
     {
       "id": "triton-npu-prepare-optimize-baseline",
@@ -1287,8 +1159,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Establish a reusable canonical optimize baseline by reusing or generating harnesses, performing minimum repair, and passing `triton-npu-optimize-state` `submit-baseline`. Use when an Ascend NPU optimi",
-      "group": "triton"
+      "description": "Establish a reusable canonical optimize baseline by reusing or generating harnesses, performing minimum repair, and passing `triton-npu-optimize-state` `submit-baseline`. Use when an Ascend NPU optimi"
     },
     {
       "id": "triton-npu-profile-operator",
@@ -1297,8 +1168,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when profiling Ascend NPU operators \u2014 identifying hot operators and timing bottlenecks, summarizing performance evidence, or inspecting profiler artifacts.",
-      "group": "triton"
+      "description": "Use when profiling Ascend NPU operators \u2014 identifying hot operators and timing bottlenecks, summarizing performance evidence, or inspecting profiler artifacts."
     },
     {
       "id": "triton-npu-repair-guide",
@@ -1307,8 +1177,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Heuristic fixes for Ascend Triton compile/JIT/kernel errors and numerical precision mismatches when editing or converting the operator. Use when a Triton Ascend NPU operator hits compile, JIT, launch,",
-      "group": "triton"
+      "description": "Heuristic fixes for Ascend Triton compile/JIT/kernel errors and numerical precision mismatches when editing or converting the operator. Use when a Triton Ascend NPU operator hits compile, JIT, launch,"
     },
     {
       "id": "triton-npu-retrieve-patterns",
@@ -1317,8 +1186,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Deterministic offline retrieval of candidate optimization patterns for submitted symptom IDs, mapped through the language knowledge skill's symptom contract. Use when routing observed Ascend NPU perfo",
-      "group": "triton"
+      "description": "Deterministic offline retrieval of candidate optimization patterns for submitted symptom IDs, mapped through the language knowledge skill's symptom contract. Use when routing observed Ascend NPU perfo"
     },
     {
       "id": "triton-npu-run-eval",
@@ -1327,8 +1195,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Execute and evaluate generated operator artifacts. Use when you need to run generated test cases, run generated benchmark cases, fast-screen a candidate operator against a baseline, profile benchmark ",
-      "group": "triton"
+      "description": "Execute and evaluate generated operator artifacts. Use when you need to run generated test cases, run generated benchmark cases, fast-screen a candidate operator against a baseline, profile benchmark "
     },
     {
       "id": "workflow-dispatch",
@@ -1337,8 +1204,7 @@
       "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when routing an operator-development request \u2014 detect incremental development, then pick the workflow YAML by NPU arch and start workflow-orchestrator.",
-      "group": "workflow"
+      "description": "Use when routing an operator-development request \u2014 detect incremental development, then pick the workflow YAML by NPU arch and start workflow-orchestrator."
     },
     {
       "id": "workflow-orchestrator",
@@ -1347,8 +1213,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when executing a development workflow defined in workflow.yaml \u2014 prepare inputs (workflow/work_dir/provider/prompt), then run each task.",
-      "group": "workflow"
+      "description": "Use when executing a development workflow defined in workflow.yaml \u2014 prepare inputs (workflow/work_dir/provider/prompt), then run each task."
     },
     {
       "id": "workflow-rollback-advice",
@@ -1357,8 +1222,7 @@
       "entry": false,
       "maturity": "ready",
       "owner": "cannbot",
-      "description": "Use when a workflow task fails and needs rollback advice \u2014 analyze session records and historical artifacts to produce failure analysis and redo guidance.",
-      "group": "workflow"
+      "description": "Use when a workflow task fails and needs rollback advice \u2014 analyze session records and historical artifacts to produce failure analysis and redo guidance."
     }
   ],
   "edges": [
@@ -1423,6 +1287,21 @@
       "kind": "mention"
     },
     {
+      "source": "cake-evo",
+      "target": "cake-evo-setup",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cake-evo",
+      "target": "cake-evo-evolve",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cake-evo",
+      "target": "cake-evo-report",
+      "kind": "composes_with"
+    },
+    {
       "source": "cake-evo-evolve",
       "target": "cake-evo-setup",
       "kind": "mention"
@@ -1436,6 +1315,11 @@
       "source": "cake-evo-evolve",
       "target": "cake-code-review",
       "kind": "mention"
+    },
+    {
+      "source": "cake-evo-evolve",
+      "target": "cake-evo-setup",
+      "kind": "depends_on"
     },
     {
       "source": "cake-evo-report",
@@ -1461,6 +1345,11 @@
       "source": "cake-evo-report",
       "target": "ascendc-evaluation",
       "kind": "mention"
+    },
+    {
+      "source": "cake-evo-report",
+      "target": "cake-evo-evolve",
+      "kind": "depends_on"
     },
     {
       "source": "cake-evo-setup",
@@ -1513,6 +1402,11 @@
       "kind": "mention"
     },
     {
+      "source": "code-perf-analyze",
+      "target": "code-perf-profile",
+      "kind": "depends_on"
+    },
+    {
       "source": "code-perf-profile",
       "target": "code-perf-analyze",
       "kind": "mention"
@@ -1533,6 +1427,11 @@
       "kind": "mention"
     },
     {
+      "source": "code-perf-report",
+      "target": "code-perf-analyze",
+      "kind": "depends_on"
+    },
+    {
       "source": "code-performance-advisor",
       "target": "code-perf-profile",
       "kind": "stage"
@@ -1561,6 +1460,21 @@
       "source": "code-performance-advisor",
       "target": "code-perf-report",
       "kind": "mention"
+    },
+    {
+      "source": "code-performance-advisor",
+      "target": "code-perf-profile",
+      "kind": "composes_with"
+    },
+    {
+      "source": "code-performance-advisor",
+      "target": "code-perf-analyze",
+      "kind": "composes_with"
+    },
+    {
+      "source": "code-performance-advisor",
+      "target": "code-perf-report",
+      "kind": "composes_with"
     },
     {
       "source": "dsl-baseline-generation-easyasc",
@@ -1653,9 +1567,29 @@
       "kind": "skill-link"
     },
     {
+      "source": "dsl-lowering",
+      "target": "dsl-baseline-generation-easyasc",
+      "kind": "depends_on"
+    },
+    {
+      "source": "dsl-lowering",
+      "target": "easyasc-codegen",
+      "kind": "depends_on"
+    },
+    {
+      "source": "dsl-lowering",
+      "target": "dsl-lowering-cv",
+      "kind": "composes_with"
+    },
+    {
       "source": "dsl-lowering-cv",
       "target": "dsl-lowering",
       "kind": "skill-link"
+    },
+    {
+      "source": "dsl-lowering-cv",
+      "target": "dsl-lowering",
+      "kind": "specializes"
     },
     {
       "source": "easyasc-codegen",
@@ -2190,12 +2124,15 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 165,
+    "edges": 179,
     "entry_points": 11,
     "by_kind": {
       "skill-link": 22,
       "mention": 117,
-      "stage": 26
+      "stage": 26,
+      "composes_with": 7,
+      "depends_on": 6,
+      "specializes": 1
     },
     "by_category": {
       "doc-gen": 2,
