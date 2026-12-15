@@ -40,6 +40,9 @@ canvas { width: 100%; height: 100%; display: block; }
 #tooltip b { color: var(--teal); }
 #legend { display: flex; gap: 8px; font-size: 11px; flex-wrap: wrap; }
 .swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; }
+#edge-legend { display: flex; gap: 10px; font-size: 11px; flex-wrap: wrap; }
+#edge-legend span { display: flex; align-items: center; gap: 4px; color: #8CA6B9; }
+.eline { display: inline-block; width: 16px; height: 2px; }
 </style>
 </head>
 <body>
@@ -50,6 +53,7 @@ canvas { width: 100%; height: 100%; display: block; }
   <input id="search" placeholder="search skill…" />
   <div id="filters"></div>
   <div id="legend"></div>
+  <div id="edge-legend"></div>
 </header>
 <div id="canvas-wrap">
   <canvas id="c"></canvas>
@@ -137,6 +141,24 @@ groups.forEach(g => {
 });
 document.getElementById("stats").textContent =
   RAW.stats.nodes + " skills · " + RAW.stats.edges + " edges · " + RAW.stats.entry_points + " entry points · click a skill to open it on GitHub";
+
+const edgeTypes = [
+  ["depends_on", "#fbbf24", "depends on"],
+  ["specializes", "#c4b5fd", "specializes"],
+  ["composes_with", "#67e8f9", "composes with"],
+  ["similar_to", "#f9a8d4", "similar to"],
+  ["conflicts_with", "#fca5a5", "conflicts"],
+  ["stage", "#2dd4bf", "stage"],
+  ["skill-link", "#86efac", "skill link"],
+  ["mention", "#3a4f62", "mention"]
+];
+const edgeLegend = document.getElementById("edge-legend");
+edgeTypes.forEach(([k, c, label]) => {
+  const s = document.createElement("span");
+  const dash = k === "conflicts_with" ? "border-top: 2px dashed " + c : "background:" + c;
+  s.innerHTML = '<i class="eline" style="' + dash + ';height:0;border-top-width:2px;border-top-style:' + (k === "conflicts_with" ? "dashed" : "solid") + ';border-top-color:' + c + '"></i>' + label;
+  edgeLegend.appendChild(s);
+});
 
 let search = "";
 document.getElementById("search").addEventListener("input", e => search = e.target.value.toLowerCase());
