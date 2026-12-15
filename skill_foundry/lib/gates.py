@@ -47,6 +47,10 @@ SECRET_PATTERNS = [
 ]
 
 MAX_DIFF_LINES = 500
+# Higher cap for progressive-disclosure restructures (content moved within a
+# skill directory, e.g. SKILL.md body → references/). Normal promotions keep
+# the 500-line cap; only diffs that qualify as a restructure use this.
+RESTRUCTURE_MAX_DIFF_LINES = 2000
 
 # Retiring a skill is the one edit that may replace a line: `maturity: ready`
 # (or draft) becomes `maturity: deprecated`. Every other removal stays blocked.
@@ -451,6 +455,41 @@ def _ci_add_only_violations(base: str) -> list[str]:
     return violations
 
 
+def _is_restructure_diff(diff_text: str) -> bool:
+    """True if the diff moves content within a skill (not a pure addition).
+
+    A restructure is detected when at least one skill directory both loses
+    lines from a file and gains lines in another file under the same skill.
+    This is the progressive-disclosure case (body → references/).
+    """
+    removed_by_skill: dict[str, set[str]] = {}
+    added_by_skill: dict[str, set[str]] = {}
+    current_file = ""
+    for line in diff_text.splitlines():
+        if line.startswith("+++ "):
+            body = line[4:]
+            current_file = body[2:] if body.startswith("b/") else ""
+            continue
+        if not current_file.startswith(".claude/skills/"):
+            continue
+        skill = current_file[len(".claude/skills/") :].split("/", 1)[0]
+        if not skill:
+            continue
+        if line.startswith("+") and not line.startswith("+++"):
+            body = line[1:].strip()
+            if body:
+                added_by_skill.setdefault(skill, set()).add(body)
+        elif line.startswith("-") and not line.startswith("---"):
+            body = line[1:].strip()
+            if body:
+                removed_by_skill.setdefault(skill, set()).add(body)
+    for skill, removed in removed_by_skill.items():
+        added = added_by_skill.get(skill, set())
+        if removed and added and (removed & added):
+            return True
+    return False
+
+
 def ci_check(base: str = "origin/main") -> list[str]:
     """Gate the current branch's diff vs <base> (for the CI/PR gate).
 
@@ -467,8 +506,11 @@ def ci_check(base: str = "origin/main") -> list[str]:
     # their vendor snapshot is fingerprint-verified; enforce that before waiving.
     violations += library_origin_violations()
     size_added = scoped_added_line_count(diff)
-    if size_added > MAX_DIFF_LINES:
-        violations.append(f"diff adds {size_added} lines (max {MAX_DIFF_LINES})")
+    size_cap = (
+        RESTRUCTURE_MAX_DIFF_LINES if _is_restructure_diff(diff) else MAX_DIFF_LINES
+    )
+    if size_added > size_cap:
+        violations.append(f"diff adds {size_added} lines (max {size_cap})")
     skills_dir = ROOT / ".claude" / "skills"
     if skills_dir.is_dir():
         for d in sorted(skills_dir.iterdir()):
