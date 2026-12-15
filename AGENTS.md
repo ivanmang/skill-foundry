@@ -9,14 +9,19 @@ for the full roles & interaction model.
 
 ## Your workflow
 
-1. **Read the skills first** — they are your instruction set, under
+1. **Find the skills, then read them** — they are your instruction set, under
    `.claude/skills/` (also reachable via `.agents/skills/`). They are
    self-contained knowledge: each one tells you *what to run* and *how to
    triage*, using real test commands and thin helper scripts
    (`python3 -m skill_foundry.workflow.*`, `skill_foundry.lib.*`).
-   **Load every skill via `./harness skills load <name>` (never a bare `read`)
-   and search via `./harness skills --search <intent>` when nothing matches** —
-   this records usage/misses for the coverage report (see `task-observe`).
+   **Before loading anything, pick the skills for the task:**
+   - `./harness skills --retrieve "<task>"` — ranked skills and their neighbors.
+   - `./harness skills --compile "<task>"` — the same, ordered into a plan
+     (prerequisites first). Use this for a multi-step workflow.
+   Then **load each chosen skill via `./harness skills load <name>` (never a
+   bare `read`)**. Do not load the whole library. Fall back to
+   `./harness skills --search <intent>` only when retrieve returns nothing.
+   This records usage/misses for the coverage report (see `task-observe`).
 2. **Use `./harness` ONLY for the skill-ops loop** — `capture-skill`,
    `promote-skill`, `teach`, `promote`, `skills`. Never route the regression
    workflow through the harness; run its scripts directly per the skills.
