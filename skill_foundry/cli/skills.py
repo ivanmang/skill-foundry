@@ -534,7 +534,7 @@ def related(name: str, kind: str | None = None) -> int:
 def _name_score(q_tokens: set[str], name_tokens: set[str]) -> int:
     """Name overlap, with a stem match so 'analyse' hits 'analysis'.
 
-    A name token is covered if it is in the query or shares a 4-char stem
+    A name token is covered if it is in the query or shares a 3-char stem
     with a query token. All name tokens covered counts as an exact match,
     so 'st analyse' covers 'st-analysis'.
     """
@@ -542,10 +542,10 @@ def _name_score(q_tokens: set[str], name_tokens: set[str]) -> int:
     def covered(n: str) -> bool:
         if n in q_tokens:
             return True
-        if len(n) < 4:
+        if len(n) < 3:
             return False
         return any(
-            len(q) >= 4 and (q.startswith(n[:4]) or n.startswith(q[:4]))
+            len(q) >= 3 and (q.startswith(n[:4]) or n.startswith(q[:4]))
             for q in q_tokens
         )
 
