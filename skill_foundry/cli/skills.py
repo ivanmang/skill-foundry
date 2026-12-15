@@ -16,6 +16,7 @@ Usage:
   ./harness skills --check              # exit 1 if catalog/index are stale (no writes)
   ./harness skills --related <name>     # typed SkillDAG neighbors
   ./harness skills --related <name> --type depends_on
+  ./harness skills --retrieve <query>   # ranked skills for a task
   ./harness skills --json
 """
 
@@ -529,6 +530,64 @@ def related(name: str, kind: str | None = None) -> int:
     return 0
 
 
+def retrieve(query: str, k: int = 5) -> int:
+    """Rank skills for a task and expand from the best seed along typed edges.
+
+    Ranking: exact name match > entry point > keyword overlap. Expansion is
+    from the single best seed so unrelated top hits do not pollute the set.
+    """
+    skills = collect()
+    by_name = {s["name"]: s for s in skills}
+    q_tokens = set(re.findall(r"[a-z0-9]+", query.lower()))
+    scored = []
+    for s in skills:
+        name_tokens = set(re.findall(r"[a-z0-9]+", s["name"]))
+        text_tokens = set(
+            re.findall(
+                r"[a-z0-9]+",
+                (
+                    s["name"]
+                    + " "
+                    + s.get("description", "")
+                    + " "
+                    + s.get("category", "")
+                ).lower(),
+            )
+        )
+        overlap = len(q_tokens & text_tokens)
+        if not overlap:
+            continue
+        exact = 3 if name_tokens and name_tokens <= q_tokens else 0
+        entry = 2 if s.get("entry") else 0
+        scored.append((exact + entry + overlap, exact, entry, s["name"]))
+    if not scored:
+        print(f"no skills matched: {query}")
+        return 0
+    scored.sort(reverse=True)
+    best = scored[0][3]
+    # expand from the best seed only
+    rels = by_name[best].get("relations") or {}
+    print(f"query: {query}")
+    print(f"best: {best}" + (" (entry)" if by_name[best].get("entry") else ""))
+    desc = (by_name[best].get("description") or "").split(". ")[0][:100]
+    if desc:
+        print(f"  {desc}")
+    if rels:
+        print("  expand:")
+        for kind in validate_skills.RELATION_TYPES:
+            for t in rels.get(kind) or []:
+                td = (by_name.get(t) or {}).get("description") or ""
+                first = td.split(". ")[0][:80]
+                print(f"    {kind} → {t}" + (f" — {first}" if first else ""))
+    others = [name for _, _, _, name in scored[1:k] if name != best]
+    if others:
+        print("  also matched:")
+        for name in others:
+            mark = " (entry)" if by_name[name].get("entry") else ""
+            print(f"    - {name}{mark}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
 
     ap = argparse.ArgumentParser(
@@ -575,6 +634,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Preset for --install/--uninstall ('core' = origin: native).",
     )
     ap.add_argument("--entry", action="store_true", help="Entry points only.")
+    ap.add_argument(
+        "--retrieve",
+        default=None,
+        metavar="QUERY",
+        help="Rank skills for a task and expand from the best seed.",
+    )
     ap.add_argument(
         "--related",
         default=None,
@@ -633,6 +698,8 @@ def main(argv: list[str] | None = None) -> int:
         "skill_name", nargs="?", default=None, help="Skill name for 'load'."
     )
     args = ap.parse_args(argv)
+    if args.retrieve:
+        return retrieve(args.retrieve)
     if args.related:
         return related(args.related, args.type)
 
