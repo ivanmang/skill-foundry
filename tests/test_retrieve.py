@@ -1,4 +1,5 @@
 """Tests for ./harness skills --retrieve."""
+
 import unittest
 from unittest.mock import patch
 
@@ -12,8 +13,20 @@ class RetrieveTest(unittest.TestCase):
 
     def test_prefers_entry_point(self):
         skills_data = [
-            {"name": "foo", "description": "optimize kernel", "category": "x", "entry": False, "relations": {}},
-            {"name": "bar", "description": "optimize kernel", "category": "x", "entry": True, "relations": {"composes_with": ["foo"]}},
+            {
+                "name": "foo",
+                "description": "optimize kernel",
+                "category": "x",
+                "entry": False,
+                "relations": {},
+            },
+            {
+                "name": "bar",
+                "description": "optimize kernel",
+                "category": "x",
+                "entry": True,
+                "relations": {"composes_with": ["foo"]},
+            },
         ]
         with patch.object(skills, "collect", return_value=skills_data):
             self.assertEqual(skills.retrieve("optimize kernel"), 0)

@@ -639,7 +639,7 @@ def compile_plan(query: str, k: int = 6) -> int:
             if t not in working:
                 working.append(t)
     # topo order by depends_on within the working set
-    deps = {n: set() for n in working}
+    deps: dict[str, set[str]] = {n: set() for n in working}
     for n in working:
         for t in (by_name.get(n) or {}).get("relations", {}).get("depends_on") or []:
             if t in deps:
