@@ -113,3 +113,11 @@ If you proceed with A:
 - Rewriting the reference files.
 - Merging the four formulas into one skill (they have different match/reject signatures).
 - Touching the other TileLang skills (`tilelang-run`, `cce-run`, `st-analysis`).
+
+## Decision
+
+**Candidate C — do nothing.** Chosen 2026-12-15.
+
+The four formula skills stay as thin routers. The `similar_to` edges
+already let an agent pick one shape. No `formula-skeleton` will be added
+unless a later query shows the family is hard to discover.
