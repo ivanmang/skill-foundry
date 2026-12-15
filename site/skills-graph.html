@@ -12,32 +12,33 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
 header {
-  padding: 14px 20px; border-bottom: 1px solid var(--line);
-  display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
   background: var(--navy);
 }
-header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+header h1 { font-size: 15px; margin: 0; font-weight: 600; }
 header a { color: var(--teal); text-decoration: none; font-size: 13px; }
 header .stats { font-size: 12px; color: var(--muted); }
 #search {
   background: #0b1a2a; border: 1px solid var(--line); color: var(--ink);
-  padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 200px;
+  padding: 5px 8px; border-radius: 5px; font-size: 13px; width: 180px;
 }
-#filters { display: flex; gap: 6px; flex-wrap: wrap; }
+#filters { display: flex; gap: 5px; flex-wrap: wrap; }
 #filters label {
   font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 3px;
-  background: #0b1a2a; padding: 3px 7px; border-radius: 4px; border: 1px solid var(--line);
+  background: #0b1a2a; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);
 }
-#canvas-wrap { width: 100vw; height: calc(100vh - 60px); position: relative; background: #0a1420; }
+#canvas-wrap { width: 100vw; height: calc(100vh - 56px); position: relative; background: #0a1420; overflow: hidden; }
 canvas { width: 100%; height: 100%; display: block; }
 #tooltip {
   position: absolute; pointer-events: none; background: var(--card);
   border: 1px solid var(--line); padding: 10px 12px; border-radius: 8px;
-  font-size: 12px; max-width: 340px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  font-size: 12px; max-width: 320px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  z-index: 10;
 }
 #tooltip b { color: var(--teal); }
-#legend { display: flex; gap: 10px; font-size: 11px; flex-wrap: wrap; }
-.swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+#legend { display: flex; gap: 8px; font-size: 11px; flex-wrap: wrap; }
+.swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; }
 </style>
 </head>
 <body>
@@ -59,10 +60,31 @@ const cats = [...new Set(DATA.nodes.map(n => n.category))].sort();
 const palette = ["#2dd4bf","#86efac","#fca5a5","#fcd34d","#c4b5fd","#f9a8d4","#67e8f9","#fdba74","#a5b4fc","#bef264","#f0abfc","#93c5fd","#fde68a","#6ee7b7","#fda4af","#d8b4fe","#94a3b8"];
 const catColor = Object.fromEntries(cats.map((c,i) => [c, palette[i % palette.length]]));
 
-const nodes = DATA.nodes.map((n, i) => {
-  const angle = (i / DATA.nodes.length) * Math.PI * 2;
-  const radius = 280;
-  return { ...n, x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, vx: 0, vy: 0 };
+// Cluster layout: one box per category, arranged in a grid
+const COLS = 6;
+const CLUSTER_W = 280;
+const CLUSTER_H = 220;
+const GAP = 40;
+
+const byCat = {};
+cats.forEach(c => byCat[c] = []);
+DATA.nodes.forEach(n => byCat[n.category].push(n));
+
+const nodes = [];
+cats.forEach((cat, ci) => {
+  const col = ci % COLS;
+  const row = Math.floor(ci / COLS);
+  const cx = col * (CLUSTER_W + GAP) + CLUSTER_W / 2;
+  const cy = row * (CLUSTER_H + GAP) + CLUSTER_H / 2;
+  const list = byCat[cat];
+  const colsIn = Math.ceil(Math.sqrt(list.length));
+  list.forEach((n, i) => {
+    const r = Math.floor(i / colsIn);
+    const c = i % colsIn;
+    const x = cx - (colsIn - 1) * 14 + c * 28;
+    const y = cy - (Math.ceil(list.length / colsIn) - 1) * 12 + r * 24;
+    nodes.push({ ...n, x, y, clusterX: cx, clusterY: cy, clusterW: CLUSTER_W, clusterH: CLUSTER_H });
+  });
 });
 const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
 const edges = DATA.edges.filter(e => byId[e.source] && byId[e.target]);
@@ -71,7 +93,7 @@ const wrap = document.getElementById("canvas-wrap");
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 const tooltip = document.getElementById("tooltip");
-let W = 800, H = 600, scale = 1, ox = 0, oy = 0;
+let W = 800, H = 600, scale = 0.7, ox = 40, oy = 40;
 
 function resize() {
   W = wrap.clientWidth || 800;
@@ -81,8 +103,6 @@ function resize() {
   canvas.style.width = W + "px";
   canvas.style.height = H + "px";
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  ox = W / 2;
-  oy = H / 2;
 }
 resize();
 window.addEventListener("resize", resize);
@@ -109,90 +129,81 @@ document.getElementById("stats").textContent =
 let search = "";
 document.getElementById("search").addEventListener("input", e => search = e.target.value.toLowerCase());
 
-let settled = 0;
-function tick() {
-  if (settled > 180) return;
-  settled++;
-  for (const n of nodes) { n.vx *= 0.9; n.vy *= 0.9; }
-  for (let i = 0; i < nodes.length; i++) {
-    for (let j = i + 1; j < nodes.length; j++) {
-      let dx = nodes[i].x - nodes[j].x;
-      let dy = nodes[i].y - nodes[j].y;
-      let d2 = dx * dx + dy * dy + 1;
-      let f = 350 / d2;
-      let d = Math.sqrt(d2);
-      nodes[i].vx += f * dx / d;
-      nodes[i].vy += f * dy / d;
-      nodes[j].vx -= f * dx / d;
-      nodes[j].vy -= f * dy / d;
-    }
-  }
-  for (const e of edges) {
-    const a = byId[e.source], b = byId[e.target];
-    let dx = b.x - a.x, dy = b.y - a.y;
-    let d = Math.sqrt(dx * dx + dy * dy) + 1;
-    let f = (d - 70) * 0.0008;
-    a.vx += f * dx / d;
-    a.vy += f * dy / d;
-    b.vx -= f * dx / d;
-    b.vy -= f * dy / d;
-  }
-  for (const n of nodes) {
-    n.vx += -n.x * 0.0002;
-    n.vy += -n.y * 0.0002;
-    n.x += n.vx;
-    n.y += n.vy;
-    n.x = Math.max(-550, Math.min(550, n.x));
-    n.y = Math.max(-380, Math.min(380, n.y));
-  }
-}
 function draw() {
-  tick();
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   ctx.translate(ox, oy);
   ctx.scale(scale, scale);
+
+  // cluster boxes
+  const drawn = new Set();
+  for (const n of nodes) {
+    if (drawn.has(n.category)) continue;
+    drawn.add(n.category);
+    if (!activeCats.has(n.category)) continue;
+    const x = n.clusterX - n.clusterW / 2;
+    const y = n.clusterY - n.clusterH / 2;
+    ctx.strokeStyle = catColor[n.category] || "#3a4f62";
+    ctx.globalAlpha = 0.25;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, n.clusterW, n.clusterH);
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = catColor[n.category];
+    ctx.font = "12px system-ui";
+    ctx.fillText(n.category, x + 8, y + 16);
+  }
+  ctx.globalAlpha = 1;
+
+  // edges (only between active categories)
   for (const e of edges) {
     const a = byId[e.source], b = byId[e.target];
-    if (!activeCats.has(a.category) && !activeCats.has(b.category)) continue;
+    if (!activeCats.has(a.category) || !activeCats.has(b.category)) continue;
     ctx.strokeStyle = e.kind === "stage" ? "#2dd4bf" : e.kind === "skill-link" ? "#86efac" : "#3a4f62";
-    ctx.globalAlpha = e.kind === "mention" ? 0.4 : 0.8;
-    ctx.lineWidth = e.kind === "stage" ? 1.8 : 1;
+    ctx.globalAlpha = e.kind === "mention" ? 0.2 : 0.55;
+    ctx.lineWidth = e.kind === "stage" ? 1.6 : 0.8;
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+
+  // nodes
   for (const n of nodes) {
     if (!activeCats.has(n.category)) continue;
     const match = !search || n.id.toLowerCase().includes(search);
-    ctx.globalAlpha = match ? 1 : 0.15;
+    ctx.globalAlpha = match ? 1 : 0.12;
     ctx.fillStyle = catColor[n.category] || "#94a3b8";
     ctx.beginPath();
-    const r = n.entry ? 9 : 5;
+    const r = n.entry ? 8 : 4.5;
     ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
     ctx.fill();
     if (n.entry) {
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
     }
     if (match && (search || n.entry)) {
       ctx.fillStyle = "#E7EFF5";
-      ctx.font = "12px system-ui";
-      ctx.fillText(n.id, n.x + 12, n.y + 4);
+      ctx.font = "11px system-ui";
+      ctx.fillText(n.id, n.x + 10, n.y + 3);
     }
   }
   ctx.restore();
   requestAnimationFrame(draw);
 }
-setTimeout(draw, 50);
+draw();
 
 canvas.addEventListener("wheel", e => {
   e.preventDefault();
-  scale *= e.deltaY < 0 ? 1.1 : 0.9;
-  scale = Math.max(0.3, Math.min(3, scale));
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const f = e.deltaY < 0 ? 1.1 : 0.9;
+  ox = mx - (mx - ox) * f;
+  oy = my - (my - oy) * f;
+  scale *= f;
+  scale = Math.max(0.2, Math.min(3, scale));
 }, { passive: false });
 let dragging = false, lastX, lastY;
 canvas.addEventListener("mousedown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
@@ -210,7 +221,7 @@ window.addEventListener("mousemove", e => {
   let hit = null;
   for (const n of nodes) {
     const dx = n.x - mx, dy = n.y - my;
-    if (dx * dx + dy * dy < 100) { hit = n; break; }
+    if (dx * dx + dy * dy < 80) { hit = n; break; }
   }
   if (hit) {
     tooltip.style.display = "block";
