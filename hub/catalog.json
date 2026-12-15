@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T08:12:21.617450+00:00",
+  "generated": "2026-12-15T08:13:17.113732+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -591,7 +591,7 @@
       "description": "Use when wiring an easyasc-codegen kernel into CAKE evaluation \u2014 generate the torch_npu pybind cpp and ModelNew wrapper with easyasc-style EXECOP dispatch.",
       "category": "ascendc-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
-      "entry": false,
+      "entry": true,
       "stages": [],
       "keywords": [],
       "origin": "cannbot",
