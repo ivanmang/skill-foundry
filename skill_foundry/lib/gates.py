@@ -467,11 +467,15 @@ def _fix_hint(violation: str) -> str:
     if "style: body" in violation and "hard cap" in violation:
         return "move detail into references/ and keep the SKILL.md body compact"
     if "no applicability boundary" in violation:
-        return "add a 'When NOT to use' section or a 'not for …' clause in the description"
+        return (
+            "add a 'When NOT to use' section or a 'not for …' clause in the description"
+        )
     if "without a lightweight fallback" in violation:
         return "declare the degraded path when a required tool/gate is unavailable"
     if "not procedure-first" in violation:
-        return "put ordered steps before long prose; move appendix material to references/"
+        return (
+            "put ordered steps before long prose; move appendix material to references/"
+        )
     if "removed/modified line" in violation:
         return "promotion is add-only — restore the line and append instead"
     if "diff adds" in violation:

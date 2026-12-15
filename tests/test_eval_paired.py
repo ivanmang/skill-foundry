@@ -70,9 +70,7 @@ class ArmPromptTest(unittest.TestCase):
     """Arms differ ONLY by the skill block — the deny-list is explicit."""
 
     def setUp(self):
-        self.task = next(
-            t for t in ep.load_tasks() if t["skill"] == "run-testcase"
-        )
+        self.task = next(t for t in ep.load_tasks() if t["skill"] == "run-testcase")
 
     def test_with_arm_embeds_routed_skill(self):
         prompt = ep.arm_prompt(self.task, "with")
@@ -98,10 +96,14 @@ class SummarizeTest(unittest.TestCase):
             {"id": "t4", "skill": "s4"},
         ]
         events = [
-            self._ev("t1", "with", True, 30), self._ev("t1", "without", False, 30),
-            self._ev("t2", "with", False, 30), self._ev("t2", "without", True, 30),
-            self._ev("t3", "with", True, 20), self._ev("t3", "without", True, 40),
-            self._ev("t4", "with", False, 30), self._ev("t4", "without", False, 30),
+            self._ev("t1", "with", True, 30),
+            self._ev("t1", "without", False, 30),
+            self._ev("t2", "with", False, 30),
+            self._ev("t2", "without", True, 30),
+            self._ev("t3", "with", True, 20),
+            self._ev("t3", "without", True, 40),
+            self._ev("t4", "with", False, 30),
+            self._ev("t4", "without", False, 30),
         ]
         rows = {r["task"]: r for r in ep.summarize(tasks, events)}
         self.assertEqual(rows["t1"]["outcome"], "with-wins")
@@ -113,7 +115,8 @@ class SummarizeTest(unittest.TestCase):
     def test_tie_and_incomplete(self):
         tasks = [{"id": "t1", "skill": "s1"}, {"id": "t2", "skill": "s2"}]
         events = [
-            self._ev("t1", "with", True, 30), self._ev("t1", "without", True, 35),
+            self._ev("t1", "with", True, 30),
+            self._ev("t1", "without", True, 35),
             self._ev("t2", "with", True, 30),  # without never ran
         ]
         rows = {r["task"]: r for r in ep.summarize(tasks, events)}
@@ -123,7 +126,8 @@ class SummarizeTest(unittest.TestCase):
     def test_repeat_runs_aggregate_best_result(self):
         tasks = [{"id": "t1", "skill": "s1"}]
         events = [
-            self._ev("t1", "with", False, 10), self._ev("t1", "with", True, 20),
+            self._ev("t1", "with", False, 10),
+            self._ev("t1", "with", True, 20),
             self._ev("t1", "without", False, 10),
         ]
         self.assertEqual(ep.summarize(tasks, events)[0]["outcome"], "with-wins")
@@ -152,11 +156,23 @@ class RecommendTest(unittest.TestCase):
 class RecordAndDecideTest(unittest.TestCase):
     def test_run_arm_records_event(self):
         fake = _FakeMetrics()
-        task = {"id": "t1", "skill": "run-testcase", "prompt": "p", "verifier": {"must": ["ok"]}}
-        result = {"ok": True, "output": "ok result", "wall_s": 1.0,
-                  "tool_calls": 0, "tokens": None, "model": "m"}
-        with mock.patch.object(ep, "metrics", fake), mock.patch.object(
-            ep, "_execute_payload", return_value=result
+        task = {
+            "id": "t1",
+            "skill": "run-testcase",
+            "prompt": "p",
+            "verifier": {"must": ["ok"]},
+        }
+        result = {
+            "ok": True,
+            "output": "ok result",
+            "wall_s": 1.0,
+            "tool_calls": 0,
+            "tokens": None,
+            "model": "m",
+        }
+        with (
+            mock.patch.object(ep, "metrics", fake),
+            mock.patch.object(ep, "_execute_payload", return_value=result),
         ):
             out = ep.run_arm(task, "with", "run1")
         self.assertTrue(out["verified"])
@@ -168,8 +184,20 @@ class RecordAndDecideTest(unittest.TestCase):
     def test_eval_events_scoping(self):
         fake = _FakeMetrics()
         fake._events = [
-            {"event": "skill.eval", "run_id": "r1", "arm": "with", "task": "t", "success": True},
-            {"event": "skill.eval", "run_id": "r2", "arm": "without", "task": "t", "success": False},
+            {
+                "event": "skill.eval",
+                "run_id": "r1",
+                "arm": "with",
+                "task": "t",
+                "success": True,
+            },
+            {
+                "event": "skill.eval",
+                "run_id": "r2",
+                "arm": "without",
+                "task": "t",
+                "success": False,
+            },
             {"event": "skill.load"},  # other telemetry types pass through unfiltered
         ]
         with mock.patch.object(ep, "metrics", fake):
@@ -184,7 +212,9 @@ class RecordAndDecideTest(unittest.TestCase):
         fake = _FakeMetrics()
         with mock.patch.object(ep, "metrics", fake):
             fake.record("skill.eval.decision", skill="s1", verdict="fix", reason="r1")
-            fake.record("skill.eval.decision", skill="s1", verdict="retire", reason="r2")
+            fake.record(
+                "skill.eval.decision", skill="s1", verdict="retire", reason="r2"
+            )
             d = ep.decision_events()
         self.assertEqual(d["s1"]["verdict"], "retire")
 
@@ -196,9 +226,13 @@ class CoverageEvalSectionTest(unittest.TestCase):
         data = {
             "rows": [
                 {
-                    "skill": "demo", "task": "t1", "with_pass": True,
-                    "without_pass": False, "outcome": "with-wins",
-                    "with_wall": 10.0, "without_wall": 20.0,
+                    "skill": "demo",
+                    "task": "t1",
+                    "with_pass": True,
+                    "without_pass": False,
+                    "outcome": "with-wins",
+                    "with_wall": 10.0,
+                    "without_wall": 20.0,
                 }
             ],
             "advice": {"demo": "keep — skill wins on quality or effort"},

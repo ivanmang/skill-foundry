@@ -125,7 +125,10 @@ class StyleViolationsTest(unittest.TestCase):
 
     def test_pipeline_skill_with_fallback_passes(self):
         d = _draft(
-            self.root, "pipe-ok", _steps(), extra_fm="entry: true\n",
+            self.root,
+            "pipe-ok",
+            _steps(),
+            extra_fm="entry: true\n",
         )
         (d / "SKILL.md").write_text(
             (d / "SKILL.md").read_text(encoding="utf-8")
@@ -148,7 +151,10 @@ class StyleViolationsTest(unittest.TestCase):
 
     def test_all_four_errors_at_once(self):
         d = _draft(
-            self.root, "worse", _prose(500), extra_fm="entry: true\n",
+            self.root,
+            "worse",
+            _prose(500),
+            extra_fm="entry: true\n",
         )
         errors, _ = audit.style_violations(d, exemptions={})
         self.assertEqual(len(errors), 4, errors)
@@ -167,9 +173,9 @@ class LibraryExemptionTest(unittest.TestCase):
             self.root, "lib", _steps(), description="Vendored; not for hand edits."
         )
         (d / "SKILL.md").write_text(
-            (d / "SKILL.md").read_text(encoding="utf-8").replace(
-                "origin: native", "origin: library"
-            )
+            (d / "SKILL.md")
+            .read_text(encoding="utf-8")
+            .replace("origin: native", "origin: library")
             + "\n"
             + _prose(500)
             + "\n",
@@ -182,9 +188,9 @@ class LibraryExemptionTest(unittest.TestCase):
     def test_boundary_still_required_for_library_origin(self):
         d = _draft(self.root, "lib2", _steps())
         (d / "SKILL.md").write_text(
-            (d / "SKILL.md").read_text(encoding="utf-8").replace(
-                "origin: native", "origin: library"
-            )
+            (d / "SKILL.md")
+            .read_text(encoding="utf-8")
+            .replace("origin: native", "origin: library")
             + "\n"
             + _prose(500)
             + "\n",
@@ -214,7 +220,8 @@ class ExemptionsListTest(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(
-                audit.load_style_exemptions(p), {"legacy": "Phase 3 slim pending (P3-17)"}
+                audit.load_style_exemptions(p),
+                {"legacy": "Phase 3 slim pending (P3-17)"},
             )
 
     def test_load_style_exemptions_tolerates_garbage(self):
@@ -241,9 +248,7 @@ class CheckSkillSpecTest(unittest.TestCase):
             root = Path(td)
             d = _draft(root, "gate-demo", _steps())
             v = gates.gate("", (d / "SKILL.md").read_text(encoding="utf-8"), d)
-            self.assertTrue(
-                any("no applicability boundary" in x for x in v), v
-            )
+            self.assertTrue(any("no applicability boundary" in x for x in v), v)
 
     def test_fix_hints_for_style_violations(self):
         for frag, hint in (
@@ -269,9 +274,12 @@ class ProposeGateTest(unittest.TestCase):
     def _propose(self, name: str) -> int:
         from skill_foundry.cli import promote_skill
 
-        with _patched(
-            promote_skill, INBOX=self.inbox, LIVE=self.live, HARNESS=self.root
-        ), _patched(audit, STYLE_EXEMPTIONS_FILE=self.root / "missing.json"):
+        with (
+            _patched(
+                promote_skill, INBOX=self.inbox, LIVE=self.live, HARNESS=self.root
+            ),
+            _patched(audit, STYLE_EXEMPTIONS_FILE=self.root / "missing.json"),
+        ):
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 return promote_skill.main([name, "--propose"])
 
@@ -291,10 +299,7 @@ class ProposeGateTest(unittest.TestCase):
         _draft(
             self.inbox,
             "mid",
-            "## When NOT to use\n\nOther cases.\n\n"
-            + _steps()
-            + "\n\n"
-            + _filler(320),
+            "## When NOT to use\n\nOther cases.\n\n" + _steps() + "\n\n" + _filler(320),
         )
         self.assertEqual(self._propose("mid"), 0)
 
@@ -327,15 +332,19 @@ class CiStyleGateTest(unittest.TestCase):
 
     def test_touched_skill_is_style_gated_untouched_legacy_is_not(self):
         self._corpus()
-        with _patched(gates, ROOT=self.root), _patched(
-            gates, _git=self._fake_git
-        ), _patched(audit, STYLE_EXEMPTIONS_FILE=self.root / "missing.json"):
+        with (
+            _patched(gates, ROOT=self.root),
+            _patched(gates, _git=self._fake_git),
+            _patched(audit, STYLE_EXEMPTIONS_FILE=self.root / "missing.json"),
+        ):
             with redirect_stderr(io.StringIO()):
                 violations = gates.ci_check("base")
         self.assertTrue(
             any(v.startswith("edited: style:") for v in violations), violations
         )
-        self.assertFalse(any(v.startswith("legacy: style:") for v in violations), violations)
+        self.assertFalse(
+            any(v.startswith("legacy: style:") for v in violations), violations
+        )
 
     def test_reviewed_exemption_suppresses_ci_style_errors(self):
         self._corpus()
@@ -343,9 +352,11 @@ class CiStyleGateTest(unittest.TestCase):
         exempt.write_text(
             json.dumps({"edited": "legacy; Phase 3 slim pending"}), encoding="utf-8"
         )
-        with _patched(gates, ROOT=self.root), _patched(
-            gates, _git=self._fake_git
-        ), _patched(audit, STYLE_EXEMPTIONS_FILE=exempt):
+        with (
+            _patched(gates, ROOT=self.root),
+            _patched(gates, _git=self._fake_git),
+            _patched(audit, STYLE_EXEMPTIONS_FILE=exempt),
+        ):
             with redirect_stderr(io.StringIO()):
                 violations = gates.ci_check("base")
         self.assertFalse(any(": style:" in v for v in violations), violations)
