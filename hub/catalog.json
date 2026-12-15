@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T03:34:36.515848+00:00",
+  "generated": "2026-12-15T07:59:23.124495+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -1377,7 +1377,7 @@
       "description": "Route a task to the right skills-library entry: match a formula by signature, run an ST study, write or run TileLang/CCE bodies, measure an opcode, or draw a trace. Use first, before opening any specific skills-library skill.",
       "category": "tilelang",
       "license": "Apache-2.0",
-      "entry": false,
+      "entry": true,
       "stages": [],
       "keywords": [],
       "origin": "library",

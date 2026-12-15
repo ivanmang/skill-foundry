@@ -931,7 +931,7 @@
       "id": "skills-library-router",
       "category": "tilelang",
       "origin": "library",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "skills-library",
       "description": "Route a task to the right skills-library entry: match a formula by signature, run an ST study, write or run TileLang/CCE bodies, measure an opcode, or draw a trace. Use first, before opening any speci"
@@ -2520,7 +2520,7 @@
   "stats": {
     "nodes": 136,
     "edges": 258,
-    "entry_points": 11,
+    "entry_points": 12,
     "by_kind": {
       "skill-link": 22,
       "depends_on": 25,
