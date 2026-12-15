@@ -111,14 +111,14 @@ whose first content line is `N. …` does not count as ordered steps.
 |---|---|---|---|
 | `dsl-baseline-generation-easyasc` | 105 files / 28.4k lines | **Leave as-is** | Already a thin router (body ~166 lines). Heavy weight is a fingerprint-tracked vendor snapshot. No further split. |
 | `tool-perf-practice` | 76 / 20.2k | **Treat as knowledge library** | Reference material, not a single procedure. Keep as one skill that points to topic-specific references (or later mark `origin: library` if it fits). Do not force a skill split. |
-| `cake-evo` | 29 / 14.7k | **Split into 2–3 focused skills** | Clear user-intent split (evolve / review / report). Prefer ≤3 focused skills + optional thin entry-point orchestrator if pieces are commonly used together. |
-| `code-performance-advisor` | 16 / 6.5k | **Split into the original trio** | profile / analyze / report are distinct stages. Create three focused skills + optional thin entry point. Highest priority (clearest, smallest). |
-| `ascendc-performance-review` | 49 / 3.3k | **Verify then decide** | Check whether it is two concerns (review checklist vs review execution). If yes, split into two focused skills. If body is already compact and weight is mostly references, leave as-is with a clear boundary. |
+| `cake-evo` | 29 / 14.7k | **Split — done** | Clear user-intent split (setup / evolve / report). Three focused skills added (`cake-evo-setup`, `cake-evo-evolve`, `cake-evo-report`); original kept as full entry point for now (add-only gate blocked slim-router rewrite). Merged 2026-12-15 (PR #26). |
+| `code-performance-advisor` | 16 / 6.5k | **Split — done** | profile / analyze / report are distinct stages. Three focused skills added (`code-perf-profile`, `code-perf-analyze`, `code-perf-report`); original kept as full entry point for now. Merged 2026-12-15 (PR #25). |
+| `ascendc-performance-review` | 49 / 3.3k | **Leave as-is — verified** | Quick verification (2026-12-15): body is already 30 lines (thin procedure), single concern (static review, explicitly “no execution”), heavy weight is all in `references/` (checklist + 47 knowledge cards). No separate execution skill. Matches the “compact body + references” case — no split. |
 
 - Rule of thumb per SkillsBench: if a split doesn't produce ≤ 3 skills, the bundle is trying to be a workflow — demote it to an entry point over already-focused skills.
 - **Implementation priority:** 1. `code-performance-advisor`  2. `cake-evo`  3. `ascendc-performance-review` (quick verify)  4. `tool-perf-practice` (library treatment)  5. `dsl-baseline-generation-easyasc` (leave as-is).
 
-**Done when:** Phase 0 table shows 0 bodies > 400 lines (or an explicit, reviewed exemption list), every touched skill has boundary + fallback, `selfcheck` green after each PR. **(bodies: done 2026-12-11 — 0 over the hard cap, scoreboard soft-cap count 22→14, `validate_skills --strict` + catalog + 213 tests green; bundle decisions: finalized 2026-12-15 — see table above; splits to be implemented as separate PRs)**)
+**Done when:** Phase 0 table shows 0 bodies > 400 lines (or an explicit, reviewed exemption list), every touched skill has boundary + fallback, `selfcheck` green after each PR. **(bodies: done 2026-12-11 — 0 over the hard cap, scoreboard soft-cap count 22→14, `validate_skills --strict` + catalog + 213 tests green; bundle decisions: finalized 2026-12-15 — see table above; splits implemented 2026-12-15 — `code-performance-advisor` (PR #25) and `cake-evo` (PR #26) merged with three focused skills each; `ascendc-performance-review` verified leave-as-is; remaining two leave-as-is / library-treatment decisions stand. Phase 3 bundle work closed.)**
 
 ### Phase 4 — Paired (with/without) evaluation (3–5 d)
 
