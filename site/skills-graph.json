@@ -1244,11 +1244,6 @@
     {
       "source": "aog-perf-eval",
       "target": "ascendc-evaluation",
-      "kind": "skill-link"
-    },
-    {
-      "source": "aog-perf-eval",
-      "target": "ascendc-evaluation",
       "kind": "depends_on"
     },
     {
@@ -2669,13 +2664,13 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 288,
+    "edges": 287,
     "entry_points": 24,
     "by_kind": {
       "composes_with": 82,
-      "skill-link": 22,
       "depends_on": 28,
       "mention": 120,
+      "skill-link": 21,
       "stage": 26,
       "similar_to": 9,
       "specializes": 1
