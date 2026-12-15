@@ -2,6 +2,9 @@
 name: pypto-op-orchestrator
 description: Use when developing or tuning a PyPTO operator — start the pypto-op-develop or pypto-op-tune workflow.
 category: ops-dev
+relations:
+  composes_with: [workflow-orchestrator]
+  depends_on: [ops-requirement-analysis]
 entry: true
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot

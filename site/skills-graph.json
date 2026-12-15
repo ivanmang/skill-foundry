@@ -1232,9 +1232,19 @@
       "kind": "skill-link"
     },
     {
+      "source": "aog-perf-eval",
+      "target": "ascendc-evaluation",
+      "kind": "depends_on"
+    },
+    {
       "source": "ascendc-evaluation",
       "target": "op-desc-generation",
       "kind": "mention"
+    },
+    {
+      "source": "ascendc-evaluation",
+      "target": "aog-perf-eval",
+      "kind": "composes_with"
     },
     {
       "source": "ascendc-performance-review",
@@ -1542,6 +1552,16 @@
       "kind": "mention"
     },
     {
+      "source": "dsl-easyasc-codegen",
+      "target": "dsl-baseline-generation-easyasc",
+      "kind": "depends_on"
+    },
+    {
+      "source": "dsl-easyasc-codegen",
+      "target": "easyasc-codegen",
+      "kind": "composes_with"
+    },
+    {
       "source": "dsl-easyasc-post",
       "target": "dsl-easyasc-codegen",
       "kind": "mention"
@@ -1640,6 +1660,11 @@
       "source": "easyasc-codegen",
       "target": "ascendc-op-debug",
       "kind": "mention"
+    },
+    {
+      "source": "easyasc-codegen",
+      "target": "dsl-baseline-generation-easyasc",
+      "kind": "depends_on"
     },
     {
       "source": "easyasc-dsl-bridge",
@@ -2092,6 +2117,16 @@
       "kind": "composes_with"
     },
     {
+      "source": "pypto-op-orchestrator",
+      "target": "workflow-orchestrator",
+      "kind": "composes_with"
+    },
+    {
+      "source": "pypto-op-orchestrator",
+      "target": "ops-requirement-analysis",
+      "kind": "depends_on"
+    },
+    {
       "source": "repo-env-check",
       "target": "repo-requirement",
       "kind": "depends_on"
@@ -2227,6 +2262,31 @@
       "kind": "composes_with"
     },
     {
+      "source": "triton-agent-loop",
+      "target": "triton-npu-prepare-optimize-baseline",
+      "kind": "composes_with"
+    },
+    {
+      "source": "triton-agent-loop",
+      "target": "triton-npu-profile-operator",
+      "kind": "composes_with"
+    },
+    {
+      "source": "triton-agent-loop",
+      "target": "triton-npu-analyze-round-performance",
+      "kind": "composes_with"
+    },
+    {
+      "source": "triton-agent-loop",
+      "target": "triton-npu-optimize",
+      "kind": "composes_with"
+    },
+    {
+      "source": "triton-agent-loop",
+      "target": "triton-npu-run-eval",
+      "kind": "composes_with"
+    },
+    {
       "source": "triton-npu-analyze-ir",
       "target": "triton-npu-profile-operator",
       "kind": "mention"
@@ -2257,6 +2317,11 @@
       "kind": "mention"
     },
     {
+      "source": "triton-npu-analyze-round-performance",
+      "target": "triton-npu-profile-operator",
+      "kind": "depends_on"
+    },
+    {
       "source": "triton-npu-cann-ext-api-patterns",
       "target": "triton-npu-optimize",
       "kind": "mention"
@@ -2272,9 +2337,24 @@
       "kind": "mention"
     },
     {
+      "source": "triton-npu-convert",
+      "target": "triton-npu-op-coding-guide",
+      "kind": "composes_with"
+    },
+    {
       "source": "triton-npu-gen-test",
       "target": "triton-npu-run-eval",
       "kind": "mention"
+    },
+    {
+      "source": "triton-npu-gen-test",
+      "target": "triton-npu-gen-bench",
+      "kind": "composes_with"
+    },
+    {
+      "source": "triton-npu-gen-test",
+      "target": "triton-npu-run-eval",
+      "kind": "composes_with"
     },
     {
       "source": "triton-npu-op-coding-guide",
@@ -2300,6 +2380,21 @@
       "source": "triton-npu-optimize",
       "target": "triton-npu-retrieve-patterns",
       "kind": "mention"
+    },
+    {
+      "source": "triton-npu-optimize",
+      "target": "triton-npu-analyze-round-performance",
+      "kind": "depends_on"
+    },
+    {
+      "source": "triton-npu-optimize",
+      "target": "triton-npu-optimize-knowledge",
+      "kind": "composes_with"
+    },
+    {
+      "source": "triton-npu-optimize",
+      "target": "triton-npu-retrieve-patterns",
+      "kind": "composes_with"
     },
     {
       "source": "triton-npu-optimize-knowledge",
@@ -2367,6 +2462,11 @@
       "kind": "mention"
     },
     {
+      "source": "triton-npu-profile-operator",
+      "target": "triton-npu-prepare-optimize-baseline",
+      "kind": "depends_on"
+    },
+    {
       "source": "triton-npu-repair-guide",
       "target": "triton-npu-gen-test",
       "kind": "mention"
@@ -2380,6 +2480,11 @@
       "source": "triton-npu-repair-guide",
       "target": "triton-npu-run-eval",
       "kind": "mention"
+    },
+    {
+      "source": "triton-npu-run-eval",
+      "target": "triton-npu-optimize",
+      "kind": "depends_on"
     },
     {
       "source": "workflow-dispatch",
@@ -2414,14 +2519,14 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 237,
+    "edges": 258,
     "entry_points": 11,
     "by_kind": {
       "skill-link": 22,
+      "depends_on": 25,
       "mention": 117,
+      "composes_with": 58,
       "stage": 26,
-      "composes_with": 45,
-      "depends_on": 17,
       "similar_to": 9,
       "specializes": 1
     },

@@ -2,6 +2,8 @@
 name: triton-agent-loop
 description: Use when optimizing a Triton Ascend operator — multi-round flow control where the main agent schedules rounds and sub-CLIs run Phase 0-8.
 category: triton
+relations:
+  composes_with: [triton-npu-prepare-optimize-baseline, triton-npu-profile-operator, triton-npu-analyze-round-performance, triton-npu-optimize, triton-npu-run-eval]
 entry: true
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot

@@ -5,6 +5,8 @@ description: >-
 argument-hint: >-
   {output_dir}（例如 output/npukernelbench-a3/src/kernels/1_GELU）
 category: ascendc-dev
+relations:
+  depends_on: [ascendc-evaluation]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

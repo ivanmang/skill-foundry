@@ -3,6 +3,9 @@ name: dsl-easyasc-codegen
 disable-model-invocation: true
 description: Use when authoring AscendC kernels via the easyasc Python DSL — write @kernel functions, smoke-test in the simulator, then compile to AscendC (a2) or stop at simulator validation (a5).
 category: ascendc-dev
+relations:
+  depends_on: [dsl-baseline-generation-easyasc]
+  composes_with: [easyasc-codegen]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
