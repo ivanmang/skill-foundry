@@ -490,7 +490,7 @@
       "id": "git-version-management",
       "category": "repo-ops",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Use when managing git for operator workspaces \u2014 initialization, per-stage commits, worktree parallel isolation, and audit tracing. Scoped to the pipeline's git -C discipline, per-stage file-pattern ad"
@@ -1823,8 +1823,8 @@
     },
     {
       "source": "git-version-management",
-      "target": "remote-cann-development",
-      "kind": "mention"
+      "target": "cake-evo",
+      "kind": "composes_with"
     },
     {
       "source": "npu-cce-run",
@@ -2595,12 +2595,12 @@
   "stats": {
     "nodes": 136,
     "edges": 273,
-    "entry_points": 23,
+    "entry_points": 24,
     "by_kind": {
       "skill-link": 22,
       "depends_on": 27,
-      "mention": 121,
-      "composes_with": 62,
+      "mention": 120,
+      "composes_with": 63,
       "stage": 31,
       "similar_to": 9,
       "specializes": 1
