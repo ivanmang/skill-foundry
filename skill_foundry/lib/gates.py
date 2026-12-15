@@ -518,6 +518,14 @@ def ci_check(base: str = "origin/main") -> list[str]:
                 violations += validate_skills.validate_skill(
                     d
                 ) + validate_skills.check_skill_metadata(d)
+        known = {
+            d.name
+            for d in skills_dir.iterdir()
+            if d.is_dir() and not d.name.startswith(".")
+        }
+        for d in sorted(skills_dir.iterdir()):
+            if d.is_dir() and not d.name.startswith("."):
+                violations += validate_skills.check_relations(d, known)
         # Phase 1 style contract (docs/SKILLSBENCH_PLAN.md): gate only the
         # SKILL.md files this branch adds or edits — untouched legacy skills
         # are Phase 3 debt, not CI failures. Body-cap edits still hit the
