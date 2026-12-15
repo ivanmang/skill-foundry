@@ -2,6 +2,8 @@
 name: cake-evo
 description: Entry point for evolving an AscendC kernel through parallel optimization variants. Routes to setup, evolve, and report skills. Use when starting a full evolution session.
 category: ascendc-dev
+entry: true
+stages: cake-evo-setup, cake-evo-evolve, cake-evo-report
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

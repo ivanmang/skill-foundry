@@ -211,7 +211,7 @@
       "id": "cake-evo",
       "category": "ascendc-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Entry point for evolving an AscendC kernel through parallel optimization variants. Routes to setup, evolve, and report skills. Use when starting a full evolution session."
@@ -301,7 +301,7 @@
       "id": "code-performance-advisor",
       "category": "ascendc-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Entry point for AscendC kernel performance optimization. Routes to profile, analyze, and report skills. Use when starting or continuing a full optimization session."
@@ -364,7 +364,7 @@
       "id": "dsl-lowering",
       "category": "ascendc-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Use when translating operator DSL into AscendC code through multiple passes, or diagnosing DSL compilation errors."
@@ -805,7 +805,7 @@
       "id": "remote-cann-development",
       "category": "ascendc-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Unified remote NPU development \u2014 sync, exec, and test across multiple NPU backends (docker containers, hdspace cloud) via a single Python CLI. Use when: (1) syncing code to any remote NPU server (2) e"
@@ -1249,6 +1249,21 @@
     {
       "source": "cake-evo",
       "target": "cake-evo-setup",
+      "kind": "stage"
+    },
+    {
+      "source": "cake-evo",
+      "target": "cake-evo-evolve",
+      "kind": "stage"
+    },
+    {
+      "source": "cake-evo",
+      "target": "cake-evo-report",
+      "kind": "stage"
+    },
+    {
+      "source": "cake-evo",
+      "target": "cake-evo-setup",
       "kind": "mention"
     },
     {
@@ -1384,6 +1399,21 @@
     {
       "source": "code-performance-advisor",
       "target": "code-perf-profile",
+      "kind": "stage"
+    },
+    {
+      "source": "code-performance-advisor",
+      "target": "code-perf-analyze",
+      "kind": "stage"
+    },
+    {
+      "source": "code-performance-advisor",
+      "target": "code-perf-report",
+      "kind": "stage"
+    },
+    {
+      "source": "code-performance-advisor",
+      "target": "code-perf-profile",
       "kind": "mention"
     },
     {
@@ -1460,6 +1490,21 @@
       "source": "dsl-easyasc-post",
       "target": "reference-generation",
       "kind": "mention"
+    },
+    {
+      "source": "dsl-lowering",
+      "target": "dsl-baseline-generation-easyasc",
+      "kind": "stage"
+    },
+    {
+      "source": "dsl-lowering",
+      "target": "dsl-lowering-cv",
+      "kind": "stage"
+    },
+    {
+      "source": "dsl-lowering",
+      "target": "easyasc-codegen",
+      "kind": "stage"
     },
     {
       "source": "dsl-lowering",
@@ -2009,12 +2054,12 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 156,
-    "entry_points": 7,
+    "edges": 165,
+    "entry_points": 11,
     "by_kind": {
       "skill-link": 22,
       "mention": 117,
-      "stage": 17
+      "stage": 26
     },
     "by_category": {
       "doc-gen": 2,
