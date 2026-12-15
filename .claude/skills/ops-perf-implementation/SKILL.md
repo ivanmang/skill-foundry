@@ -2,6 +2,8 @@
 name: ops-perf-implementation
 description: Use when implementing and gating optimization candidates in isolation, selecting the final one, and running demo acceptance. Dispatched by ops-perf-optimize-workflow.
 category: perf-optimize
+relations:
+  depends_on: [ops-perf-analysis]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

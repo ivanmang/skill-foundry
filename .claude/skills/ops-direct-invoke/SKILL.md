@@ -2,6 +2,8 @@
 name: ops-direct-invoke
 description: Use when the user asks to develop, fix, or continue an operator via direct invocation — the main-session PM entry for requirement alignment, orchestration, and delivery.
 category: ops-dev
+relations:
+  composes_with: [repo-requirement, repo-env-check, workflow-orchestrator]
 entry: true
 stages: repo-requirement, repo-env-check, workflow-orchestrator
 license: CANN Open Software License Agreement Version 2.0

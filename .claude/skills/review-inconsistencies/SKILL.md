@@ -8,6 +8,8 @@ description: >
 license: CANN Open Software License Agreement Version 2.0
 compatibility: Requires python3. The comparison rules are deterministic and portable.
 category: regression
+relations:
+  depends_on: [generate-report]
 origin: native
 maturity: ready
 owner: skill-foundry

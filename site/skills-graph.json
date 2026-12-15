@@ -1662,6 +1662,11 @@
       "kind": "mention"
     },
     {
+      "source": "extract-logs",
+      "target": "run-testcase",
+      "kind": "depends_on"
+    },
+    {
       "source": "formula-block-scale",
       "target": "formula-column-scale",
       "kind": "similar_to"
@@ -1747,6 +1752,31 @@
       "kind": "mention"
     },
     {
+      "source": "full-analysis-pipeline",
+      "target": "run-testcase",
+      "kind": "composes_with"
+    },
+    {
+      "source": "full-analysis-pipeline",
+      "target": "extract-logs",
+      "kind": "composes_with"
+    },
+    {
+      "source": "full-analysis-pipeline",
+      "target": "generate-report",
+      "kind": "composes_with"
+    },
+    {
+      "source": "full-analysis-pipeline",
+      "target": "review-inconsistencies",
+      "kind": "composes_with"
+    },
+    {
+      "source": "full-analysis-pipeline",
+      "target": "skill-maintainer",
+      "kind": "composes_with"
+    },
+    {
       "source": "generate-report",
       "target": "extract-logs",
       "kind": "mention"
@@ -1755,6 +1785,11 @@
       "source": "generate-report",
       "target": "review-inconsistencies",
       "kind": "mention"
+    },
+    {
+      "source": "generate-report",
+      "target": "extract-logs",
+      "kind": "depends_on"
     },
     {
       "source": "git-version-management",
@@ -1872,6 +1907,21 @@
       "kind": "mention"
     },
     {
+      "source": "ops-direct-invoke",
+      "target": "repo-requirement",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-direct-invoke",
+      "target": "repo-env-check",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-direct-invoke",
+      "target": "workflow-orchestrator",
+      "kind": "composes_with"
+    },
+    {
       "source": "ops-direct-invoke-maintain",
       "target": "ops-direct-invoke",
       "kind": "mention"
@@ -1880,6 +1930,11 @@
       "source": "ops-direct-invoke-maintain",
       "target": "workflow-orchestrator",
       "kind": "mention"
+    },
+    {
+      "source": "ops-incremental",
+      "target": "workflow-orchestrator",
+      "kind": "composes_with"
     },
     {
       "source": "ops-perf-analysis",
@@ -1902,6 +1957,11 @@
       "kind": "mention"
     },
     {
+      "source": "ops-perf-analysis",
+      "target": "ops-perf-preparation",
+      "kind": "depends_on"
+    },
+    {
       "source": "ops-perf-baseline-evaluate",
       "target": "ops-perf-acceptance-criteria",
       "kind": "mention"
@@ -1920,6 +1980,11 @@
       "source": "ops-perf-implementation",
       "target": "ops-perf-optimize-workflow",
       "kind": "mention"
+    },
+    {
+      "source": "ops-perf-implementation",
+      "target": "ops-perf-analysis",
+      "kind": "depends_on"
     },
     {
       "source": "ops-perf-optimize-workflow",
@@ -1952,6 +2017,31 @@
       "kind": "mention"
     },
     {
+      "source": "ops-perf-optimize-workflow",
+      "target": "ops-perf-baseline-evaluate",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-perf-optimize-workflow",
+      "target": "ops-perf-preparation",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-perf-optimize-workflow",
+      "target": "ops-perf-analysis",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-perf-optimize-workflow",
+      "target": "ops-perf-implementation",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-perf-optimize-workflow",
+      "target": "ops-perf-postprocess",
+      "kind": "composes_with"
+    },
+    {
       "source": "ops-perf-postprocess",
       "target": "ops-perf-acceptance-criteria",
       "kind": "mention"
@@ -1962,6 +2052,11 @@
       "kind": "mention"
     },
     {
+      "source": "ops-perf-postprocess",
+      "target": "ops-perf-implementation",
+      "kind": "depends_on"
+    },
+    {
       "source": "ops-perf-preparation",
       "target": "ops-perf-acceptance-criteria",
       "kind": "mention"
@@ -1970,6 +2065,11 @@
       "source": "ops-perf-preparation",
       "target": "ops-perf-optimize-workflow",
       "kind": "mention"
+    },
+    {
+      "source": "ops-perf-preparation",
+      "target": "ops-perf-baseline-evaluate",
+      "kind": "depends_on"
     },
     {
       "source": "ops-registry-invoke",
@@ -1980,6 +2080,26 @@
       "source": "ops-registry-invoke",
       "target": "workflow-orchestrator",
       "kind": "stage"
+    },
+    {
+      "source": "ops-registry-invoke",
+      "target": "workflow-dispatch",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-registry-invoke",
+      "target": "workflow-orchestrator",
+      "kind": "composes_with"
+    },
+    {
+      "source": "repo-env-check",
+      "target": "repo-requirement",
+      "kind": "depends_on"
+    },
+    {
+      "source": "review-inconsistencies",
+      "target": "generate-report",
+      "kind": "depends_on"
     },
     {
       "source": "run-testcase",
@@ -2015,6 +2135,11 @@
       "source": "skill-import",
       "target": "skill-maintainer",
       "kind": "skill-link"
+    },
+    {
+      "source": "skill-maintainer",
+      "target": "review-inconsistencies",
+      "kind": "depends_on"
     },
     {
       "source": "skills-library-router",
@@ -2270,18 +2395,33 @@
       "source": "workflow-dispatch",
       "target": "ops-incremental",
       "kind": "mention"
+    },
+    {
+      "source": "workflow-dispatch",
+      "target": "ops-incremental",
+      "kind": "composes_with"
+    },
+    {
+      "source": "workflow-dispatch",
+      "target": "workflow-orchestrator",
+      "kind": "composes_with"
+    },
+    {
+      "source": "workflow-orchestrator",
+      "target": "repo-env-check",
+      "kind": "depends_on"
     }
   ],
   "stats": {
     "nodes": 136,
-    "edges": 209,
+    "edges": 237,
     "entry_points": 11,
     "by_kind": {
       "skill-link": 22,
       "mention": 117,
       "stage": 26,
-      "composes_with": 27,
-      "depends_on": 7,
+      "composes_with": 45,
+      "depends_on": 17,
       "similar_to": 9,
       "specializes": 1
     },

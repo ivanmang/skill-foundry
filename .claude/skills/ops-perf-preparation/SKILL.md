@@ -2,6 +2,8 @@
 name: ops-perf-preparation
 description: Use when preparing an isolated demo for performance work — strip the project while preserving the invocation and verify baseline precision with TTK. Dispatched by ops-perf-optimize-workflow.
 category: perf-optimize
+relations:
+  depends_on: [ops-perf-baseline-evaluate]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

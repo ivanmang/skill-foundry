@@ -3,6 +3,8 @@ name: ops-incremental
 description: Use when incrementally developing an existing Ascend C operator — feature completion, fixes, compatibility, tests, or docs — producing a task-specific workflow.yaml.
 disable-model-invocation: true
 category: ops-dev
+relations:
+  composes_with: [workflow-orchestrator]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

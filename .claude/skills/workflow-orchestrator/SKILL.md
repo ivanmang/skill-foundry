@@ -3,6 +3,8 @@ name: workflow-orchestrator
 description: Use when executing a development workflow defined in workflow.yaml — prepare inputs (workflow/work_dir/provider/prompt), then run each task.
 disable-model-invocation: true
 category: workflow
+relations:
+  depends_on: [repo-env-check]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
