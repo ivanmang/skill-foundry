@@ -1,4 +1,5 @@
 """Tests for the optional SkillDAG relations block."""
+
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory

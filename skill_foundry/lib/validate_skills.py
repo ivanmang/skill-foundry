@@ -53,7 +53,7 @@ def parse_frontmatter(text: str) -> tuple[dict, str | None]:
     if not m:
         return {}, "missing YAML frontmatter (--- ... ---)"
     body = m.group(1)
-    out: dict[str, str] = {}
+    out: dict[str, object] = {}
     i = 0
     lines = body.splitlines()
     n = len(lines)
