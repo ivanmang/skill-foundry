@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T02:30:31.297637+00:00",
+  "generated": "2026-12-15T02:30:34.064405+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -304,6 +304,45 @@
     {
       "name": "cake-evo",
       "description": "Use when evolving an AscendC kernel through parallel optimization variants \u2014 spawn, select the best, across multiple rounds.",
+      "category": "ascendc-dev",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "cannbot",
+      "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "cake-evo-evolve",
+      "description": "Run parallel evolution rounds for an AscendC kernel \u2014 spawn variants, evaluate, classify, and decide whether to continue. Use after cake-evo-setup has produced a shared workspace.",
+      "category": "ascendc-dev",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "cannbot",
+      "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "cake-evo-report",
+      "description": "Summarize an AscendC kernel evolution session \u2014 best variants, speedups, and output paths. Use after evolution rounds finish.",
+      "category": "ascendc-dev",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "cannbot",
+      "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "cake-evo-setup",
+      "description": "Collect configuration and run shared pre-steps for an AscendC kernel evolution session (description mode or baseline-kernel mode). Use before launching evolution rounds.",
       "category": "ascendc-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
