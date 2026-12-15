@@ -28,7 +28,7 @@ header .stats { font-size: 12px; color: var(--muted); }
   font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 3px;
   background: #0b1a2a; padding: 3px 7px; border-radius: 4px; border: 1px solid var(--line);
 }
-#canvas-wrap { width: 100vw; height: calc(100vh - 60px); position: relative; }
+#canvas-wrap { width: 100vw; height: calc(100vh - 60px); position: relative; background: #0a1420; }
 canvas { width: 100%; height: 100%; display: block; }
 #tooltip {
   position: absolute; pointer-events: none; background: var(--card);
@@ -59,7 +59,11 @@ const cats = [...new Set(DATA.nodes.map(n => n.category))].sort();
 const palette = ["#2dd4bf","#86efac","#fca5a5","#fcd34d","#c4b5fd","#f9a8d4","#67e8f9","#fdba74","#a5b4fc","#bef264","#f0abfc","#93c5fd","#fde68a","#6ee7b7","#fda4af","#d8b4fe","#94a3b8"];
 const catColor = Object.fromEntries(cats.map((c,i) => [c, palette[i % palette.length]]));
 
-const nodes = DATA.nodes.map(n => ({...n, x: Math.random()*1000, y: Math.random()*700, vx: 0, vy: 0}));
+const nodes = DATA.nodes.map((n, i) => {
+  const angle = (i / DATA.nodes.length) * Math.PI * 2;
+  const radius = 280;
+  return { ...n, x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, vx: 0, vy: 0 };
+});
 const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
 const edges = DATA.edges.filter(e => byId[e.source] && byId[e.target]);
 
@@ -67,15 +71,21 @@ const wrap = document.getElementById("canvas-wrap");
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 const tooltip = document.getElementById("tooltip");
-let W, H, scale = 1, ox = 0, oy = 0;
+let W = 800, H = 600, scale = 1, ox = 0, oy = 0;
 
 function resize() {
-  W = wrap.clientWidth; H = wrap.clientHeight;
-  canvas.width = W * devicePixelRatio; canvas.height = H * devicePixelRatio;
-  canvas.style.width = W + "px"; canvas.style.height = H + "px";
+  W = wrap.clientWidth || 800;
+  H = wrap.clientHeight || 600;
+  canvas.width = W * devicePixelRatio;
+  canvas.height = H * devicePixelRatio;
+  canvas.style.width = W + "px";
+  canvas.style.height = H + "px";
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ox = W / 2;
+  oy = H / 2;
 }
-resize(); window.addEventListener("resize", resize);
+resize();
+window.addEventListener("resize", resize);
 
 const filters = document.getElementById("filters");
 const activeCats = new Set(cats);
@@ -99,78 +109,108 @@ document.getElementById("stats").textContent =
 let search = "";
 document.getElementById("search").addEventListener("input", e => search = e.target.value.toLowerCase());
 
+let settled = 0;
 function tick() {
-  for (const n of nodes) { n.vx *= 0.85; n.vy *= 0.85; }
+  if (settled > 180) return;
+  settled++;
+  for (const n of nodes) { n.vx *= 0.9; n.vy *= 0.9; }
   for (let i = 0; i < nodes.length; i++) {
-    for (let j = i+1; j < nodes.length; j++) {
-      let dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
-      let d2 = dx*dx + dy*dy + 0.1;
-      let f = 900 / d2;
+    for (let j = i + 1; j < nodes.length; j++) {
+      let dx = nodes[i].x - nodes[j].x;
+      let dy = nodes[i].y - nodes[j].y;
+      let d2 = dx * dx + dy * dy + 1;
+      let f = 350 / d2;
       let d = Math.sqrt(d2);
-      nodes[i].vx += f * dx / d; nodes[i].vy += f * dy / d;
-      nodes[j].vx -= f * dx / d; nodes[j].vy -= f * dy / d;
+      nodes[i].vx += f * dx / d;
+      nodes[i].vy += f * dy / d;
+      nodes[j].vx -= f * dx / d;
+      nodes[j].vy -= f * dy / d;
     }
   }
   for (const e of edges) {
     const a = byId[e.source], b = byId[e.target];
     let dx = b.x - a.x, dy = b.y - a.y;
-    let d = Math.sqrt(dx*dx + dy*dy) + 0.1;
-    let f = (d - 100) * 0.002;
-    a.vx += f * dx; a.vy += f * dy;
-    b.vx -= f * dx; b.vy -= f * dy;
+    let d = Math.sqrt(dx * dx + dy * dy) + 1;
+    let f = (d - 70) * 0.0008;
+    a.vx += f * dx / d;
+    a.vy += f * dy / d;
+    b.vx -= f * dx / d;
+    b.vy -= f * dy / d;
   }
   for (const n of nodes) {
-    n.vx += (W/2 - n.x) * 0.0004;
-    n.vy += (H/2 - n.y) * 0.0004;
-    n.x += n.vx; n.y += n.vy;
+    n.vx += -n.x * 0.0002;
+    n.vy += -n.y * 0.0002;
+    n.x += n.vx;
+    n.y += n.vy;
+    n.x = Math.max(-550, Math.min(550, n.x));
+    n.y = Math.max(-380, Math.min(380, n.y));
   }
 }
 function draw() {
   tick();
-  ctx.clearRect(0,0,W,H);
+  ctx.clearRect(0, 0, W, H);
   ctx.save();
-  ctx.translate(ox, oy); ctx.scale(scale, scale);
+  ctx.translate(ox, oy);
+  ctx.scale(scale, scale);
   for (const e of edges) {
     const a = byId[e.source], b = byId[e.target];
     if (!activeCats.has(a.category) && !activeCats.has(b.category)) continue;
-    ctx.strokeStyle = e.kind === "stage" ? "#2dd4bf" : e.kind === "skill-link" ? "#86efac" : "#2a3f52";
-    ctx.globalAlpha = e.kind === "mention" ? 0.3 : 0.7;
-    ctx.lineWidth = e.kind === "stage" ? 1.6 : 0.9;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = e.kind === "stage" ? "#2dd4bf" : e.kind === "skill-link" ? "#86efac" : "#3a4f62";
+    ctx.globalAlpha = e.kind === "mention" ? 0.4 : 0.8;
+    ctx.lineWidth = e.kind === "stage" ? 1.8 : 1;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
   }
   ctx.globalAlpha = 1;
   for (const n of nodes) {
     if (!activeCats.has(n.category)) continue;
-    const match = !search || n.id.includes(search);
-    ctx.globalAlpha = match ? 1 : 0.12;
+    const match = !search || n.id.toLowerCase().includes(search);
+    ctx.globalAlpha = match ? 1 : 0.15;
     ctx.fillStyle = catColor[n.category] || "#94a3b8";
     ctx.beginPath();
-    const r = n.entry ? 8 : 4.5;
-    ctx.arc(n.x, n.y, r, 0, Math.PI*2); ctx.fill();
-    if (n.entry) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.stroke(); }
+    const r = n.entry ? 9 : 5;
+    ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    if (n.entry) {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
     if (match && (search || n.entry)) {
-      ctx.fillStyle = "#E7EFF5"; ctx.font = "12px system-ui";
-      ctx.fillText(n.id, n.x + 10, n.y + 4);
+      ctx.fillStyle = "#E7EFF5";
+      ctx.font = "12px system-ui";
+      ctx.fillText(n.id, n.x + 12, n.y + 4);
     }
   }
   ctx.restore();
   requestAnimationFrame(draw);
 }
-draw();
+setTimeout(draw, 50);
 
-canvas.addEventListener("wheel", e => { e.preventDefault(); scale *= e.deltaY < 0 ? 1.1 : 0.9; }, {passive: false});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  scale *= e.deltaY < 0 ? 1.1 : 0.9;
+  scale = Math.max(0.3, Math.min(3, scale));
+}, { passive: false });
 let dragging = false, lastX, lastY;
 canvas.addEventListener("mousedown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
 window.addEventListener("mouseup", () => dragging = false);
 window.addEventListener("mousemove", e => {
-  if (dragging) { ox += e.clientX - lastX; oy += e.clientY - lastY; lastX = e.clientX; lastY = e.clientY; }
+  if (dragging) {
+    ox += e.clientX - lastX;
+    oy += e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  }
   const rect = canvas.getBoundingClientRect();
   const mx = (e.clientX - rect.left - ox) / scale;
   const my = (e.clientY - rect.top - oy) / scale;
   let hit = null;
   for (const n of nodes) {
     const dx = n.x - mx, dy = n.y - my;
-    if (dx*dx + dy*dy < 80) { hit = n; break; }
+    if (dx * dx + dy * dy < 100) { hit = n; break; }
   }
   if (hit) {
     tooltip.style.display = "block";
