@@ -2,6 +2,8 @@
 name: code-perf-report
 description: Format optimization suggestions into a reviewable report, compare before/after metrics, and capture validated improvements as rules. Use after analysis produces suggestions.
 category: ascendc-dev
+relations:
+  depends_on: [code-perf-analyze]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

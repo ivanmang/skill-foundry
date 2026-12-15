@@ -2,6 +2,8 @@
 name: cake-evo-evolve
 description: Run parallel evolution rounds for an AscendC kernel — spawn variants, evaluate, classify, and decide whether to continue. Use after cake-evo-setup has produced a shared workspace.
 category: ascendc-dev
+relations:
+  depends_on: [cake-evo-setup]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

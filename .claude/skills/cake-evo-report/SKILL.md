@@ -2,6 +2,8 @@
 name: cake-evo-report
 description: Summarize an AscendC kernel evolution session — best variants, speedups, and output paths. Use after evolution rounds finish.
 category: ascendc-dev
+relations:
+  depends_on: [cake-evo-evolve]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

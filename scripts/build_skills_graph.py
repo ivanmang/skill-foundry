@@ -6,10 +6,18 @@ Usage: python3 scripts/build_skills_graph.py
 
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from skill_foundry.lib.validate_skills import (  # noqa: E402
+    RELATION_TYPES,
+    _relation_targets,
+    parse_frontmatter,
+)
+
 SKILLS = ROOT / ".claude" / "skills"
 CATALOG = ROOT / "hub" / "catalog.json"
 OUT_JSON = ROOT / "site" / "skills-graph.json"
@@ -41,6 +49,15 @@ def main() -> None:
         for s in backtick.findall(text):
             if s in all_names and s != name:
                 edges.append({"source": name, "target": s, "kind": "mention"})
+        fm, _err = parse_frontmatter(text)
+        rel = fm.get("relations")
+        if isinstance(rel, dict):
+            for kind, value in rel.items():
+                if kind not in RELATION_TYPES:
+                    continue
+                for target in _relation_targets(value):
+                    if target in all_names and target != name:
+                        edges.append({"source": name, "target": target, "kind": kind})
 
     seen = set()
     deduped = []
