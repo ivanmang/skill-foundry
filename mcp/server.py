@@ -81,6 +81,37 @@ def skills_list(
 
 
 @mcp.tool()
+def skills_retrieve(query: str, why: str = "", task: str = "") -> str:
+    """Rank skills for a task. Call this before skills_load.
+
+    Returns the best skill and its typed-edge neighbors (depends_on,
+    composes_with, similar_to). Load the best one, then its neighbors
+    as the task needs them. Do not load the whole library.
+    """
+    args = ["skills", "--retrieve", query]
+    if why:
+        args += ["--why", why]
+    if task:
+        args += ["--task", task]
+    return _run(*args)
+
+
+@mcp.tool()
+def skills_compile(query: str, why: str = "", task: str = "") -> str:
+    """Retrieve skills for a task and order them into an executable plan.
+
+    depends_on edges set the order (prerequisites first). Load skills in
+    the order returned. Call this when the task is a multi-step workflow.
+    """
+    args = ["skills", "--compile", query]
+    if why:
+        args += ["--why", why]
+    if task:
+        args += ["--task", task]
+    return _run(*args)
+
+
+@mcp.tool()
 def skills_load(name: str, why: str = "", trigger: str = "", task: str = "") -> str:
     """Return a skill's SKILL.md (published first, then inbox drafts).
 
