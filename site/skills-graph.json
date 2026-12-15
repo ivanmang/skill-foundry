@@ -1312,6 +1312,41 @@
       "kind": "composes_with"
     },
     {
+      "source": "cake-evo",
+      "target": "op-desc-generation",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cake-evo",
+      "target": "reference-generation",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cake-evo",
+      "target": "functional-conversion",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cake-evo",
+      "target": "ascend-call-generation",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cake-evo",
+      "target": "dsl-baseline-generation",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cake-evo",
+      "target": "cake-code-review",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cake-evo",
+      "target": "cake-review",
+      "kind": "composes_with"
+    },
+    {
       "source": "cake-evo-evolve",
       "target": "cake-evo-setup",
       "kind": "mention"
@@ -1624,6 +1659,11 @@
     {
       "source": "dsl-lowering",
       "target": "easyasc-codegen",
+      "kind": "depends_on"
+    },
+    {
+      "source": "dsl-lowering",
+      "target": "dsl-baseline-generation",
       "kind": "depends_on"
     },
     {
@@ -2192,6 +2232,11 @@
       "kind": "composes_with"
     },
     {
+      "source": "skill-trace",
+      "target": "ascendc-op-debug",
+      "kind": "composes_with"
+    },
+    {
       "source": "skills-library-router",
       "target": "tilelang-run",
       "kind": "composes_with"
@@ -2599,13 +2644,13 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 274,
+    "edges": 283,
     "entry_points": 25,
     "by_kind": {
       "skill-link": 22,
-      "depends_on": 27,
+      "depends_on": 28,
       "mention": 120,
-      "composes_with": 64,
+      "composes_with": 72,
       "stage": 31,
       "similar_to": 9,
       "specializes": 1

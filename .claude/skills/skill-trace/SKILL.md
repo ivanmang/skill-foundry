@@ -13,7 +13,7 @@ origin: cannbot
 maturity: ready
 owner: cannbot
 relations:
-  composes_with: [cake-evo]
+  composes_with: [cake-evo, ascendc-op-debug]
 ---
 
 # Skill Trace
