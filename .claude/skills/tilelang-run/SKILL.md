@@ -4,6 +4,9 @@ description: >
   Compile, launch, and read the counters of a TileLang body on Ascend, plus the contiguous-load SIMT reference body. Use when you have a TileLang kernel to run and read its dump, or need the load-pattern reference.
 license: Apache-2.0
 category: tilelang
+relations:
+  similar_to: [cce-run]
+  composes_with: [st-analysis]
 origin: library
 owner: skills-library
 maturity: ready

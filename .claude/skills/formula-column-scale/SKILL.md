@@ -4,6 +4,8 @@ description: >
   Write and check the column-scale formula (one scale per column, multiply by the inverse): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a scale is computed per column and applied by multiplication.
 license: Apache-2.0
 category: tilelang
+relations:
+  similar_to: [formula-block-scale, formula-group-scale-broadcast]
 origin: library
 owner: skills-library
 maturity: ready

@@ -4,6 +4,8 @@ description: >
   Write and check the group-scale-broadcast formula (one scale per group, then broadcast-multiply): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a per-group scale is broadcast back to the group.
 license: Apache-2.0
 category: tilelang
+relations:
+  similar_to: [formula-block-scale, formula-column-scale]
 origin: library
 owner: skills-library
 maturity: ready
