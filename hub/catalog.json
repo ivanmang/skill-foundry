@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T08:04:45.851465+00:00",
+  "generated": "2026-12-15T08:09:16.803283+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -1364,7 +1364,7 @@
       "description": "Track skill invocations, durations, and outcomes during operator generation. Records which skills were called, their inputs/outputs, and correlates with final results. MUST use when: (1) Starting any skill step, (2) Completing any skill step, (3) Final summary to correlate skills with outcomes.",
       "category": "ascendc-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
-      "entry": false,
+      "entry": true,
       "stages": [],
       "keywords": [],
       "origin": "cannbot",
