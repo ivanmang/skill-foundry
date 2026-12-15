@@ -3,7 +3,7 @@ name: trace-analysis
 description: >
   Pair a recorded trace with its numbers: get one opcode's busy cycles, draw instruction/IPC/warp figures, and lay out result tables. Use when you have a trace dump and need figures or per-opcode numbers.
 license: Apache-2.0
-category: tooling
+category: tilelang
 origin: library
 owner: skills-library
 maturity: ready

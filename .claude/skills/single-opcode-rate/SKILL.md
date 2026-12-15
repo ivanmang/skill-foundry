@@ -3,7 +3,7 @@ name: single-opcode-rate
 description: >
   Measure one opcode's busy cycles, IPC, and warps across a thread sweep (128/256/512/1024), and draw the single-opcode/uarch chart. Use to build the uarch reference table for an ST study.
 license: Apache-2.0
-category: technique
+category: tilelang
 origin: library
 owner: skills-library
 maturity: ready

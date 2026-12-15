@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T02:37:43.235969+00:00",
+  "generated": "2026-12-15T03:31:58.554943+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -369,7 +369,7 @@
     {
       "name": "cce-opcode-burst",
       "description": "Drive a hand-written CCE opcode (LDS, F2F, FFMA, STS) to its best line via the burst ladder, using the reference single-op schedules. Use when tuning a single-opcode CCE schedule against the measured floor.",
-      "category": "technique",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -382,7 +382,7 @@
     {
       "name": "cce-run",
       "description": "Compile, launch, and read a hand-written CCE body on Ascend, with the __simt_vf__ language reference. Use after writing a CCE body and before measuring it.",
-      "category": "run",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -603,7 +603,7 @@
     {
       "name": "formula-block-scale",
       "description": "Write and check the block-scale formula (one scale for the whole input, then divide): the signature, the SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when the code reduces a whole tensor to a single scale factor.",
-      "category": "formula",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -616,7 +616,7 @@
     {
       "name": "formula-column-scale",
       "description": "Write and check the column-scale formula (one scale per column, multiply by the inverse): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a scale is computed per column and applied by multiplication.",
-      "category": "formula",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -629,7 +629,7 @@
     {
       "name": "formula-dot-product",
       "description": "Write and check the dot-product formula (one sum per output row) in TileLang and hand-written CCE: signatures, SIMT spellings to write vs refuse, measured rows, and run/read recipes for both shelves. Use when the kernel sums a row or vector down to one scalar per output row.",
-      "category": "formula",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -642,7 +642,7 @@
     {
       "name": "formula-group-scale-broadcast",
       "description": "Write and check the group-scale-broadcast formula (one scale per group, then broadcast-multiply): signature, SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when a per-group scale is broadcast back to the group.",
-      "category": "formula",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -1311,7 +1311,7 @@
     {
       "name": "single-opcode-rate",
       "description": "Measure one opcode's busy cycles, IPC, and warps across a thread sweep (128/256/512/1024), and draw the single-opcode/uarch chart. Use to build the uarch reference table for an ST study.",
-      "category": "technique",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -1363,7 +1363,7 @@
     {
       "name": "skills-library-router",
       "description": "Route a task to the right skills-library entry: match a formula by signature, run an ST study, write or run TileLang/CCE bodies, measure an opcode, or draw a trace. Use first, before opening any specific skills-library skill.",
-      "category": "routing",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -1376,7 +1376,7 @@
     {
       "name": "st-analysis",
       "description": "Run a full ST study on a TileLang (or sibling) program: promote a working-best cell through schedule and thread stages, measure single-opcode rates, and write the note up to the head-to-head table. Use when analyzing a kernel's SIMT vs SIMD performance and writing the ANALYSIS report.",
-      "category": "analysis",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -1402,7 +1402,7 @@
     {
       "name": "stage-model",
       "description": "Build the staged theoretical model (Base \u2192 Op-matched \u2192 Serial \u2192 optional stages) for a case, write the TileLang stage schedules, build a roof, and diagnose a long all-warp 0-IPC hole. Use when the study asks for the theoretical model or a next lever.",
-      "category": "technique",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -1441,7 +1441,7 @@
     {
       "name": "tilelang-run",
       "description": "Compile, launch, and read the counters of a TileLang body on Ascend, plus the contiguous-load SIMT reference body. Use when you have a TileLang kernel to run and read its dump, or need the load-pattern reference.",
-      "category": "run",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
@@ -1519,7 +1519,7 @@
     {
       "name": "trace-analysis",
       "description": "Pair a recorded trace with its numbers: get one opcode's busy cycles, draw instruction/IPC/warp figures, and lay out result tables. Use when you have a trace dump and need figures or per-opcode numbers.",
-      "category": "tooling",
+      "category": "tilelang",
       "license": "Apache-2.0",
       "entry": false,
       "stages": [],
