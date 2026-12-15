@@ -1547,6 +1547,11 @@
       "kind": "composes_with"
     },
     {
+      "source": "code-performance-advisor",
+      "target": "npu-perf-method",
+      "kind": "composes_with"
+    },
+    {
       "source": "dsl-baseline-generation-cv",
       "target": "dsl-lowering",
       "kind": "composes_with"
@@ -2117,6 +2122,26 @@
       "kind": "composes_with"
     },
     {
+      "source": "ops-perf-optimize-workflow",
+      "target": "tool-perf-analysis",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-perf-optimize-workflow",
+      "target": "tool-perf-practice",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-perf-optimize-workflow",
+      "target": "tool-perf-report",
+      "kind": "composes_with"
+    },
+    {
+      "source": "ops-perf-optimize-workflow",
+      "target": "ops-perf-acceptance-criteria",
+      "kind": "composes_with"
+    },
+    {
       "source": "ops-perf-postprocess",
       "target": "ops-perf-acceptance-criteria",
       "kind": "mention"
@@ -2644,13 +2669,13 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 283,
+    "edges": 288,
     "entry_points": 25,
     "by_kind": {
       "skill-link": 22,
       "depends_on": 28,
       "mention": 120,
-      "composes_with": 72,
+      "composes_with": 77,
       "stage": 31,
       "similar_to": 9,
       "specializes": 1

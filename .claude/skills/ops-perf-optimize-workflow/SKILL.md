@@ -3,7 +3,7 @@ name: ops-perf-optimize-workflow
 description: Five-stage main orchestrator for AscendC / CANNBot-DSL operator performance optimization. Triggers only when the user explicitly requests performance optimization/tuning of a concrete operator or code directory (or a CANNBot-DSL network case). Handles request intake, dispatch, gate review, looping, recovery, and continuous reporting. For a quick single-report analysis use tool-perf-analysis; for HTML viz use tool-perf-report; for best-practice lookup use tool-perf-practice.
 category: perf-optimize
 relations:
-  composes_with: [ops-perf-baseline-evaluate, ops-perf-preparation, ops-perf-analysis, ops-perf-implementation, ops-perf-postprocess]
+  composes_with: [ops-perf-baseline-evaluate, ops-perf-preparation, ops-perf-analysis, ops-perf-implementation, ops-perf-postprocess, tool-perf-analysis, tool-perf-practice, tool-perf-report, ops-perf-acceptance-criteria]
 entry: true
 stages: ops-perf-baseline-evaluate, ops-perf-preparation, ops-perf-analysis, ops-perf-implementation, ops-perf-postprocess
 license: CANN Open Software License Agreement Version 2.0
