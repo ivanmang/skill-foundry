@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-15T08:18:45.681036+00:00",
+  "generated": "2026-12-15T08:19:26.396277+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -483,7 +483,7 @@
       "description": "Use when generating initial AscendDSL with scope('cube')/scope('vector') structure for CV fused operators, after the CV scaffold exists.",
       "category": "ascendc-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
-      "entry": false,
+      "entry": true,
       "stages": [],
       "keywords": [],
       "origin": "cannbot",
