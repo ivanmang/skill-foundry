@@ -3,7 +3,7 @@ name: code-performance-advisor
 description: Entry point for AscendC kernel performance optimization. Routes to profile, analyze, and report skills. Use when starting or continuing a full optimization session.
 category: ascendc-dev
 relations:
-  composes_with: [code-perf-profile, code-perf-analyze, code-perf-report]
+  composes_with: [code-perf-profile, code-perf-analyze, code-perf-report, npu-perf-method]
 entry: true
 stages: code-perf-profile, code-perf-analyze, code-perf-report
 license: CANN Open Software License Agreement Version 2.0
