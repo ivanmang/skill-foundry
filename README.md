@@ -17,6 +17,7 @@ The first bundled workflow is **regression** (`run → report → review` on the
 - [Importing Skills](docs/IMPORTING_SKILLS.md) — bring external skills/libraries into the corpus
 - [AGENTS.md](AGENTS.md) — the agent-facing contract
 - [**Website**](#website) — `index.html`, a self-contained presentation/intro site
+- [**Skills Graph**](site/skills-graph.html) — interactive graph of all skills (regenerate with `python3 scripts/build_skills_graph.py`)
 
 > **New here?** Start with the [Handbook](docs/HANDBOOK.md) (canonical
 > reference) or the [User Journey](docs/USER_JOURNEY.md); to add a skill, see

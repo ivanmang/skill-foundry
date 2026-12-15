@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "site/**"
   workflow_dispatch:
 
 permissions:
@@ -29,11 +30,13 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      # Stage only the self-contained site (single file), not the whole repo.
+      # Stage the self-contained site plus the skills graph.
       - name: Stage site
         run: |
-          mkdir -p _site
+          mkdir -p _site/site
           cp index.html _site/index.html
+          cp site/skills-graph.html _site/site/skills-graph.html
+          cp site/skills-graph.json _site/site/skills-graph.json
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
