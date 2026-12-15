@@ -400,7 +400,7 @@
       "id": "easyasc-dsl-bridge",
       "category": "ascendc-dev",
       "origin": "cannbot",
-      "entry": false,
+      "entry": true,
       "maturity": "ready",
       "owner": "cannbot",
       "description": "Use when wiring an easyasc-codegen kernel into CAKE evaluation \u2014 generate the torch_npu pybind cpp and ModelNew wrapper with easyasc-style EXECOP dispatch."
@@ -1678,8 +1678,13 @@
     },
     {
       "source": "easyasc-dsl-bridge",
-      "target": "ascendc-op-debug",
-      "kind": "mention"
+      "target": "easyasc-codegen",
+      "kind": "depends_on"
+    },
+    {
+      "source": "easyasc-dsl-bridge",
+      "target": "ascendc-evaluation",
+      "kind": "composes_with"
     },
     {
       "source": "extract-logs",
@@ -2589,13 +2594,13 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 272,
-    "entry_points": 16,
+    "edges": 273,
+    "entry_points": 17,
     "by_kind": {
       "skill-link": 22,
-      "depends_on": 26,
-      "mention": 122,
-      "composes_with": 61,
+      "depends_on": 27,
+      "mention": 121,
+      "composes_with": 62,
       "stage": 31,
       "similar_to": 9,
       "specializes": 1
