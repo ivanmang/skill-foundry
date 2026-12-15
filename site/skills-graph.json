@@ -1392,6 +1392,31 @@
       "kind": "mention"
     },
     {
+      "source": "cce-opcode-burst",
+      "target": "single-opcode-rate",
+      "kind": "depends_on"
+    },
+    {
+      "source": "cce-opcode-burst",
+      "target": "cce-run",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cce-run",
+      "target": "tilelang-run",
+      "kind": "similar_to"
+    },
+    {
+      "source": "cce-run",
+      "target": "trace-analysis",
+      "kind": "composes_with"
+    },
+    {
+      "source": "cce-run",
+      "target": "cce-opcode-burst",
+      "kind": "composes_with"
+    },
+    {
       "source": "code-perf-analyze",
       "target": "code-perf-profile",
       "kind": "mention"
@@ -1635,6 +1660,41 @@
       "source": "extract-logs",
       "target": "run-testcase",
       "kind": "mention"
+    },
+    {
+      "source": "formula-block-scale",
+      "target": "formula-column-scale",
+      "kind": "similar_to"
+    },
+    {
+      "source": "formula-block-scale",
+      "target": "formula-group-scale-broadcast",
+      "kind": "similar_to"
+    },
+    {
+      "source": "formula-column-scale",
+      "target": "formula-block-scale",
+      "kind": "similar_to"
+    },
+    {
+      "source": "formula-column-scale",
+      "target": "formula-group-scale-broadcast",
+      "kind": "similar_to"
+    },
+    {
+      "source": "formula-dot-product",
+      "target": "formula-block-scale",
+      "kind": "similar_to"
+    },
+    {
+      "source": "formula-group-scale-broadcast",
+      "target": "formula-block-scale",
+      "kind": "similar_to"
+    },
+    {
+      "source": "formula-group-scale-broadcast",
+      "target": "formula-column-scale",
+      "kind": "similar_to"
     },
     {
       "source": "full-analysis-pipeline",
@@ -1942,14 +2002,104 @@
       "kind": "mention"
     },
     {
+      "source": "single-opcode-rate",
+      "target": "cce-opcode-burst",
+      "kind": "composes_with"
+    },
+    {
+      "source": "single-opcode-rate",
+      "target": "trace-analysis",
+      "kind": "composes_with"
+    },
+    {
       "source": "skill-import",
       "target": "skill-maintainer",
       "kind": "skill-link"
     },
     {
+      "source": "skills-library-router",
+      "target": "tilelang-run",
+      "kind": "composes_with"
+    },
+    {
+      "source": "skills-library-router",
+      "target": "cce-run",
+      "kind": "composes_with"
+    },
+    {
+      "source": "skills-library-router",
+      "target": "formula-block-scale",
+      "kind": "composes_with"
+    },
+    {
+      "source": "skills-library-router",
+      "target": "formula-column-scale",
+      "kind": "composes_with"
+    },
+    {
+      "source": "skills-library-router",
+      "target": "formula-dot-product",
+      "kind": "composes_with"
+    },
+    {
+      "source": "skills-library-router",
+      "target": "formula-group-scale-broadcast",
+      "kind": "composes_with"
+    },
+    {
+      "source": "skills-library-router",
+      "target": "st-analysis",
+      "kind": "composes_with"
+    },
+    {
+      "source": "skills-library-router",
+      "target": "stage-model",
+      "kind": "composes_with"
+    },
+    {
+      "source": "skills-library-router",
+      "target": "trace-analysis",
+      "kind": "composes_with"
+    },
+    {
+      "source": "st-analysis",
+      "target": "tilelang-run",
+      "kind": "composes_with"
+    },
+    {
+      "source": "st-analysis",
+      "target": "stage-model",
+      "kind": "composes_with"
+    },
+    {
+      "source": "stage-model",
+      "target": "st-analysis",
+      "kind": "composes_with"
+    },
+    {
       "source": "task-observe",
       "target": "task-progress",
       "kind": "mention"
+    },
+    {
+      "source": "tilelang-run",
+      "target": "cce-run",
+      "kind": "similar_to"
+    },
+    {
+      "source": "tilelang-run",
+      "target": "st-analysis",
+      "kind": "composes_with"
+    },
+    {
+      "source": "trace-analysis",
+      "target": "cce-run",
+      "kind": "composes_with"
+    },
+    {
+      "source": "trace-analysis",
+      "target": "single-opcode-rate",
+      "kind": "composes_with"
     },
     {
       "source": "triton-npu-analyze-ir",
@@ -2124,14 +2274,15 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 179,
+    "edges": 209,
     "entry_points": 11,
     "by_kind": {
       "skill-link": 22,
       "mention": 117,
       "stage": 26,
-      "composes_with": 7,
-      "depends_on": 6,
+      "composes_with": 27,
+      "depends_on": 7,
+      "similar_to": 9,
       "specializes": 1
     },
     "by_category": {

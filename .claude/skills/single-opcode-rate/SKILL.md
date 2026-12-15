@@ -4,6 +4,8 @@ description: >
   Measure one opcode's busy cycles, IPC, and warps across a thread sweep (128/256/512/1024), and draw the single-opcode/uarch chart. Use to build the uarch reference table for an ST study.
 license: Apache-2.0
 category: tilelang
+relations:
+  composes_with: [cce-opcode-burst, trace-analysis]
 origin: library
 owner: skills-library
 maturity: ready
