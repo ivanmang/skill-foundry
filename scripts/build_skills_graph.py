@@ -3,6 +3,7 @@
 
 Usage: python3 scripts/build_skills_graph.py
 """
+
 import json
 import re
 from collections import Counter
@@ -75,8 +76,12 @@ def main() -> None:
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(graph, indent=2), encoding="utf-8")
-    print(f"wrote {OUT_JSON} ({graph['stats']['nodes']} nodes, {graph['stats']['edges']} edges)")
-    print("note: re-embed into site/skills-graph.html if the template placeholder is present")
+    print(
+        f"wrote {OUT_JSON} ({graph['stats']['nodes']} nodes, {graph['stats']['edges']} edges)"
+    )
+    print(
+        "note: re-embed into site/skills-graph.html if the template placeholder is present"
+    )
 
 
 if __name__ == "__main__":
