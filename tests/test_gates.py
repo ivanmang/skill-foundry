@@ -220,3 +220,13 @@ class LibraryFingerprintGateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MoveExemptionTest(unittest.TestCase):
+    def test_moved_bodies_matches_stripped_lines(self):
+        removed = ["line one", "line two", "unique"]
+        others = ["line one\nline two\nextra"]
+        self.assertEqual(gates._moved_bodies(removed, others), {"line one", "line two"})
+
+    def test_moved_bodies_empty_when_no_match(self):
+        self.assertEqual(gates._moved_bodies(["gone"], ["still here"]), set())

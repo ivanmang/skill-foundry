@@ -380,24 +380,74 @@ def _git(*args: str) -> str:
     return r.stdout if r.returncode == 0 else ""
 
 
+def _skill_dir_of(path: str) -> str | None:
+    """Return the skill directory for a .claude/skills/<name>/... path, or None."""
+    parts = path.split("/")
+    if len(parts) >= 3 and parts[0] == ".claude" and parts[1] == "skills":
+        return "/".join(parts[:3])
+    return None
+
+
+def _moved_bodies(removed: list[str], other_files_new: list[str]) -> set[str]:
+    """Bodies that appear in any other file under the same skill (a move)."""
+    present: set[str] = set()
+    for content in other_files_new:
+        for line in content.splitlines():
+            body = line.strip()
+            if body:
+                present.add(body)
+    return {b for b in removed if b in present}
+
+
 def _ci_add_only_violations(base: str) -> list[str]:
     """Add-only across base...HEAD, per file, with description fields exempt.
 
     Resolving the frontmatter `description` line range needs the *old* file
     content, so each changed file's old/new blobs are compared directly instead
     of scanning one flat diff (which only carries removed line bodies).
+
+    Move exemption: a line removed from a skill's SKILL.md is not a violation
+    if the same stripped body appears in another file under the same skill
+    directory (content moved into references/, not deleted).
     """
     merge_base = _git("merge-base", base, "HEAD").strip() or base
     files = _git(
         "diff", "--name-only", f"{base}...HEAD", "--", ".claude/skills", "learnings"
     ).split()
+    # Group new content of other files by skill directory for the move check.
+    by_skill: dict[str, list[str]] = {}
+    for path in files:
+        skill = _skill_dir_of(path)
+        if not skill:
+            continue
+        new_content = _git("show", f"HEAD:{path}")
+        by_skill.setdefault(skill, []).append(new_content)
+
     violations: list[str] = []
     for path in files:
         old = _git("show", f"{merge_base}:{path}")
         new = _git("show", f"HEAD:{path}")
         if not old and not new:
             continue
-        violations += check_add_only(old, new)
+        skill = _skill_dir_of(path)
+        is_skill_md = path.endswith("/SKILL.md")
+        if skill and is_skill_md:
+            removed, added, removed_nos = _removed_lines(old, new)
+            exempt = _description_field_lines(old)
+            kept = [body for body, n in zip(removed, removed_nos) if n not in exempt]
+            # Other files in the same skill (exclude this SKILL.md itself).
+            others = []
+            for other in files:
+                if other == path or _skill_dir_of(other) != skill:
+                    continue
+                others.append(_git("show", f"HEAD:{other}"))
+            moved = _moved_bodies(kept, others)
+            kept = [b for b in kept if b not in moved]
+            if _is_retirement(kept, added):
+                continue
+            violations += [f"removed/modified line: {body[:80]}" for body in kept]
+        else:
+            violations += check_add_only(old, new)
     return violations
 
 
