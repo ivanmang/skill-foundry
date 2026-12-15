@@ -12,6 +12,8 @@ license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
 owner: cannbot
+relations:
+  composes_with: [aog-self-critic, ascendc-backward-gen, ascendc-cross-gen-port]
 ---
 
 # aog-op-classify

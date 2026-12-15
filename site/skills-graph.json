@@ -1227,6 +1227,21 @@
   ],
   "edges": [
     {
+      "source": "aog-op-classify",
+      "target": "aog-self-critic",
+      "kind": "composes_with"
+    },
+    {
+      "source": "aog-op-classify",
+      "target": "ascendc-backward-gen",
+      "kind": "composes_with"
+    },
+    {
+      "source": "aog-op-classify",
+      "target": "ascendc-cross-gen-port",
+      "kind": "composes_with"
+    },
+    {
       "source": "aog-perf-eval",
       "target": "ascendc-evaluation",
       "kind": "skill-link"
@@ -1235,6 +1250,11 @@
       "source": "aog-perf-eval",
       "target": "ascendc-evaluation",
       "kind": "depends_on"
+    },
+    {
+      "source": "aog-report-gen",
+      "target": "aog-knowledge-maintain",
+      "kind": "composes_with"
     },
     {
       "source": "ascendc-evaluation",
@@ -1854,6 +1874,11 @@
     {
       "source": "full-analysis-pipeline",
       "target": "skill-maintainer",
+      "kind": "composes_with"
+    },
+    {
+      "source": "general-markdown-quality-checker",
+      "target": "markdown-filename-quality-checker",
       "kind": "composes_with"
     },
     {
@@ -2669,13 +2694,13 @@
   ],
   "stats": {
     "nodes": 136,
-    "edges": 288,
+    "edges": 293,
     "entry_points": 25,
     "by_kind": {
+      "composes_with": 82,
       "skill-link": 22,
       "depends_on": 28,
       "mention": 120,
-      "composes_with": 77,
       "stage": 31,
       "similar_to": 9,
       "specializes": 1
