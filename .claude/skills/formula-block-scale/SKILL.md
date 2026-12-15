@@ -3,7 +3,7 @@ name: formula-block-scale
 description: >
   Write and check the block-scale formula (one scale for the whole input, then divide): the signature, the SIMT spelling to write vs refuse, measured rows, and the run/read recipe. Use when the code reduces a whole tensor to a single scale factor.
 license: Apache-2.0
-category: formula
+category: tilelang
 origin: library
 owner: skills-library
 maturity: ready

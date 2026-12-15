@@ -3,7 +3,7 @@ name: st-analysis
 description: >
   Run a full ST study on a TileLang (or sibling) program: promote a working-best cell through schedule and thread stages, measure single-opcode rates, and write the note up to the head-to-head table. Use when analyzing a kernel's SIMT vs SIMD performance and writing the ANALYSIS report.
 license: Apache-2.0
-category: analysis
+category: tilelang
 origin: library
 owner: skills-library
 maturity: ready

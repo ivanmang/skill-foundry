@@ -254,7 +254,7 @@
     },
     {
       "id": "cce-opcode-burst",
-      "category": "technique",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -263,7 +263,7 @@
     },
     {
       "id": "cce-run",
-      "category": "run",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -416,7 +416,7 @@
     },
     {
       "id": "formula-block-scale",
-      "category": "formula",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -425,7 +425,7 @@
     },
     {
       "id": "formula-column-scale",
-      "category": "formula",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -434,7 +434,7 @@
     },
     {
       "id": "formula-dot-product",
-      "category": "formula",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -443,7 +443,7 @@
     },
     {
       "id": "formula-group-scale-broadcast",
-      "category": "formula",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -893,7 +893,7 @@
     },
     {
       "id": "single-opcode-rate",
-      "category": "technique",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -929,7 +929,7 @@
     },
     {
       "id": "skills-library-router",
-      "category": "routing",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -938,7 +938,7 @@
     },
     {
       "id": "st-analysis",
-      "category": "analysis",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -956,7 +956,7 @@
     },
     {
       "id": "stage-model",
-      "category": "technique",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -983,7 +983,7 @@
     },
     {
       "id": "tilelang-run",
-      "category": "run",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -1037,7 +1037,7 @@
     },
     {
       "id": "trace-analysis",
-      "category": "tooling",
+      "category": "tilelang",
       "origin": "library",
       "entry": false,
       "maturity": "ready",
@@ -2023,15 +2023,10 @@
       "knowledge": 1,
       "perf-optimize": 10,
       "ops-dev": 12,
-      "technique": 3,
-      "run": 2,
+      "tilelang": 12,
       "regression": 9,
-      "formula": 4,
       "repo-ops": 9,
       "perf-analysis": 7,
-      "routing": 1,
-      "analysis": 1,
-      "tooling": 1,
       "triton": 17,
       "workflow": 3
     },

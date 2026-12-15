@@ -3,7 +3,7 @@ name: tilelang-run
 description: >
   Compile, launch, and read the counters of a TileLang body on Ascend, plus the contiguous-load SIMT reference body. Use when you have a TileLang kernel to run and read its dump, or need the load-pattern reference.
 license: Apache-2.0
-category: run
+category: tilelang
 origin: library
 owner: skills-library
 maturity: ready

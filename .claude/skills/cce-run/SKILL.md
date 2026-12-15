@@ -3,7 +3,7 @@ name: cce-run
 description: >
   Compile, launch, and read a hand-written CCE body on Ascend, with the __simt_vf__ language reference. Use after writing a CCE body and before measuring it.
 license: Apache-2.0
-category: run
+category: tilelang
 origin: library
 owner: skills-library
 maturity: ready

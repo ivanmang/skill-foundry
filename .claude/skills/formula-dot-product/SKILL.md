@@ -3,7 +3,7 @@ name: formula-dot-product
 description: >
   Write and check the dot-product formula (one sum per output row) in TileLang and hand-written CCE: signatures, SIMT spellings to write vs refuse, measured rows, and run/read recipes for both shelves. Use when the kernel sums a row or vector down to one scalar per output row.
 license: Apache-2.0
-category: formula
+category: tilelang
 origin: library
 owner: skills-library
 maturity: ready
