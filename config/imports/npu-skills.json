@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "source": "npu-skills",
+  "skills": [
+    {
+      "name": "npu-a5-architecture",
+      "category": "npu-uarch",
+      "entry": false,
+      "description": "A5/A6 AI Core and vector/SIMT pipeline reference (incl. the ascend_docs arch notes): AIC/AIV structure, memory hierarchy, IFU-IDU-OOO-ISU-EXU pipeline, SIMT latency/scheduling/dcache model, ISA log mnemonics, A5-vs-A6 and A2A3-vs-A5 comparisons. Use when a kernel question is really a hardware question (issue model, bank behavior, cache, cross-arch deltas) and the answer must come from the architecture docs. Not for EXU scheduling rules (skill:npu-a5-exu-model) or kernel-writing patterns (npu-vf-patterns).",
+      "entry_file": "architecture/a5-core.md",
+      "include": [
+        "architecture/",
+        "ascend_docs/"
+      ]
+    },
+    {
+      "name": "npu-vf-patterns",
+      "category": "npu-kernel",
+      "entry": false,
+      "description": "Vector-kernel pattern recipes for A5/A6: sort, index-generation, compare-select, strided/unaligned access, intlv/dintlv, broadcast/duplicate, convert, ND-to-NZ, squeeze/TopK, intermediate working-layout search, and the vf-kernel + vf-fusion authoring guides (PTO tile level to handwritten VF). Use when writing or reviewing a CCE kernel and the question is which instruction pattern spells a rearrangement or computation. Not for distribution modes (skill:npu-dist-modes), loop structure (skill:npu-loop-patterns), or reductions (skill:npu-reduce-recipes).",
+      "entry_file": "case-writing/INDEX.md",
+      "include": [
+        "case-writing/INDEX.md",
+        "case-writing/broadcast-duplicate-patterns.md",
+        "case-writing/compare-select-patterns.md",
+        "case-writing/convert-patterns.md",
+        "case-writing/index-generation-patterns.md",
+        "case-writing/intermediate-layouts.md",
+        "case-writing/intlv-dintlv-patterns.md",
+        "case-writing/nd-to-nz-patterns.md",
+        "case-writing/sort-patterns.md",
+        "case-writing/squeeze-patterns.md",
+        "case-writing/squeeze-scatter-topk-pattern.md",
+        "case-writing/strided-unaligned-access.md",
+        "case-writing/vf-fusion-guide.md",
+        "case-writing/vf-kernel-guide.md"
+      ]
+    },
+    {
+      "name": "npu-sim-log-analysis",
+      "category": "npu-perf",
+      "entry": false,
+      "description": "Read A5 simulator and PMU evidence: log analysis over 200+ counters, pipeline timeline reconstruction, VF latency extraction, EXU/IPC analysis, UB grant analysis, VGATHER2 latency model, and the vf-to-pto-isa IPC/UB mapping tooling. Use when a kernel's measured behavior must be explained from dumps and counters instead of guessed. Not for on-device msprof profiling (npu-mixed-kernel-profiling) or roofline budgeting (skill:npu-perf-method).",
+      "entry_file": "performance/log-analysis.md",
+      "include": [
+        "performance/INDEX.md",
+        "performance/log-analysis.md",
+        "performance/pipeline-reconstruction.md",
+        "performance/vf-latency.md",
+        "performance/exu-ipc-analysis.md",
+        "performance/ub-grant-analysis.md",
+        "performance/vgather2-latency-model.md",
+        "performance/a6-analysis.md",
+        "performance/vf-pto-isa-ipc-ub-mapping.md",
+        "performance/gen_pipeline_svg.py",
+        "performance/scripts/"
+      ]
+    },
+    {
+      "name": "npu-lowering-search",
+      "category": "npu-perf",
+      "entry": false,
+      "description": "Measured lowering/unroll/layout candidate search for A5/A6: per-arch weights, merge-mode cells, shortlists within 33%, arch-paths for the next arch, and the measure-and-update loop. Use when deciding which lowering, unroll width, or register layout to build before writing code. Not for the pattern spelling once the candidate is chosen (skill:npu-dist-modes, npu-vf-patterns).",
+      "entry_file": "performance/lowering-search/SKILL.md",
+      "include": [
+        "performance/lowering-search/"
+      ]
+    },
+    {
+      "name": "npu-fa-case-studies",
+      "category": "npu-perf",
+      "entry": false,
+      "description": "FlashAttention and TADD measured case studies on A5: FA pipeline bottleneck, softmax fusion gains, mxfp8/DN layout migration, EXU/FU interaction bench, and the FA4 theory-performance model with its reference doc and scripts. Use when optimizing an FA/softmax-style kernel and prior measured results should anchor the plan. Not for general roofline method (skill:npu-perf-method).",
+      "entry_file": "performance/case-studies/INDEX.md",
+      "include": [
+        "performance/case-studies/",
+        "performance/fa4_theory_performance/"
+      ]
+    },
+    {
+      "name": "npu-mixed-kernel-profiling",
+      "category": "npu-perf",
+      "entry": false,
+      "description": "Profile mixed Cube/Vector kernels on device: mark_stamp instrumentation, msprof op collection, trace.json schema notes, trace-to-swimlane SVG and stage-CSV conversion, FlashAttention stage maps, and msprof-on-simulator profiling. Use when correlating pipeline stages to code on real hardware. Not for simulator dump/PMU analysis (npu-sim-log-analysis).",
+      "entry_file": "profiling/mixed-kernel-profiling.md",
+      "include": [
+        "profiling/",
+        "performance/msprof-simulator-profiling.md"
+      ]
+    },
+    {
+      "name": "npu-epc-measurement",
+      "category": "npu-perf",
+      "entry": false,
+      "description": "Elements-per-cycle measurement on the A5/A2A3 simulators: per-instruction throughput, tile-shape sweeps to CSV, camodel ISA verification, and the validated-results table (VLD=9, VADD=7, VGATHER2=28 cycles). Use when a rate or latency number is needed for a roofline or stage model. Not for dav-3510 per-opcode busy-cycle measurement (skill:single-opcode-rate).",
+      "entry_file": "measurement/a5-throughput.md",
+      "include": [
+        "measurement/",
+        "performance/validated-results.md"
+      ]
+    },
+    {
+      "name": "npu-benchmark-references",
+      "category": "npu-perf",
+      "entry": false,
+      "description": "Measured EPC reference data: the A2A3 183-case / 22-instruction table, the A5 EPC reference, long-context and ops-transformer benchmark catalogs, and the bulk collection scripts. Use when citing a measured reference instead of re-running it. Not for running pto-isa regressions (skill:run-testcase) or choosing benchmark cases (npu-ops-transformer-cases).",
+      "entry_file": "benchmarks/a2a3_epc_reference.md",
+      "include": [
+        "benchmarks/"
+      ]
+    },
+    {
+      "name": "npu-testcase-debugging",
+      "category": "npu-kernel",
+      "entry": false,
+      "description": "Debug wrong kernel output and simulation failures: the testcase-debugger flow, UB overlap and predicate bugs, SSBUF cross-core hangs, A2A3 mask-controlled op overlap, cube bufid mismatch, FA4 conditional-rescaling mismatch, board-only failures, plus the real pto-isa debug journeys and lessons. Use when a gold mismatch, sim failure, or hang needs triage. Not for performance diagnosis (npu-sim-log-analysis).",
+      "entry_file": "debugging/testcase-debugger.md",
+      "include": [
+        "debugging/",
+        "pto-isa/debug/",
+        "pto-isa/journeys/"
+      ]
+    },
+    {
+      "name": "npu-pto-isa-reference",
+      "category": "npu-uarch",
+      "entry": false,
+      "description": "PTO-ISA reference: documented instructions (TLOAD, TASSIGN, TFILLPAD, TQUANT, TPUSH/TPOP A3+A5 guides, ISA layout), memory model, NZ format and tile slicing, A5 intrinsic IR and the VPTO specs, ST testing guides (cpu-sim, npu-sim, ascendc-st), verification plans, and the ISA-assert analysis. Use when exact instruction semantics, encodings, or lowering behavior is the question. Not for TPUSH/TPOP dataflow design (npu-ptoas-tpush-tpop) or Python bindings (npu-torch-jit).",
+      "entry_file": "pto-isa/INDEX.md",
+      "include": [
+        "pto-isa/INDEX.md",
+        "pto-isa/instructions/",
+        "pto-isa/architecture/",
+        "pto-isa/a5_intrinsic/",
+        "pto-isa/vpto/",
+        "pto-isa/testing/",
+        "pto-isa/verification/",
+        "isa_assert_analysis/"
+      ]
+    },
+    {
+      "name": "npu-torch-jit",
+      "category": "npu-kernel",
+      "entry": false,
+      "description": "Run PTO kernels from Python: port a kernel to a Python callable, the ctypes FFI bridge (call_kernel), bisheng JIT compilation, and profiling with msprof or torch_npu.profiler (jit_profile.py). Use when a testcase needs a Python harness or JIT-side profiling. Not for C++ ST runs (skill:run-testcase) or the ISA itself (npu-pto-isa-reference).",
+      "entry_file": "pto-isa/torch_jit/INDEX.md",
+      "include": [
+        "pto-isa/torch_jit/"
+      ]
+    },
+    {
+      "name": "npu-ptoas-tpush-tpop",
+      "category": "npu-uarch",
+      "entry": false,
+      "description": "PTO-AS backend and TPUSH/TPOP ring-buffer dataflow: the ISA design plus next-gen BMU and ST variants, cluster-ID/CVID mapping, pass analysis over IR dumps, shape sweeps, the e2e incore regression, and the testcase generator. Use when the compiler backend, dataflow path, or ID mapping is the subject. Not for VMI/CA metrics (npu-vmi-performance, npu-ca-instruction-breakdown).",
+      "entry_file": "pto-as/tpush_tpop_isa_design.md",
+      "include": [
+        "pto-as/INDEX.md",
+        "pto-as/tpush_tpop_isa_design.md",
+        "pto-as/tpush_tpop_next_gen_bmu.md",
+        "pto-as/tpush_tpop_st.md",
+        "pto-as/appendix_cluster_id_mapping.md",
+        "pto-as/ptoas-e2e-incore-regression.md",
+        "pto-as/generate_testcase.py",
+        "pto-as/pass-analysis/",
+        "pto-as/shape-sweep/"
+      ]
+    },
+    {
+      "name": "npu-ca-instruction-breakdown",
+      "category": "npu-perf",
+      "entry": false,
+      "description": "CA instruction-level breakdown for CCE vs VMI: EX/SU/predicate subcategories, MTE2 wait, dual-issue, stalls, IPC \u2014 with the explorer, reports, and the ca_instr_analysis scripts. Use when explaining a DSL-vs-CCE performance gap at instruction level. Not for roofline-level budgeting (skill:npu-perf-method); the pto-vmi regression skill refreshes its CA metrics from this material.",
+      "entry_file": "pto-as/ca-instruction-breakdown/SKILL.md",
+      "include": [
+        "pto-as/ca-instruction-breakdown/"
+      ]
+    },
+    {
+      "name": "npu-vmi-performance",
+      "category": "npu-perf",
+      "entry": false,
+      "description": "VMI (DSL) performance analysis versus CCE: the measured gap, roofline and MTE2 decomposition, regression-skill notes, and the final report. Use when diagnosing why a DSL vector kernel is slower than its CCE counterpart. Not for the instruction-level view (npu-ca-instruction-breakdown).",
+      "entry_file": "pto-as/vmi-performance-analysis/SKILL.md",
+      "include": [
+        "pto-as/vmi-performance-analysis/"
+      ]
+    },
+    {
+      "name": "npu-pypto-pipeline",
+      "category": "npu-uarch",
+      "entry": false,
+      "description": "PyPTO-to-PTOAS compiler pipeline: the E2E stage flow, ExpandMixedKernel AIV coloring, PA4 paged-attention passes, bufid/cube sync analysis, pass dump examples, loop pipelining, memory-model comparison, and the TPU-LLO vs PyPTO CV pipeline comparison. Use when the compiler's transformations (not the kernel) are under analysis. Not for PyPTO operator development workflows (skill:pypto-op-orchestrator).",
+      "entry_file": "pypto/ptoas_e2e_pipeline.md",
+      "include": [
+        "pypto/"
+      ]
+    },
+    {
+      "name": "npu-ascendc-micro-api",
+      "category": "npu-uarch",
+      "entry": false,
+      "description": "AscendC micro_api intrinsics reference and overview. Use when a kernel is written at the AscendC micro_api layer and intrinsic semantics or usage is needed. Not for the PTO tile layer (npu-pto-isa-reference) or CCE authoring (skill:cce-run).",
+      "entry_file": "ascendc/micro_api/overview.md",
+      "include": [
+        "ascendc/"
+      ]
+    },
+    {
+      "name": "npu-xpu-cross-platform",
+      "category": "npu-studies",
+      "entry": false,
+      "description": "Cross-platform compiler and accelerator analysis: XLA GPU, TPU, Habana, Hexagon, TileLang, CuTeDSL, and AscendNPU-IR stack comparisons, plus the GPU atomic-add and PTX-div studies. Use when an Ascend design decision should be informed by how other accelerator stacks solved the same problem. Not for Ascend kernel authoring or measurement.",
+      "entry_file": "xpu_analysis/INDEX.md",
+      "include": [
+        "xpu_analysis/"
+      ]
+    },
+    {
+      "name": "npu-ops-transformer-cases",
+      "category": "npu-studies",
+      "entry": false,
+      "description": "ops-transformer case corpus: the unified cases.yaml catalog for attention, FFN, MoE, and GMM ops (single-node, no mc2) plus per-op documentation from both the attention and ffn-moe case sets. Use when picking, extending, or reviewing benchmark cases for those op families. Not for EPC reference data (npu-benchmark-references).",
+      "entry_file": "attention-cases/INDEX.md",
+      "include": [
+        "attention-cases/",
+        "ffn-moe-cases/"
+      ]
+    },
+    {
+      "name": "npu-dv121-campaign",
+      "category": "npu-studies",
+      "entry": false,
+      "description": "DavidV121 (A6, NPU 9201) campaign record: a1-a6 performance, b1-b4 golden/timing/CV-sync/SO-hook verification, c1-c3 coverage/regression/VMI-vector, business ops, the e1 standardized pi-agent workflow, dead-loop and audit findings, plus bench, chains, and scripts. Use when prior A6 results should anchor new A6 work. Not for A5-to-A6 porting rules (skill:npu-a6-migration).",
+      "entry_file": "dv121/INDEX.md",
+      "include": [
+        "dv121/"
+      ]
+    },
+    {
+      "name": "npu-seg-topics",
+      "category": "npu-studies",
+      "entry": false,
+      "description": "Segment-stack deep dives: FA4 computation flow and control, TPipe local-FIFO reuse, TPUSH-FIXP feature analysis, the PTO hardware-design summary, PyPTO stack overviews (incl. the Qwen studies' pass analyses and regression notes), and the HKSeg keynote. Use when the seg-stack internals (FA4/TPipe/TPUSH) are what matters. Not for kernel-writing patterns (npu-vf-patterns). Generated compiler dumps (passes_dump, pto kernels) stay in the source repo.",
+      "entry_file": "seg_topics/FA4_computation_flow_and_control.md",
+      "include": [
+        "seg_topics/FA4_computation_flow_and_control.md",
+        "seg_topics/a5-tpipe-local-fifo-reuse.md",
+        "seg_topics/a5-tpush-fixp-features-analysis.md",
+        "seg_topics/pto_hardware_design_summary.md",
+        "seg_topics/hkseg-keynote-0410.txt",
+        "seg_topics/fa4_msprof_pipeline_correlation.svg",
+        "seg_topics/tpush_tpop_overview.pptx",
+        "seg_topics/vf_fusion_performance_v1.pptx",
+        "seg_topics/pypto_stack_overview/",
+        "seg_topics/pypto_stack_overview_qwen_study/*.md",
+        "seg_topics/pypto_stack_overview_qwen_study/regression_2026-05-10/README.md",
+        "seg_topics/pypto_stack_overview_qwen_study_0511/*.md",
+        "seg_topics/pypto_stack_overview_qwen_study_0511/regression_2026-05-10/README.md"
+      ]
+    },
+    {
+      "name": "npu-tile-model",
+      "category": "npu-studies",
+      "entry": false,
+      "description": "Generic tile programming model analysis: frontend IR, compiler passes, hardware lowering, algorithms, and case studies \u2014 the design space of tile-based programming models beyond PTO. Use when reasoning about tile-IR design decisions generically. Not for PTO-ISA specifics (npu-pto-isa-reference).",
+      "entry_file": "tile_programming_model_analysis/INDEX.md",
+      "include": [
+        "tile_programming_model_analysis/"
+      ]
+    },
+    {
+      "name": "npu-simt-inline-asm",
+      "category": "npu-perf",
+      "entry": false,
+      "description": "SIMT inline-asm authoring for A5/A6 CCE kernels: the language and assembly contract for hand-written SIMT inline assembly. Use when a kernel needs inline asm and the exact spelling/constraints are needed. Not for the __simt_vf__ body reference or compile-launch loop (skill:cce-run).",
+      "entry_file": "simt/simt-inline-asm/SKILL.md",
+      "include": [
+        "simt/"
+      ]
+    }
+  ]
+}

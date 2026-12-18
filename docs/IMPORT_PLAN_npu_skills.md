@@ -207,6 +207,28 @@ chain): merge into them via `./harness teach` + promote — do **not** fork seco
 Their bodies stay native, but vendor their npu_skills sources into their `references/`
 so `--sync` can track the upstream docs they were derived from.
 
+**Manifest drafted (R2 step 1, 2026-12-18): `config/imports/npu-skills.json`** — 22
+skills · 572 vendored files, validated with the importer's own resolver (all
+`entry_file`s exist, no double-includes, **zero orphan docs**). Coverage ledger:
+
+- **Manifest** (572 files) — the 22 new skills of §4, categories per the R1 taxonomy.
+- **Extends — vendor into existing skills via `./harness teach` + promote, not the
+  manifest** (19 files):
+  - `npu-a5-exu-model` ← case-writing/instruction-families.md, kernel-writing-rules.md
+  - `npu-dist-modes` ← case-writing/load-dist-modes.md, store-dist-modes.md
+  - `npu-loop-patterns` ← case-writing/vloop-steady-state-patterns.md, predicate-patterns.md, post-update-and-fusion-tradeoffs.md
+  - `npu-reduce-recipes` ← case-writing/reduce-patterns.md, a6-case-writing-notes.md
+  - `npu-perf-method` ← performance/prediction.md, predictor.py
+  - `pto-isa` + regression chain ← workflows/ (6 files)
+- **Skipped by decision**: root umbrella `SKILL.md` + `README.md` (routing text only),
+  `cannbot-vs-npu-skills-comparison.md` (provenance meta), `seg_topics_all.tar.gz`
+  (archive of the study dumps), `v200/` (empty artifacts; local `v200-v926` covers),
+  `exploration/` (hold — research in flight; promote on a later `--sync`), and the
+  qwen-study compiler dumps under `seg_topics/` (~720 regenerable passes_dump/ptoas/
+  pto-kernel files).
+- **Size note**: `npu-ca-instruction-breakdown` vendors its full ~30 MB explorer
+  bundle set — it is the operational data the `pto-vmi` CA refresh runs against.
+
 ## 6. Phases
 
 | Phase | Scope | Exit criterion |
