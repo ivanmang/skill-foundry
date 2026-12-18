@@ -9,6 +9,15 @@
       "mode": "vendor",
       "scope_hint": "Ascend kernel SIMT/SIMD performance: TileLang and hand-written CCE bodies, formulas, run recipes, measurement techniques, and trace tooling.",
       "mapping": "config/imports/skills-library.json"
+    },
+    "npu-skills": {
+      "type": "knowledge-library",
+      "location": "/home/ivanmang/npu_skills",
+      "origin": "library",
+      "owner": "npu-skills",
+      "mode": "vendor",
+      "scope_hint": "Ascend A5/A6 PTO-stack kernel knowledge: PTO-ISA/PTO-AS/PyPTO reference, case-writing patterns, architecture, sim-log/PMU analysis, profiling, measurement and benchmark data, debugging, and case-campaign studies \u2014 the npu_skills knowledge base.",
+      "mapping": "config/imports/npu-skills.json"
     }
   }
 }
