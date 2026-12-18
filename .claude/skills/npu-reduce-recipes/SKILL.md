@@ -4,6 +4,8 @@ description: >
   Use when writing or optimizing vector reductions (per-group absmax, row
   reduce, cascade/pack) on A5 or A6: choosing vcmax/vcgmax/vmax-tree recipes,
   deferring packs, or porting A5 reduce intrinsics to A6 v2 instructions.
+  Not for general vector patterns (skill:npu-vf-patterns) or EXU scheduling
+  (skill:npu-a5-exu-model).
 category: npu-kernel
 license: CANN Open Software License Agreement Version 2.0
 origin: native
@@ -12,6 +14,12 @@ owner: skill-foundry
 ---
 
 # Reduce recipes
+
+## How to use
+
+1. Pick the recipe by reduction shape (per-group absmax, row reduce, cascade/pack).
+2. On A6, re-spell via the v2 instruction split and defer packs.
+3. Check the measured anchors before trading one recipe for another.
 
 ## A5: monolithic reduces (SLIDE/VEC, EXQ0-only, lat 9–15)
 One instruction does lane-reduce + cascade/pack. Monolithic = serial on the one
@@ -43,3 +51,10 @@ two stages overlap across units in the OOO engine.
 ## Gotchas
 
 - Drafted hub/inbox/npu-reduce-recipes/SKILL.md: compiler-lowering table, patterns, measured anchors (AbsReduceMax 462/553/488; vmax bypass gap=1). Source: npu_skills reduce-patterns + a6-notes §3. (was: A5 reduce recipes (vcmax-per-VL, monolithic calls) applied verbatim on A6; no record that A6 splits every A5 reduce into 2 instructions on 2 units or that the deferred-pack pattern exists.) — `dissection of npu_skills case-writing (2026-11-04)`
+
+## Source references
+
+Upstream docs this skill was dissected from, vendored verbatim from the npu_skills knowledge base:
+
+- [`references/case-writing/reduce-patterns.md`](references/case-writing/reduce-patterns.md) — A5 reduction recipes, VL/group/DN
+- [`references/case-writing/a6-case-writing-notes.md`](references/case-writing/a6-case-writing-notes.md) — A6 case-writing deltas incl. the v2 reduce split
