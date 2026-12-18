@@ -10,6 +10,8 @@ description: >
 license: CANN Open Software License Agreement Version 2.0
 compatibility: Requires python3. A standalone parser ships in scripts/parse_gtest.py.
 category: regression
+relations:
+  depends_on: [run-testcase]
 origin: native
 maturity: ready
 owner: skill-foundry

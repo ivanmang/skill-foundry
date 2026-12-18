@@ -3,7 +3,9 @@ name: stage-model
 description: >
   Build the staged theoretical model (Base → Op-matched → Serial → optional stages) for a case, write the TileLang stage schedules, build a roof, and diagnose a long all-warp 0-IPC hole. Use when the study asks for the theoretical model or a next lever.
 license: Apache-2.0
-category: technique
+category: tilelang
+relations:
+  composes_with: [st-analysis]
 origin: library
 owner: skills-library
 maturity: ready

@@ -14,6 +14,10 @@ Usage:
   ./harness skills load <name>         # print a skill's SKILL.md (+ references)
   ./harness skills --refresh            # rewrite hub/catalog.json + docs/SKILLS_INDEX.md
   ./harness skills --check              # exit 1 if catalog/index are stale (no writes)
+  ./harness skills --related <name>     # typed SkillDAG neighbors
+  ./harness skills --related <name> --type depends_on
+  ./harness skills --retrieve <query>   # ranked skills for a task
+  ./harness skills --compile <query>    # retrieve + order into a DAG
   ./harness skills --json
 """
 
@@ -84,6 +88,7 @@ def collect() -> list[dict]:
                     "maturity": (fm.get("maturity") or "ready").strip(),
                     "status": status,
                     "path": str(d.relative_to(HARNESS)),
+                    "relations": _parse_relations(fm.get("relations")),
                 }
             )
     return out
@@ -478,7 +483,208 @@ def load_skill(
     return 0
 
 
+def _parse_relations(value: object) -> dict[str, list[str]]:
+    """Normalize a relations frontmatter value into {type: [targets]}."""
+    if not isinstance(value, dict):
+        return {}
+    out: dict[str, list[str]] = {}
+    for kind, raw in value.items():
+        if kind not in validate_skills.RELATION_TYPES:
+            continue
+        targets = validate_skills._relation_targets(raw)
+        if targets:
+            out[kind] = targets
+    return out
+
+
+def related(name: str, kind: str | None = None) -> int:
+    """Print typed neighbors of a skill. Exit 1 if the skill is unknown."""
+    skills = collect()
+    by_name = {s["name"]: s for s in skills}
+    skill = by_name.get(name)
+    if not skill:
+        print(f"unknown skill: {name}", file=sys.stderr)
+        return 1
+    rels = skill.get("relations") or {}
+    if kind:
+        if kind not in validate_skills.RELATION_TYPES:
+            print(
+                f"unknown relation type: {kind} "
+                f"(expected one of {', '.join(validate_skills.RELATION_TYPES)})",
+                file=sys.stderr,
+            )
+            return 1
+        rels = {kind: rels.get(kind, [])}
+    if not any(rels.values()):
+        print(f"{name}: no relations")
+        return 0
+    print(f"{name}")
+    for k in validate_skills.RELATION_TYPES:
+        targets = rels.get(k) or []
+        if not targets:
+            continue
+        print(f"  {k}:")
+        for t in targets:
+            desc = (by_name.get(t) or {}).get("description") or ""
+            first = desc.split(". ")[0][:100]
+            print(f"    - {t}" + (f" — {first}" if first else ""))
+    return 0
+
+
+def _name_score(q_tokens: set[str], name_tokens: set[str]) -> int:
+    """Name overlap, with a stem match so 'analyse' hits 'analysis'.
+
+    A name token is covered if it is in the query or shares a 3-char stem
+    with a query token. All name tokens covered counts as an exact match,
+    so 'st analyse' covers 'st-analysis'.
+    """
+
+    def covered(n: str) -> bool:
+        if n in q_tokens:
+            return True
+        if len(n) < 3:
+            return False
+        return any(
+            len(q) >= 3 and (q.startswith(n[:4]) or n.startswith(q[:4]))
+            for q in q_tokens
+        )
+
+    covered_n = [n for n in name_tokens if covered(n)]
+    exact = 4 if name_tokens and len(covered_n) == len(name_tokens) else 0
+    overlap = len(q_tokens & name_tokens)
+    stem = len(covered_n) - overlap
+    return exact + overlap * 2 + max(stem, 0) * 2
+
+
+def retrieve(query: str, k: int = 5) -> int:
+    """Rank skills for a task and expand from the best seed along typed edges.
+
+    Ranking: exact name match > entry point > keyword overlap. Expansion is
+    from the single best seed so unrelated top hits do not pollute the set.
+    """
+    skills = collect()
+    by_name = {s["name"]: s for s in skills}
+    q_tokens = set(re.findall(r"[a-z0-9]+", query.lower()))
+    scored = []
+    for s in skills:
+        name_tokens = set(re.findall(r"[a-z0-9]+", s["name"]))
+        text_tokens = set(
+            re.findall(
+                r"[a-z0-9]+",
+                (
+                    s["name"]
+                    + " "
+                    + s.get("description", "")
+                    + " "
+                    + s.get("category", "")
+                ).lower(),
+            )
+        )
+        overlap = len(q_tokens & text_tokens)
+        name_score = _name_score(q_tokens, name_tokens)
+        if not overlap and not name_score:
+            continue
+        # Name tokens count more than description tokens so "lower a DSL"
+        # prefers dsl-lowering over an entry point that merely mentions DSL.
+        # Stem match so "analyse" hits "analysis".
+        entry = 1 if s.get("entry") else 0
+        scored.append((name_score + entry + overlap, name_score, entry, s["name"]))
+    if not scored:
+        print(f"no skills matched: {query}")
+        return 0
+    scored.sort(reverse=True)
+    best = scored[0][3]
+    # expand from the best seed only
+    rels = by_name[best].get("relations") or {}
+    print(f"query: {query}")
+    print(f"best: {best}" + (" (entry)" if by_name[best].get("entry") else ""))
+    desc = (by_name[best].get("description") or "").split(". ")[0][:100]
+    if desc:
+        print(f"  {desc}")
+    if rels:
+        print("  expand:")
+        for kind in validate_skills.RELATION_TYPES:
+            for t in rels.get(kind) or []:
+                td = (by_name.get(t) or {}).get("description") or ""
+                first = td.split(". ")[0][:80]
+                print(f"    {kind} → {t}" + (f" — {first}" if first else ""))
+    others = [name for _, _, _, name in scored[1:k] if name != best]
+    if others:
+        print("  also matched:")
+        for name in others:
+            mark = " (entry)" if by_name[name].get("entry") else ""
+            print(f"    - {name}{mark}")
+    return 0
+
+
+def compile_plan(query: str, k: int = 6) -> int:
+    """Retrieve skills for a task and order them into an executable DAG.
+
+    depends_on edges set the order (prerequisites first). composes_with edges
+    are listed as co-used. Cycles fall back to the seed order.
+    """
+    skills = collect()
+    by_name = {s["name"]: s for s in skills}
+    # reuse retrieve scoring by calling it is awkward; rank inline
+    q_tokens = set(re.findall(r"[a-z0-9]+", query.lower()))
+    scored = []
+    for s in skills:
+        name_tokens = set(re.findall(r"[a-z0-9]+", s["name"]))
+        text_tokens = set(
+            re.findall(
+                r"[a-z0-9]+",
+                (
+                    s["name"]
+                    + " "
+                    + s.get("description", "")
+                    + " "
+                    + s.get("category", "")
+                ).lower(),
+            )
+        )
+        overlap = len(q_tokens & text_tokens)
+        name_score = _name_score(q_tokens, name_tokens)
+        if not overlap and not name_score:
+            continue
+        entry = 1 if s.get("entry") else 0
+        scored.append((name_score + entry + overlap, s["name"]))
+    if not scored:
+        print(f"no skills matched: {query}")
+        return 0
+    scored.sort(reverse=True)
+    seed = scored[0][1]
+    # gather the working set: seed + its typed neighbors
+    working = [seed]
+    rels = by_name[seed].get("relations") or {}
+    for kind in ("depends_on", "composes_with", "specializes"):
+        for t in rels.get(kind) or []:
+            if t not in working:
+                working.append(t)
+    # topo order by depends_on within the working set
+    deps: dict[str, set[str]] = {n: set() for n in working}
+    for n in working:
+        for t in (by_name.get(n) or {}).get("relations", {}).get("depends_on") or []:
+            if t in deps:
+                deps[n].add(t)
+    ordered = []
+    remaining = set(working)
+    while remaining:
+        ready = sorted(n for n in remaining if not (deps[n] & remaining))
+        if not ready:
+            ordered.extend(sorted(remaining))
+            break
+        ordered.append(ready[0])
+        remaining.remove(ready[0])
+    print(f"query: {query}")
+    print(f"plan ({len(ordered)} steps):")
+    for i, name in enumerate(ordered, 1):
+        mark = " (entry)" if (by_name.get(name) or {}).get("entry") else ""
+        print(f"  {i}. {name}{mark}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+
     ap = argparse.ArgumentParser(
         description="List/search skills, refresh catalog + index."
     )
@@ -523,6 +729,30 @@ def main(argv: list[str] | None = None) -> int:
         help="Preset for --install/--uninstall ('core' = origin: native).",
     )
     ap.add_argument("--entry", action="store_true", help="Entry points only.")
+    ap.add_argument(
+        "--compile",
+        default=None,
+        metavar="QUERY",
+        help="Retrieve skills and order them into an executable DAG.",
+    )
+    ap.add_argument(
+        "--retrieve",
+        default=None,
+        metavar="QUERY",
+        help="Rank skills for a task and expand from the best seed.",
+    )
+    ap.add_argument(
+        "--related",
+        default=None,
+        metavar="NAME",
+        help="Show typed SkillDAG neighbors of this skill.",
+    )
+    ap.add_argument(
+        "--type",
+        default=None,
+        help="With --related: filter to one relation type "
+        "(depends_on|specializes|composes_with|similar_to|conflicts_with).",
+    )
     ap.add_argument(
         "--name",
         action="append",
@@ -569,6 +799,12 @@ def main(argv: list[str] | None = None) -> int:
         "skill_name", nargs="?", default=None, help="Skill name for 'load'."
     )
     args = ap.parse_args(argv)
+    if args.compile:
+        return compile_plan(args.compile)
+    if args.retrieve:
+        return retrieve(args.retrieve)
+    if args.related:
+        return related(args.related, args.type)
 
     if args.sub == "load":
         if not args.skill_name:

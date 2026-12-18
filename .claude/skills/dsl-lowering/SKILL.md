@@ -7,6 +7,11 @@ subagent:
   agent_type: general
   reason: "Multi-pass transformation with compilation requires autonomous error recovery; subagent keeps orchestrator context clean."
 category: ascendc-dev
+relations:
+  depends_on: [dsl-baseline-generation-easyasc, easyasc-codegen, dsl-baseline-generation]
+  composes_with: [dsl-lowering-cv]
+entry: true
+stages: dsl-baseline-generation-easyasc, dsl-lowering-cv, easyasc-codegen
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

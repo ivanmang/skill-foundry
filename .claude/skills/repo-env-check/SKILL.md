@@ -2,6 +2,8 @@
 name: repo-env-check
 description: Use when checking the chosen conda/Python + CANN development environment during requirement alignment, and recording authorization and evidence.
 category: repo-ops
+relations:
+  depends_on: [repo-requirement]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

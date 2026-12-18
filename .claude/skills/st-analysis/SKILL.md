@@ -3,7 +3,10 @@ name: st-analysis
 description: >
   Run a full ST study on a TileLang (or sibling) program: promote a working-best cell through schedule and thread stages, measure single-opcode rates, and write the note up to the head-to-head table. Use when analyzing a kernel's SIMT vs SIMD performance and writing the ANALYSIS report.
 license: Apache-2.0
-category: analysis
+category: tilelang
+relations:
+  depends_on: [tilelang-run]
+  composes_with: [cce-run, stage-model, trace-analysis, single-opcode-rate]
 origin: library
 owner: skills-library
 maturity: ready
@@ -41,3 +44,13 @@ Open `references/analyze/st-analysis/procedure.md` first.
 
 - The reference files are snapshots; the source library is the single source of truth. Refresh with `./harness import <source> --sync`.
 - Open one file per job (the library's `job → one open` rule).
+
+## Flow
+
+1. `tilelang-run` (or `cce-run` for a hand-written body) — compile, launch, read counters.
+2. `stage-model` — staged theoretical model, schedule patterns, roof, I-cache stall.
+3. `single-opcode-rate` — per-opcode busy cycles across the thread sweep.
+4. `trace-analysis` — pair the trace with numbers and draw Instr IPC / Warp IPC.
+5. This skill — write `Analysis.baseline.md` and `ANALYSIS.md` up to the head-to-head table.
+
+Start at `references/analyze/st-analysis/procedure.md`. Section order is `spine.md`.

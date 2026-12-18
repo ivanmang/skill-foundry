@@ -17,8 +17,16 @@ class TriageTest(unittest.TestCase):
         }
         outcomes = {
             "rows": [
-                {"cwd": "/x", "loaded": ["run-testcase"], "outcome": {"status": "FAIL"}},
-                {"cwd": "/y", "loaded": ["extract-logs"], "outcome": {"status": "PASS"}},
+                {
+                    "cwd": "/x",
+                    "loaded": ["run-testcase"],
+                    "outcome": {"status": "FAIL"},
+                },
+                {
+                    "cwd": "/y",
+                    "loaded": ["extract-logs"],
+                    "outcome": {"status": "PASS"},
+                },
             ]
         }
         items = cadence.triage(health, outcomes)
@@ -40,12 +48,17 @@ class TopLoadedTest(unittest.TestCase):
         self.assertEqual(top, [("a", 9), ("c", 5), ("b", 2)])
 
     def test_tie_break_alphabetical(self):
-        self.assertEqual(cadence.top_loaded({"skill_loads": {"z": 1, "a": 1}}, n=2), [("a", 1), ("z", 1)])
+        self.assertEqual(
+            cadence.top_loaded({"skill_loads": {"z": 1, "a": 1}}, n=2),
+            [("a", 1), ("z", 1)],
+        )
 
 
 class EvalCoverageTest(unittest.TestCase):
     def test_corpus_task_set_and_missing_and_external(self):
-        rows = cadence.eval_coverage(["run-testcase", "task-observe", "tilelanggym-st-explore"])
+        rows = cadence.eval_coverage(
+            ["run-testcase", "task-observe", "tilelanggym-st-explore"]
+        )
         by = {r["skill"]: r["status"] for r in rows}
         self.assertIn("in eval task set", by["run-testcase"])
         self.assertIn("author one", by["task-observe"])
@@ -63,7 +76,8 @@ class SnapshotTest(unittest.TestCase):
         prev = {"ts": "t", "summary": {"a": 1, "b": 2}}
         self.assertEqual(cadence.snapshot_diff({"a": 2, "b": 2}, prev), ["a: 1 → 2"])
         self.assertEqual(
-            cadence.snapshot_diff({"a": 1, "b": 2}, prev), ["(no change since last cadence)"]
+            cadence.snapshot_diff({"a": 1, "b": 2}, prev),
+            ["(no change since last cadence)"],
         )
 
 
@@ -89,18 +103,20 @@ class RenderTest(unittest.TestCase):
             self.assertIn(needle, text)
 
     def test_empty_triage_renders_placeholder(self):
-        text = cadence.render_report(
-            {}, [], [], [], [], wrote=False
-        )
+        text = cadence.render_report({}, [], [], [], [], wrote=False)
         self.assertIn("nothing to triage", text)
 
 
 class MainWiringTest(unittest.TestCase):
     def test_eval_flag_invokes_paired_run(self):
         calls = []
-        with mock.patch.object(cadence, "coverage") as cov, mock.patch.object(
-            cadence.eval_paired, "main", side_effect=lambda a: calls.append(a) or 0
-        ), mock.patch.object(cadence, "metrics") as m:
+        with (
+            mock.patch.object(cadence, "coverage") as cov,
+            mock.patch.object(
+                cadence.eval_paired, "main", side_effect=lambda a: calls.append(a) or 0
+            ),
+            mock.patch.object(cadence, "metrics") as m,
+        ):
             m.skill_health.return_value = {}
             m.skill_outcomes.return_value = {}
             cov.main.return_value = 0

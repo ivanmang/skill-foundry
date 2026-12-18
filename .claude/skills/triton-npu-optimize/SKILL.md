@@ -2,6 +2,9 @@
 name: triton-npu-optimize
 description: Use when iteratively optimizing an Ascend NPU operator through correctness and performance gates with a canonical baseline and profiler-backed diagnosis.
 category: triton
+relations:
+  depends_on: [triton-npu-analyze-round-performance]
+  composes_with: [triton-npu-optimize-knowledge, triton-npu-retrieve-patterns]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

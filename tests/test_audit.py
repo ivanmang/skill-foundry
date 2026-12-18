@@ -29,7 +29,9 @@ def _skill(
     for rel, lines in (refs or {}).items():
         p = d / "references" / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("\n".join(f"line {i}" for i in range(lines)) + "\n", encoding="utf-8")
+        p.write_text(
+            "\n".join(f"line {i}" for i in range(lines)) + "\n", encoding="utf-8"
+        )
     return d
 
 
@@ -55,7 +57,9 @@ class BlocksTest(unittest.TestCase):
 
     def test_blank_lines_inside_fence_stay_together(self):
         body = "before\n\n```\ncode\n\nstill code\n```\n\nafter"
-        self.assertEqual(audit.blocks(body), ["before", "```\ncode\n\nstill code\n```", "after"])
+        self.assertEqual(
+            audit.blocks(body), ["before", "```\ncode\n\nstill code\n```", "after"]
+        )
 
 
 class ProcFirstTest(unittest.TestCase):
@@ -107,12 +111,17 @@ class BoundaryTest(unittest.TestCase):
             self.assertTrue(audit.has_boundary(f"{heading}\n\nirrelevant", ""), heading)
 
     def test_line_anchored_scope_exclusion(self):
-        for line in ("Out of scope: TBE operators.", "- Not for capturing corrections."):
+        for line in (
+            "Out of scope: TBE operators.",
+            "- Not for capturing corrections.",
+        ):
             self.assertTrue(audit.has_boundary(f"intro\n\n{line}\n", ""), line)
 
     def test_description_boundary(self):
         self.assertTrue(
-            audit.has_boundary("body", "Renders a template; not for implementing kernels.")
+            audit.has_boundary(
+                "body", "Renders a template; not for implementing kernels."
+            )
         )
 
     def test_mid_sentence_out_of_scope_is_not_a_boundary(self):
@@ -126,7 +135,7 @@ class BoundaryTest(unittest.TestCase):
 
     def test_bulleted_do_not_use_is_not_a_boundary(self):
         # Conservative by design: content rules may start lines too.
-        body = "- Do not use \"Attempt A/B\" as the public name."
+        body = '- Do not use "Attempt A/B" as the public name.'
         self.assertFalse(audit.has_boundary(body, "benchmarks ops"))
 
 
@@ -240,15 +249,36 @@ class AuditSkillTest(unittest.TestCase):
 class SummarizeTest(unittest.TestCase):
     def _rows(self) -> list[dict]:
         base = dict(
-            ref_files=0, ref_lines=0, boundary=True, fallback=True, proc_first=True,
+            ref_files=0,
+            ref_lines=0,
+            boundary=True,
+            fallback=True,
+            proc_first=True,
             source=True,
         )
         return [
-            dict(name="big", maturity="ready", deprecated=False, body_lines=500, **base),
-            dict(name="old", maturity="deprecated", deprecated=True, body_lines=999, **base),
-            dict(name="small", maturity="ready", deprecated=False, body_lines=10,
-                 boundary=False, fallback=False, proc_first=False, ref_files=0, ref_lines=0,
-                 source=False),
+            dict(
+                name="big", maturity="ready", deprecated=False, body_lines=500, **base
+            ),
+            dict(
+                name="old",
+                maturity="deprecated",
+                deprecated=True,
+                body_lines=999,
+                **base,
+            ),
+            dict(
+                name="small",
+                maturity="ready",
+                deprecated=False,
+                body_lines=10,
+                boundary=False,
+                fallback=False,
+                proc_first=False,
+                ref_files=0,
+                ref_lines=0,
+                source=False,
+            ),
         ]
 
     def test_counts_exclude_deprecated(self):
@@ -268,7 +298,8 @@ class SummarizeTest(unittest.TestCase):
         rows = self._rows()
         # 'old' (999, deprecated) must drop out; live rows sort descending.
         self.assertEqual(
-            [r["name"] for r in audit.top_offenders(rows, "body_lines")], ["big", "small"]
+            [r["name"] for r in audit.top_offenders(rows, "body_lines")],
+            ["big", "small"],
         )
         self.assertEqual(
             [r["name"] for r in audit.top_offenders(rows, "body_lines", n=1)], ["big"]
@@ -286,8 +317,15 @@ class CoverageSectionTest(unittest.TestCase):
 
         rows = [
             dict(
-                name="demo", maturity="ready", deprecated=False, body_lines=500,
-                ref_files=1, ref_lines=9, boundary=False, fallback=True, proc_first=False,
+                name="demo",
+                maturity="ready",
+                deprecated=False,
+                body_lines=500,
+                ref_files=1,
+                ref_lines=9,
+                boundary=False,
+                fallback=True,
+                proc_first=False,
                 source=False,
             )
         ]

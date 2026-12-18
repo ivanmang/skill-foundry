@@ -3,7 +3,10 @@ name: cce-opcode-burst
 description: >
   Drive a hand-written CCE opcode (LDS, F2F, FFMA, STS) to its best line via the burst ladder, using the reference single-op schedules. Use when tuning a single-opcode CCE schedule against the measured floor.
 license: Apache-2.0
-category: technique
+category: tilelang
+relations:
+  depends_on: [single-opcode-rate]
+  composes_with: [cce-run]
 origin: library
 owner: skills-library
 maturity: ready

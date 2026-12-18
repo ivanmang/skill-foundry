@@ -2,6 +2,8 @@
 name: triton-npu-profile-operator
 description: Use when profiling Ascend NPU operators — identifying hot operators and timing bottlenecks, summarizing performance evidence, or inspecting profiler artifacts.
 category: triton
+relations:
+  depends_on: [triton-npu-prepare-optimize-baseline]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

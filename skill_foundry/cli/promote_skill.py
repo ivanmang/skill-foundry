@@ -46,9 +46,7 @@ def _style_warnings(folder) -> None:
 def _mechanical_gates(src) -> list[str]:
     """Spec + secrets + style-contract violations for a draft folder."""
     body = (src / "SKILL.md").read_text(encoding="utf-8", errors="replace")
-    return list(
-        dict.fromkeys(gates.check_skill_spec(src) + gates.check_secrets(body))
-    )
+    return list(dict.fromkeys(gates.check_skill_spec(src) + gates.check_secrets(body)))
 
 
 def _blocked(name: str, violations: list[str], json_out: bool, propose: bool) -> int:

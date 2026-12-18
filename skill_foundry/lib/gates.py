@@ -47,6 +47,10 @@ SECRET_PATTERNS = [
 ]
 
 MAX_DIFF_LINES = 500
+# Higher cap for progressive-disclosure restructures (content moved within a
+# skill directory, e.g. SKILL.md body → references/). Normal promotions keep
+# the 500-line cap; only diffs that qualify as a restructure use this.
+RESTRUCTURE_MAX_DIFF_LINES = 2000
 
 # Retiring a skill is the one edit that may replace a line: `maturity: ready`
 # (or draft) becomes `maturity: deprecated`. Every other removal stays blocked.
@@ -380,25 +384,110 @@ def _git(*args: str) -> str:
     return r.stdout if r.returncode == 0 else ""
 
 
+def _skill_dir_of(path: str) -> str | None:
+    """Return the skill directory for a .claude/skills/<name>/... path, or None."""
+    parts = path.split("/")
+    if len(parts) >= 3 and parts[0] == ".claude" and parts[1] == "skills":
+        return "/".join(parts[:3])
+    return None
+
+
+def _moved_bodies(removed: list[str], other_files_new: list[str]) -> set[str]:
+    """Bodies that appear in any other file under the same skill (a move)."""
+    present: set[str] = set()
+    for content in other_files_new:
+        for line in content.splitlines():
+            body = line.strip()
+            if body:
+                present.add(body)
+    return {b for b in removed if b in present}
+
+
 def _ci_add_only_violations(base: str) -> list[str]:
     """Add-only across base...HEAD, per file, with description fields exempt.
 
     Resolving the frontmatter `description` line range needs the *old* file
     content, so each changed file's old/new blobs are compared directly instead
     of scanning one flat diff (which only carries removed line bodies).
+
+    Move exemption: a line removed from a skill's SKILL.md is not a violation
+    if the same stripped body appears in another file under the same skill
+    directory (content moved into references/, not deleted).
     """
     merge_base = _git("merge-base", base, "HEAD").strip() or base
     files = _git(
         "diff", "--name-only", f"{base}...HEAD", "--", ".claude/skills", "learnings"
     ).split()
+    # Group new content of other files by skill directory for the move check.
+    by_skill: dict[str, list[str]] = {}
+    for path in files:
+        skill = _skill_dir_of(path)
+        if not skill:
+            continue
+        new_content = _git("show", f"HEAD:{path}")
+        by_skill.setdefault(skill, []).append(new_content)
+
     violations: list[str] = []
     for path in files:
         old = _git("show", f"{merge_base}:{path}")
         new = _git("show", f"HEAD:{path}")
         if not old and not new:
             continue
-        violations += check_add_only(old, new)
+        skill = _skill_dir_of(path)
+        is_skill_md = path.endswith("/SKILL.md")
+        if skill and is_skill_md:
+            removed, added, removed_nos = _removed_lines(old, new)
+            exempt = _description_field_lines(old)
+            kept = [body for body, n in zip(removed, removed_nos) if n not in exempt]
+            # Other files in the same skill (exclude this SKILL.md itself).
+            others = []
+            for other in files:
+                if other == path or _skill_dir_of(other) != skill:
+                    continue
+                others.append(_git("show", f"HEAD:{other}"))
+            moved = _moved_bodies(kept, others)
+            kept = [b for b in kept if b not in moved]
+            if _is_retirement(kept, added):
+                continue
+            violations += [f"removed/modified line: {body[:80]}" for body in kept]
+        else:
+            violations += check_add_only(old, new)
     return violations
+
+
+def _is_restructure_diff(diff_text: str) -> bool:
+    """True if the diff moves content within a skill (not a pure addition).
+
+    A restructure is detected when at least one skill directory both loses
+    lines from a file and gains lines in another file under the same skill.
+    This is the progressive-disclosure case (body → references/).
+    """
+    removed_by_skill: dict[str, set[str]] = {}
+    added_by_skill: dict[str, set[str]] = {}
+    current_file = ""
+    for line in diff_text.splitlines():
+        if line.startswith("+++ "):
+            body = line[4:]
+            current_file = body[2:] if body.startswith("b/") else ""
+            continue
+        if not current_file.startswith(".claude/skills/"):
+            continue
+        skill = current_file[len(".claude/skills/") :].split("/", 1)[0]
+        if not skill:
+            continue
+        if line.startswith("+") and not line.startswith("+++"):
+            body = line[1:].strip()
+            if body:
+                added_by_skill.setdefault(skill, set()).add(body)
+        elif line.startswith("-") and not line.startswith("---"):
+            body = line[1:].strip()
+            if body:
+                removed_by_skill.setdefault(skill, set()).add(body)
+    for skill, removed in removed_by_skill.items():
+        added = added_by_skill.get(skill, set())
+        if removed and added and (removed & added):
+            return True
+    return False
 
 
 def ci_check(base: str = "origin/main") -> list[str]:
@@ -417,8 +506,11 @@ def ci_check(base: str = "origin/main") -> list[str]:
     # their vendor snapshot is fingerprint-verified; enforce that before waiving.
     violations += library_origin_violations()
     size_added = scoped_added_line_count(diff)
-    if size_added > MAX_DIFF_LINES:
-        violations.append(f"diff adds {size_added} lines (max {MAX_DIFF_LINES})")
+    size_cap = (
+        RESTRUCTURE_MAX_DIFF_LINES if _is_restructure_diff(diff) else MAX_DIFF_LINES
+    )
+    if size_added > size_cap:
+        violations.append(f"diff adds {size_added} lines (max {size_cap})")
     skills_dir = ROOT / ".claude" / "skills"
     if skills_dir.is_dir():
         for d in sorted(skills_dir.iterdir()):
@@ -426,6 +518,14 @@ def ci_check(base: str = "origin/main") -> list[str]:
                 violations += validate_skills.validate_skill(
                     d
                 ) + validate_skills.check_skill_metadata(d)
+        known = {
+            d.name
+            for d in skills_dir.iterdir()
+            if d.is_dir() and not d.name.startswith(".")
+        }
+        for d in sorted(skills_dir.iterdir()):
+            if d.is_dir() and not d.name.startswith("."):
+                violations += validate_skills.check_relations(d, known)
         # Phase 1 style contract (docs/SKILLSBENCH_PLAN.md): gate only the
         # SKILL.md files this branch adds or edits — untouched legacy skills
         # are Phase 3 debt, not CI failures. Body-cap edits still hit the
@@ -467,11 +567,15 @@ def _fix_hint(violation: str) -> str:
     if "style: body" in violation and "hard cap" in violation:
         return "move detail into references/ and keep the SKILL.md body compact"
     if "no applicability boundary" in violation:
-        return "add a 'When NOT to use' section or a 'not for …' clause in the description"
+        return (
+            "add a 'When NOT to use' section or a 'not for …' clause in the description"
+        )
     if "without a lightweight fallback" in violation:
         return "declare the degraded path when a required tool/gate is unavailable"
     if "not procedure-first" in violation:
-        return "put ordered steps before long prose; move appendix material to references/"
+        return (
+            "put ordered steps before long prose; move appendix material to references/"
+        )
     if "removed/modified line" in violation:
         return "promotion is add-only — restore the line and append instead"
     if "diff adds" in violation:

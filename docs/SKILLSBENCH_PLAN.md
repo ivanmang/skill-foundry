@@ -105,19 +105,20 @@ whose first content line is `N. …` does not count as ordered steps.
 
 - **Oversized bodies (the 8 hard-cap offenders)**: ✅ all slimmed — body keeps only trigger, boundary, ordered procedure, defaults, fallback; everything else moved **verbatim** into `references/*.md` with one-line pointers. Body lines (before → after): `aog-self-critic` 1445→67 (`references/pattern-catalog.md`, C1–C32 preserved), `dsl-lowering-cv` 716→78 (`references/pass-details.md`), `ascendc-api-retrieval` 594→142 (`references/phase-details.md`), `dsl-baseline-generation-easyasc` 529→166 (`references/implementation-details.md`), `dsl-lowering` 528→97 (`references/pass-details.md`), `aog-input-gen-builder` 523→213 (`references/class-catalog.md`), `ascendc-evaluation` 491→229 (`references/evaluation-details.md`), `aog-perf-eval` 408→241 (`references/evaluation-protocol.md`). Per-skill total line-count deltas vs `git HEAD` are +18..+49 — wrapper text only, zero content loss. All 8 now pass the full Phase 1 style gate; each gained a "When NOT to use" boundary (incl. sibling-routing boundaries, e.g. dsl-lowering ⇄ dsl-lowering-cv ⇄ easyasc) and a fallback line.
 - **Landing note:** corpus restructures go **direct to main** (established practice — `d400614` rewrote every description repo-wide); the add-only CI gate governs the promote/PR flows, not maintainer restructures.
-- **Mega-bundles:** ⏸ deferred — the plan makes these human decisions ("one PR each, human decides the split"). Proposals (reference weight from the scoreboard):
+- **Mega-bundles — decisions finalized (2026-12-15):**
 
-| bundle | weight | proposed direction |
-|---|---|---|
-| `dsl-baseline-generation-easyasc` | 105 files / 28.4k lines | already a thin router over a fingerprint-tracked vendor snapshot — body now 166 lines; leave as-is |
-| `tool-perf-practice` | 76 / 20.2k | reads like a knowledge library, not one skill — consider vendor (`--origin library`) semantics or per-topic reference skills |
-| `cake-evo` | 29 / 14.7k | split around user intents: evolve · review · report |
-| `code-performance-advisor` | 16 / 6.5k | the plan's original trio: profile · analyze · report |
-| `ascendc-performance-review` | 49 / 3.3k | verify it isn't two skills (review checklist vs review execution) |
+| bundle | weight | decision | rationale |
+|---|---|---|---|
+| `dsl-baseline-generation-easyasc` | 105 files / 28.4k lines | **Leave as-is** | Already a thin router (body ~166 lines). Heavy weight is a fingerprint-tracked vendor snapshot. No further split. |
+| `tool-perf-practice` | 76 / 20.2k | **Treat as knowledge library** | Reference material, not a single procedure. Keep as one skill that points to topic-specific references (or later mark `origin: library` if it fits). Do not force a skill split. |
+| `cake-evo` | 29 / 14.7k | **Split — done** | Clear user-intent split (setup / evolve / report). Three focused skills added (`cake-evo-setup`, `cake-evo-evolve`, `cake-evo-report`); original kept as full entry point for now (add-only gate blocked slim-router rewrite). Merged 2026-12-15 (PR #26). |
+| `code-performance-advisor` | 16 / 6.5k | **Split — done** | profile / analyze / report are distinct stages. Three focused skills added (`code-perf-profile`, `code-perf-analyze`, `code-perf-report`); original kept as full entry point for now. Merged 2026-12-15 (PR #25). |
+| `ascendc-performance-review` | 49 / 3.3k | **Leave as-is — verified** | Quick verification (2026-12-15): body is already 30 lines (thin procedure), single concern (static review, explicitly “no execution”), heavy weight is all in `references/` (checklist + 47 knowledge cards). No separate execution skill. Matches the “compact body + references” case — no split. |
 
 - Rule of thumb per SkillsBench: if a split doesn't produce ≤ 3 skills, the bundle is trying to be a workflow — demote it to an entry point over already-focused skills.
+- **Implementation priority:** 1. `code-performance-advisor`  2. `cake-evo`  3. `ascendc-performance-review` (quick verify)  4. `tool-perf-practice` (library treatment)  5. `dsl-baseline-generation-easyasc` (leave as-is).
 
-**Done when:** Phase 0 table shows 0 bodies > 400 lines (or an explicit, reviewed exemption list), every touched skill has boundary + fallback, `selfcheck` green after each PR. **(bodies: done 2026-12-11 — 0 over the hard cap, scoreboard soft-cap count 22→14, `validate_skills --strict` + catalog + 213 tests green; bundle splits: pending the human decisions above)**)
+**Done when:** Phase 0 table shows 0 bodies > 400 lines (or an explicit, reviewed exemption list), every touched skill has boundary + fallback, `selfcheck` green after each PR. **(bodies: done 2026-12-11 — 0 over the hard cap, scoreboard soft-cap count 22→14, `validate_skills --strict` + catalog + 213 tests green; bundle decisions: finalized 2026-12-15 — see table above; splits implemented 2026-12-15 — `code-performance-advisor` (PR #25) and `cake-evo` (PR #26) merged with three focused skills each; `ascendc-performance-review` verified leave-as-is; remaining two leave-as-is / library-treatment decisions stand. Phase 3 bundle work closed.)**
 
 ### Phase 4 — Paired (with/without) evaluation (3–5 d)
 

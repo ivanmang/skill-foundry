@@ -14,6 +14,8 @@ subagent:
     vector_pass:        { model: opus,   timeout: 600,  max_iterations: 12 }
     entry_pass:         { model: sonnet, timeout: 180,  max_iterations: 5 }
 category: ascendc-dev
+relations:
+  specializes: [dsl-lowering]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready

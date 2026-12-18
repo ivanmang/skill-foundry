@@ -220,3 +220,36 @@ class LibraryFingerprintGateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MoveExemptionTest(unittest.TestCase):
+    def test_moved_bodies_matches_stripped_lines(self):
+        removed = ["line one", "line two", "unique"]
+        others = ["line one\nline two\nextra"]
+        self.assertEqual(gates._moved_bodies(removed, others), {"line one", "line two"})
+
+    def test_moved_bodies_empty_when_no_match(self):
+        self.assertEqual(gates._moved_bodies(["gone"], ["still here"]), set())
+
+
+class RestructureSizeTest(unittest.TestCase):
+    def test_is_restructure_when_content_moves_within_skill(self):
+        diff = """diff --git a/.claude/skills/foo/SKILL.md b/.claude/skills/foo/SKILL.md
+--- a/.claude/skills/foo/SKILL.md
++++ b/.claude/skills/foo/SKILL.md
+-long procedure step one
++short router
+diff --git a/.claude/skills/foo/references/original.md b/.claude/skills/foo/references/original.md
+--- /dev/null
++++ b/.claude/skills/foo/references/original.md
++long procedure step one
+"""
+        self.assertTrue(gates._is_restructure_diff(diff))
+
+    def test_is_not_restructure_for_pure_addition(self):
+        diff = """diff --git a/.claude/skills/foo/SKILL.md b/.claude/skills/foo/SKILL.md
+--- a/.claude/skills/foo/SKILL.md
++++ b/.claude/skills/foo/SKILL.md
++new line only
+"""
+        self.assertFalse(gates._is_restructure_diff(diff))

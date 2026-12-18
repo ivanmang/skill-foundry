@@ -53,7 +53,7 @@ def parse_frontmatter(text: str) -> tuple[dict, str | None]:
     if not m:
         return {}, "missing YAML frontmatter (--- ... ---)"
     body = m.group(1)
-    out: dict[str, str] = {}
+    out: dict[str, object] = {}
     i = 0
     lines = body.splitlines()
     n = len(lines)
@@ -82,6 +82,20 @@ def parse_frontmatter(text: str) -> tuple[dict, str | None]:
             out[key] = (" " if rest[0] == ">" else "\n").join(buf)
             i = j
             continue
+        # Nested mapping (e.g. relations:) — capture one level of key: value.
+        if rest == "" and i + 1 < n and lines[i + 1][:1] in (" ", "\t"):
+            nested: dict[str, str] = {}
+            j = i + 1
+            while j < n and (lines[j].startswith((" ", "\t")) or not lines[j].strip()):
+                if lines[j].strip():
+                    nkv = re.match(r"^\s*([A-Za-z0-9_-]+):(.*)$", lines[j])
+                    if nkv:
+                        nested[nkv.group(1).strip()] = nkv.group(2).strip()
+                j += 1
+            if nested:
+                out[key] = nested
+                i = j
+                continue
         out[key] = rest
         i += 1
     return out, None
@@ -143,8 +157,62 @@ REQUIRED_METADATA = ("category", "origin", "owner")
 KNOWN_ORIGINS = {"native", "cannbot", "local", "library"}
 KNOWN_MATURITY = {"ready", "draft", "deprecated"}
 
+# SkillDAG-style typed edges (optional). Missing or empty is valid.
+RELATION_TYPES = (
+    "depends_on",
+    "specializes",
+    "composes_with",
+    "similar_to",
+    "conflicts_with",
+)
+
+
+def _relation_targets(value: object) -> list[str]:
+    """Normalize a relations value (inline list or comma-separated) to names."""
+    if isinstance(value, list):
+        raw = value
+    else:
+        raw = str(value or "").strip("[]").split(",")
+    return [t.strip().strip("\"'") for t in raw if t.strip().strip("\"'")]
+
+
+def check_relations(folder: Path, known: set[str]) -> list[str]:
+    """Validate an optional SkillDAG relations block.
+
+    Empty or missing is valid. Targets must exist, not be self, and types must
+    be one of RELATION_TYPES.
+    """
+    sm = folder / "SKILL.md"
+    if not sm.exists():
+        return []
+    fm, err = parse_frontmatter(sm.read_text(encoding="utf-8", errors="replace"))
+    if err:
+        return []
+    rel = fm.get("relations")
+    if not rel:
+        return []
+    errors: list[str] = []
+    if not isinstance(rel, dict):
+        return [f"{folder.name}: relations must be a mapping of type → skills"]
+    for kind, value in rel.items():
+        if kind not in RELATION_TYPES:
+            errors.append(
+                f"{folder.name}: unknown relation type '{kind}' "
+                f"(expected one of {', '.join(RELATION_TYPES)})"
+            )
+            continue
+        for target in _relation_targets(value):
+            if target == folder.name:
+                errors.append(f"{folder.name}: relation {kind} targets itself")
+            elif target not in known:
+                errors.append(
+                    f"{folder.name}: relation {kind} targets unknown skill '{target}'"
+                )
+    return errors
+
 
 def check_skill_metadata(folder: Path) -> list[str]:
+
     sm = folder / "SKILL.md"
     if not sm.exists():
         return []  # validate_skill already reports the missing file
@@ -261,7 +329,11 @@ def main(argv: list[str] | None = None) -> int:
                         "(optional per spec, but required by hub discovery)"
                     )
 
-    ref_errors = check_references(root)
+    known = {d.name for d in skill_dirs}
+    rel_errors: list[str] = []
+    for d in skill_dirs:
+        rel_errors += check_relations(d, known)
+    ref_errors = check_references(root) + rel_errors
 
     if not args.quiet:
         for w in all_warnings:

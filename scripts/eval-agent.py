@@ -97,9 +97,7 @@ def main() -> int:
             result["model"] = MODEL
             print(json.dumps(result, ensure_ascii=False))
             return 0
-    print(
-        json.dumps({"ok": False, "error": last_error or "no output", "model": MODEL})
-    )
+    print(json.dumps({"ok": False, "error": last_error or "no output", "model": MODEL}))
     return 1
 
 

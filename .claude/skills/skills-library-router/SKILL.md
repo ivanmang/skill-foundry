@@ -3,7 +3,10 @@ name: skills-library-router
 description: >
   Route a task to the right skills-library entry: match a formula by signature, run an ST study, write or run TileLang/CCE bodies, measure an opcode, or draw a trace. Use first, before opening any specific skills-library skill.
 license: Apache-2.0
-category: routing
+category: tilelang
+entry: true
+relations:
+  composes_with: [tilelang-run, cce-run, formula-block-scale, formula-column-scale, formula-dot-product, formula-group-scale-broadcast, st-analysis, stage-model, trace-analysis]
 origin: library
 owner: skills-library
 maturity: ready

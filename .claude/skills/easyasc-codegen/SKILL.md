@@ -3,6 +3,8 @@ name: easyasc-codegen
 disable-model-invocation: true
 description: Use when running easyasc codegen on the DSL from dsl-baseline-generation-easyasc and staging the built AscendC project for CAKE evaluation (a2 only).
 category: ascendc-dev
+relations:
+  depends_on: [dsl-baseline-generation-easyasc]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
