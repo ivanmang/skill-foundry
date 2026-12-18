@@ -1,0 +1,21 @@
+%%{init: {'theme': 'neutral'}}%%
+block-beta
+    columns 5
+    
+    block:header:5
+        title["<b>DDR Tensor A [[256, 256], FP32]</b>"]
+    end
+    
+    space colh1["0"] colh2["128"] colh3["192"] colh4["256"]
+    
+    row0["0"]:1 empty1[" "]:4
+    row64["64"]:1 unused1[" "]:1 tile["<b>TILE</b><br/>[64,64]<br/>offset=[64,128]"]:1 unused2[" "]:2
+    row128["128"]:1 empty2[" "]:4
+    row256["256"]:1 empty3[" "]:4
+    
+    style tile fill:#4a90d9,stroke:#2c5282,stroke-width:3px,color:#fff
+    style unused1 fill:#f0f0f0,stroke:#ccc
+    style unused2 fill:#f0f0f0,stroke:#ccc
+    style empty1 fill:#f5f5f5,stroke:#ddd
+    style empty2 fill:#f5f5f5,stroke:#ddd
+    style empty3 fill:#f5f5f5,stroke:#ddd

@@ -1,0 +1,25 @@
+%%{init: {'theme': 'base'}}%%
+sequenceDiagram
+    participant User as User Code
+    participant PyPTO as PyPTO
+    participant PTOAS as PTO-AS
+    participant Cube as Cube Unit
+    participant Vector as Vector Unit
+    participant HBM as HBM
+
+    User->>PyPTO: C = pl.matmul(A, B) + D
+    PyPTO->>PyPTO: Split into 128x64 tiles
+    PyPTO->>PyPTO: Detect MatMul+Add fusion
+    PyPTO->>PTOAS: Tile Schedule IR
+    
+    PTOAS->>PTOAS: Map to InCore
+    PTOAS->>PTOAS: Split Cube/Vector scope
+    
+    loop For each tile
+        PTOAS->>HBM: TLOAD A_tile, B_tile
+        HBM-->>Cube: Data to L0A, L0B
+        Cube->>Cube: MMAD compute
+        Cube->>Vector: TPUSH result to L0C
+        Vector->>Vector: TPOP + Add D
+        Vector->>HBM: TSTORE C_tile
+    end

@@ -1,0 +1,47 @@
+%%{init: {'theme': 'base'}}%%
+flowchart TB
+    subgraph PASS1["Pass 1: ParseSchedule"]
+        A1["Parse pl.xxx APIs"]
+        A2["Build Schedule Tree"]
+        A3["Extract parallelism hints"]
+    end
+    
+    subgraph PASS2["Pass 2: PatternMatch"]
+        B1["Detect fused patterns"]
+        B2["Mark fusion boundaries"]
+        B3["Add sync requirements"]
+    end
+    
+    subgraph PASS3["Pass 3: TileAnalysis"]
+        C1["Compute tile sizes"]
+        C2["Buffer requirements"]
+        C3["Memory hierarchy mapping"]
+    end
+    
+    subgraph PASS4["Pass 4: ScopeAssign"]
+        D1["InCore vs NonInCore"]
+        D2["Cube vs Vector"]
+        D3["TPUSH/TPOP insertion"]
+    end
+    
+    subgraph PASS5["Pass 5: MicroAPIGen"]
+        E1["Generate VF micro ops"]
+        E2["Schedule inner loops"]
+        E3["Emit PTO-ISA"]
+    end
+    
+    A1 --> A2 --> A3
+    A3 --> B1
+    B1 --> B2 --> B3
+    B3 --> C1
+    C1 --> C2 --> C3
+    C3 --> D1
+    D1 --> D2 --> D3
+    D3 --> E1
+    E1 --> E2 --> E3
+    
+    style PASS1 fill:#e3f2fd
+    style PASS2 fill:#fff8e1
+    style PASS3 fill:#e8f5e9
+    style PASS4 fill:#fce4ec
+    style PASS5 fill:#f3e5f5

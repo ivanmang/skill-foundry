@@ -148,6 +148,32 @@ class ResolveIncludeTest(unittest.TestCase):
         self.assertEqual(rels, [])
 
 
+class FirstHeadingTest(unittest.TestCase):
+    """Binary assets must not contribute table purposes (or NUL bytes)."""
+
+    def test_heading_from_clean_text(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = _write(Path(td) / "a.md", "# Real Title\nbody\n")
+            self.assertEqual(importer._first_heading(p), "Real Title")
+
+    def test_binary_file_contributes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "chart.png"
+            p.write_bytes(b"\x89PNG\r\n\x1a\n# \x00\x11garbage\xff")
+            self.assertEqual(importer._first_heading(p), "")
+
+    def test_non_utf8_file_contributes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "legacy.md"
+            p.write_bytes(b"# caf\xe9 (latin-1)\n")
+            self.assertEqual(importer._first_heading(p), "")
+
+    def test_control_chars_are_stripped_from_headings(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = _write(Path(td) / "b.md", "# Title\x01with\x7fcontrols\n")
+            self.assertEqual(importer._first_heading(p), "Titlewithcontrols")
+
+
 class FingerprintTest(unittest.TestCase):
     def setUp(self):
         self.root = _source(Path(tempfile.mkdtemp()), ["a.md"])

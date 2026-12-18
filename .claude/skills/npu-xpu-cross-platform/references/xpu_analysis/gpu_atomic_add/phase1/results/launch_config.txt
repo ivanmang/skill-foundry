@@ -1,0 +1,12 @@
+device: NVIDIA GB10
+compute_capability: 12.1
+hardware_SMs: 48
+get_num_sms(): 48
+grid: 96 blocks x 128 threads
+total_threads: 12288
+blocks_per_SM: 2
+kernel: TileLang group_count_kernel
+shape: num_tokens=262144, num_topk=8, num_groups=256
+elem/cycle (all_same, topk=8): 32.5
+elem/cycle normalized by: full-GPU clock_rate
+NCU_waves_per_SM: ~0.17

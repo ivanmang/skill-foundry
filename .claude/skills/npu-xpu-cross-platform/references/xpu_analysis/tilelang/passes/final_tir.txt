@@ -1,0 +1,130 @@
+# Final TIR (before CUDA codegen)
+============================================================
+
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def softmax_kernel_kernel(X: T.handle("float16", "global"), Y: T.handle("float16", "global")):
+        T.func_attr({"target": T.target({"arch": "sm_90", "keys": ["cuda", "gpu"], "kind": "cuda", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "tir.is_global_func": True, "tir.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [0]})
+        Y_1 = T.decl_buffer((131072,), "float16", data=Y)
+        y = T.handle("float16", "local")
+        y_1 = T.decl_buffer((8,), "float16", data=y, scope="local")
+        sum_exp_x = T.handle("float32", "local")
+        sum_exp_x_1 = T.decl_buffer((1,), data=sum_exp_x, scope="local")
+        exp_x = T.handle("float32", "local")
+        exp_x_1 = T.decl_buffer((8,), data=exp_x, scope="local")
+        max_x = T.handle("float16", "local")
+        max_x_1 = T.decl_buffer((1,), "float16", data=max_x, scope="local")
+        X_1 = T.decl_buffer((131072,), "float16", data=X)
+        x = T.handle("float16", "local")
+        x_1 = T.decl_buffer((8,), "float16", data=x, scope="local")
+        bx = T.launch_thread("blockIdx.x", 128)
+        buf_dyn_shmem = T.allocate([768], "uint8", "shared.dyn")
+        x = T.allocate([8], "float16", "local")
+        max_x = T.allocate([1], "float16", "local")
+        exp_x = T.allocate([8], "float32", "local")
+        sum_exp_x = T.allocate([1], "float32", "local")
+        y = T.allocate([8], "float16", "local")
+        tx = T.launch_thread("threadIdx.x", 128)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        x_2 = T.Buffer((8,), "float16", data=x, scope="local")
+        X_2 = T.Buffer((131072,), "float16", data=X)
+        x_2[0:8] = X_2[bx * 1024 + tx * 8:bx * 1024 + tx * 8 + 8]
+        max_x_2 = T.Buffer((1,), "float16", data=max_x, scope="local")
+        max_x_2[0] = T.float16("-inf")
+        for rv in T.unroll(8):
+            max_x_2[0] = T.max(max_x_2[0], x_2[rv])
+        max_x_2[0] = T.call_extern("float16", "tl::AllReduce<tl::MaxOp, 128, 1, 0, tl::NamedBarrier<128>>::run", max_x_2[0], T.tvm_access_ptr(T.type_annotation("float16"), buf_dyn_shmem, 0, 128, 2))
+        exp_x_2 = T.Buffer((8,), data=exp_x, scope="local")
+        for i in T.unroll(2):
+            exp_x_2[i * 4:i * 4 + 4] = T.exp2(T.Cast("float32x4", x_2[i * 4:i * 4 + 4]) * T.Broadcast(T.float32(1.44269504), 4) - T.Broadcast(T.Cast("float32", max_x_2[0]) * T.float32(1.44269504), 4))
+        sum_exp_x_2 = T.Buffer((1,), data=sum_exp_x, scope="local")
+        sum_exp_x_2[0] = T.float32(0.0)
+        for rv in T.unroll(8):
+            sum_exp_x_2[0] = sum_exp_x_2[0] + exp_x_2[rv]
+        T.tvm_storage_sync("shared.dyn")
+        sum_exp_x_2[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 128, 1, 0, tl::NamedBarrier<128>>::run", sum_exp_x_2[0], T.tvm_access_ptr(T.type_annotation("float32"), buf_dyn_shmem, 64, 128, 2))
+        y_2 = T.Buffer((8,), "float16", data=y, scope="local")
+        for i in T.unroll(2):
+            y_2[i * 4:i * 4 + 4] = T.Cast("float16x4", exp_x_2[i * 4:i * 4 + 4] / T.Broadcast(sum_exp_x_2[0], 4))
+        Y_2 = T.Buffer((131072,), "float16", data=Y)
+        Y_2[bx * 1024 + tx * 8:bx * 1024 + tx * 8 + 8] = y_2[0:8]
+
+    @T.prim_func
+    def main(self_handle: T.handle, args: T.handle, num_args: T.int32, result: T.handle("void", "global")) -> T.int32:
+        T.func_attr({"calling_conv": 1, "global_symbol": "__tvm_ffi_softmax_kernel", "target": T.target({"keys": ["cpu"], "kind": "llvm", "mtriple": "", "tag": ""}), "tir.is_entry_func": True, "tl.readonly_param_indices": [0, 1]})
+        assert num_args == 2, "softmax_kernel: num_args should be 2"
+        assert not T.isnullptr(args), "softmax_kernel: args pointer is NULL"
+        X_handle_type_index: T.int32 = T.tvm_struct_get(args, 0, 13, "int32")
+        assert X_handle_type_index == 0 or X_handle_type_index == 4 or X_handle_type_index == 7 or 64 <= X_handle_type_index, "kernel softmax_kernel input X expected pointer or tensor handle"
+        Y_handle_type_index: T.int32 = T.tvm_struct_get(args, 1, 13, "int32")
+        assert Y_handle_type_index == 0 or Y_handle_type_index == 4 or Y_handle_type_index == 7 or 64 <= Y_handle_type_index, "kernel softmax_kernel input Y expected pointer or tensor handle"
+        X_handle: T.handle = T.Select(X_handle_type_index == 70, T.handle_add_byte_offset(T.tvm_struct_get(args, 0, 15, "handle"), 24), T.tvm_struct_get(args, 0, 15, "handle"))
+        Y_handle: T.handle = T.Select(Y_handle_type_index == 70, T.handle_add_byte_offset(T.tvm_struct_get(args, 1, 15, "handle"), 24), T.tvm_struct_get(args, 1, 15, "handle"))
+        softmax_kernel_X_is_null: T.bool = T.isnullptr(X_handle)
+        assert not softmax_kernel_X_is_null, "softmax_kernel.X is expected to have non-NULL pointer"
+        softmax_kernel_Y_is_null: T.bool = T.isnullptr(Y_handle)
+        assert not softmax_kernel_Y_is_null, "softmax_kernel.Y is expected to have non-NULL pointer"
+        softmax_kernel_X_shape: T.handle("int64", "global") = T.tvm_struct_get(X_handle, 0, 2, "handle")
+        softmax_kernel_X_shape_1 = T.decl_buffer((2,), "int64", data=softmax_kernel_X_shape)
+        softmax_kernel_Y_shape: T.handle("int64", "global") = T.tvm_struct_get(Y_handle, 0, 2, "handle")
+        softmax_kernel_Y_shape_1 = T.decl_buffer((2,), "int64", data=softmax_kernel_Y_shape)
+        if T.tvm_struct_get(X_handle, 0, 4, "int32") != 2:
+            T.call_packed("__tvm_error_ndim_mismatch", "softmax_kernel", "X", T.int64(2), T.Cast("int64", T.tvm_struct_get(X_handle, 0, 4, "int32")))
+        softmax_kernel_X_strides: T.handle("int64", "global") = T.tvm_struct_get(X_handle, 0, 3, "handle")
+        softmax_kernel_X_strides_1 = T.decl_buffer((2,), "int64", data=softmax_kernel_X_strides)
+        dev_id: T.int32 = T.tvm_struct_get(X_handle, 0, 9, "int32")
+        X: T.handle("float16", "global") = T.tvm_struct_get(X_handle, 0, 1, "handle")
+        T.attr(X, "storage_alignment", 64)
+        if T.tvm_struct_get(Y_handle, 0, 4, "int32") != 2:
+            T.call_packed("__tvm_error_ndim_mismatch", "softmax_kernel", "Y", T.int64(2), T.Cast("int64", T.tvm_struct_get(Y_handle, 0, 4, "int32")))
+        softmax_kernel_Y_strides: T.handle("int64", "global") = T.tvm_struct_get(Y_handle, 0, 3, "handle")
+        softmax_kernel_Y_strides_1 = T.decl_buffer((2,), "int64", data=softmax_kernel_Y_strides)
+        Y: T.handle("float16", "global") = T.tvm_struct_get(Y_handle, 0, 1, "handle")
+        T.attr(Y, "storage_alignment", 64)
+        T.attr("default", "device_id", dev_id)
+        T.attr("default", "device_type", 2)
+        if T.tvm_struct_get(X_handle, 0, 5, "uint8") != T.uint8(2) or T.tvm_struct_get(X_handle, 0, 6, "uint8") != T.uint8(16) or T.tvm_struct_get(X_handle, 0, 7, "uint16") != T.uint16(1):
+            T.call_packed("__tvm_error_dtype_mismatch", "softmax_kernel", "X", T.Cast("int64", T.tvm_struct_get(X_handle, 0, 5, "uint8")), T.Cast("int64", T.tvm_struct_get(X_handle, 0, 6, "uint8")), T.Cast("int64", T.tvm_struct_get(X_handle, 0, 7, "uint16")), T.int64(2), T.int64(16), T.int64(1))
+        if T.Cast("int32", softmax_kernel_X_shape_1[0]) != 128:
+            T.call_packed("__tvm_error_expect_eq", "softmax_kernel", "X", "shape[0]", T.int64(128), T.Cast("int64", T.Cast("int32", softmax_kernel_X_shape_1[0])))
+        if T.Cast("int32", softmax_kernel_X_shape_1[1]) != 1024:
+            T.call_packed("__tvm_error_expect_eq", "softmax_kernel", "X", "shape[1]", T.int64(1024), T.Cast("int64", T.Cast("int32", softmax_kernel_X_shape_1[1])))
+        if T.if_then_else(T.isnullptr(softmax_kernel_X_strides), 1, T.Cast("int32", softmax_kernel_X_strides_1[1])) != 1:
+            T.call_packed("__tvm_error_expect_eq", "softmax_kernel", "X", "strides[1]", T.int64(1), T.Cast("int64", T.if_then_else(T.isnullptr(softmax_kernel_X_strides), 1, T.Cast("int32", softmax_kernel_X_strides_1[1]))))
+        if T.if_then_else(T.isnullptr(softmax_kernel_X_strides), 1, T.Cast("int32", softmax_kernel_X_strides_1[0])) != 1024:
+            T.call_packed("__tvm_error_expect_eq", "softmax_kernel", "X", "strides[0]", T.int64(1024), T.Cast("int64", T.if_then_else(T.isnullptr(softmax_kernel_X_strides), 1, T.Cast("int32", softmax_kernel_X_strides_1[0]))))
+        if T.uint64(0) != T.tvm_struct_get(X_handle, 0, 8, "uint64"):
+            T.call_packed("__tvm_error_byte_offset_mismatch", "softmax_kernel", "X", T.int64(0), T.Cast("int64", T.tvm_struct_get(X_handle, 0, 8, "uint64")))
+        if T.tvm_struct_get(X_handle, 0, 10, "int32") != 2:
+            T.call_packed("__tvm_error_device_type_mismatch", "softmax_kernel", "X", T.int64(2), T.Cast("int64", T.tvm_struct_get(X_handle, 0, 10, "int32")))
+        if T.isnullptr(X):
+            T.call_packed("__tvm_error_null_ptr", "softmax_kernel", "X", "data pointer")
+        if T.tvm_struct_get(Y_handle, 0, 5, "uint8") != T.uint8(2) or T.tvm_struct_get(Y_handle, 0, 6, "uint8") != T.uint8(16) or T.tvm_struct_get(Y_handle, 0, 7, "uint16") != T.uint16(1):
+            T.call_packed("__tvm_error_dtype_mismatch", "softmax_kernel", "Y", T.Cast("int64", T.tvm_struct_get(Y_handle, 0, 5, "uint8")), T.Cast("int64", T.tvm_struct_get(Y_handle, 0, 6, "uint8")), T.Cast("int64", T.tvm_struct_get(Y_handle, 0, 7, "uint16")), T.int64(2), T.int64(16), T.int64(1))
+        if T.Cast("int32", softmax_kernel_Y_shape_1[0]) != 128:
+            T.call_packed("__tvm_error_expect_eq", "softmax_kernel", "Y", "shape[0]", T.int64(128), T.Cast("int64", T.Cast("int32", softmax_kernel_Y_shape_1[0])))
+        if T.Cast("int32", softmax_kernel_Y_shape_1[1]) != 1024:
+            T.call_packed("__tvm_error_expect_eq", "softmax_kernel", "Y", "shape[1]", T.int64(1024), T.Cast("int64", T.Cast("int32", softmax_kernel_Y_shape_1[1])))
+        if T.if_then_else(T.isnullptr(softmax_kernel_Y_strides), 1, T.Cast("int32", softmax_kernel_Y_strides_1[1])) != 1:
+            T.call_packed("__tvm_error_expect_eq", "softmax_kernel", "Y", "strides[1]", T.int64(1), T.Cast("int64", T.if_then_else(T.isnullptr(softmax_kernel_Y_strides), 1, T.Cast("int32", softmax_kernel_Y_strides_1[1]))))
+        if T.if_then_else(T.isnullptr(softmax_kernel_Y_strides), 1, T.Cast("int32", softmax_kernel_Y_strides_1[0])) != 1024:
+            T.call_packed("__tvm_error_expect_eq", "softmax_kernel", "Y", "strides[0]", T.int64(1024), T.Cast("int64", T.if_then_else(T.isnullptr(softmax_kernel_Y_strides), 1, T.Cast("int32", softmax_kernel_Y_strides_1[0]))))
+        if T.uint64(0) != T.tvm_struct_get(Y_handle, 0, 8, "uint64"):
+            T.call_packed("__tvm_error_byte_offset_mismatch", "softmax_kernel", "Y", T.int64(0), T.Cast("int64", T.tvm_struct_get(Y_handle, 0, 8, "uint64")))
+        if T.tvm_struct_get(Y_handle, 0, 9, "int32") != T.tvm_struct_get(X_handle, 0, 9, "int32"):
+            T.call_packed("__tvm_error_expect_eq", "softmax_kernel", "Y", "device_id", T.Cast("int64", T.tvm_struct_get(X_handle, 0, 9, "int32")), T.Cast("int64", T.tvm_struct_get(Y_handle, 0, 9, "int32")))
+        if T.tvm_struct_get(Y_handle, 0, 10, "int32") != 2:
+            T.call_packed("__tvm_error_device_type_mismatch", "softmax_kernel", "Y", T.int64(2), T.Cast("int64", T.tvm_struct_get(Y_handle, 0, 10, "int32")))
+        if T.isnullptr(Y):
+            T.call_packed("__tvm_error_null_ptr", "softmax_kernel", "Y", "data pointer")
+        X_1 = T.decl_buffer((128, 1024), "float16", data=X, strides=(1024, 1))
+        Y_1 = T.decl_buffer((128, 1024), "float16", data=Y, strides=(1024, 1))
+        T.call_packed("__tvm_set_device", 2, dev_id)
+        with T.attr(0, "compute_scope", "softmax_kernel_compute_"):
+            Module.softmax_kernel_kernel(X, Y)
+        return 0

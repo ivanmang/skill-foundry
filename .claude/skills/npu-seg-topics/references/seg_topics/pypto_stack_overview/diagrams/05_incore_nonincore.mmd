@@ -1,0 +1,40 @@
+%%{init: {'theme': 'base'}}%%
+flowchart LR
+    subgraph HW_IND["Hardware Independent IR"]
+        A["Tile Compute Graph"]
+        B["Data Dependencies"]
+        C["Parallelism Hints"]
+    end
+    
+    subgraph DECISION["Mapping Decision"]
+        D{"Compute<br/>Intensive?"}
+        E{"Data<br/>Movement?"}
+        F{"Synchronization<br/>Required?"}
+    end
+    
+    subgraph INCORE["InCore (On-Chip)"]
+        G["MatMul Tiles"]
+        H["Element-wise Ops"]
+        I["Reductions"]
+    end
+    
+    subgraph NONINCORE["NonInCore (System)"]
+        J["Large Data Transfers"]
+        K["Cross-Core Sync"]
+        L["Host Communication"]
+    end
+    
+    A --> D
+    B --> E
+    C --> F
+    D -->|Yes| G
+    D -->|No| J
+    E -->|Small| H
+    E -->|Large| J
+    F -->|Local| I
+    F -->|Global| K
+    
+    style HW_IND fill:#e8eaf6
+    style DECISION fill:#fff8e1
+    style INCORE fill:#c8e6c9
+    style NONINCORE fill:#ffccbc

@@ -345,14 +345,27 @@ def fingerprint_files(root: Path, rel_paths: list[str]) -> str:
 
 # ── adapters ────────────────────────────────────────────────────────────────
 def _first_heading(path: Path) -> str:
+    """First markdown heading of a *cleanly decodable text* file ('' otherwise).
+
+    Binary assets (PNG charts, decks) decode into garbage that can
+    accidentally match the heading pattern — including NUL bytes, which later
+    crash argv-based judge payloads — so only strictly-UTF-8 files without
+    NULs contribute a heading. Control characters never survive the lift.
+    """
     try:
-        text = path.read_text(encoding="utf-8", errors="replace")
+        raw = path.read_bytes()
     except OSError:
+        return ""
+    if b"\x00" in raw:
+        return ""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
         return ""
     for line in text.splitlines():
         m = re.match(r"^#{1,6}\s+(.+)$", line.strip())
         if m:
-            return m.group(1).strip()
+            return "".join(ch for ch in m.group(1).strip() if ch.isprintable())
     return ""
 
 

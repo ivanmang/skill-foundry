@@ -1,0 +1,30 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'fontSize': '11px'}}}%%
+flowchart TB
+    subgraph USER["User Layer"]
+        U1["Workload + Schedule hints"]
+    end
+    
+    subgraph PYPTO["PyPTO Output"]
+        P1["Tile boundaries"]
+        P2["Fusion patterns"]
+        P3["Buffer sizes"]
+    end
+    
+    subgraph PTOAS["PTO-AS Output"]
+        A1["InCore/NonInCore"]
+        A2["Cube/Vector scope"]
+        A3["TPUSH/TPOP sync"]
+    end
+    
+    subgraph PTOISA["PTO-ISA Output"]
+        I1["Memory alloc"]
+        I2["Instructions"]
+        I3["DMA schedule"]
+    end
+    
+    USER --> PYPTO --> PTOAS --> PTOISA
+    
+    style USER fill:#e3f2fd
+    style PYPTO fill:#fff8e1
+    style PTOAS fill:#e8f5e9
+    style PTOISA fill:#fce4ec

@@ -1,0 +1,7 @@
+GPU: NVIDIA GB10  clock~2418.00 GHz
+Launch: grid=1, block=128, smem_slots=256, inner_iters=5000000
+
+pattern                                us     ±std    atomics/cyc  vs all_same
+all_same/smem[0]                 16418.06    3.353           16.1         1.00x
+odd_even/smem[lane%2]            16415.56    0.098           16.1         1.00x
+per_lane/smem[lane]              16415.63    0.108           16.1         1.00x

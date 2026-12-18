@@ -1,0 +1,35 @@
+%%{init: {'theme': 'base'}}%%
+flowchart TB
+    subgraph DETECT["Pattern Detection"]
+        A["MatMul + BiasAdd<br/>→ Fused GEMM"]
+        B["Exp + Sum + Div<br/>→ Softmax"]
+        C["Conv + BN + ReLU<br/>→ Fused Conv"]
+        D["Q×K^T + Mask + Softmax×V<br/>→ FlashAttention"]
+    end
+    
+    subgraph TRANSFORM["Transformation"]
+        E["Insert sync barriers"]
+        F["Add buffer hints"]
+        G["Mark fusion boundaries"]
+        H["Annotate data flow"]
+    end
+    
+    subgraph OUTPUT["Enriched IR"]
+        I["Fused Op Nodes"]
+        J["Memory Requirements"]
+        K["Parallelism Info"]
+        L["Dependency Graph"]
+    end
+    
+    A --> E
+    B --> F
+    C --> G
+    D --> H
+    E --> I
+    F --> J
+    G --> K
+    H --> L
+    
+    style DETECT fill:#ffecb3
+    style TRANSFORM fill:#c8e6c9
+    style OUTPUT fill:#bbdefb

@@ -1,0 +1,40 @@
+{
+  "$comment": "DV121 GENERATE workflow (spec §5.4) as a native pi-subagent chain. Each step's output flows to the next via {previous} (injected by pi-subagents). Run via: python3 scripts/dispatch.py --chain-file chains/generate-operator.json --complexity reasoning --context '<op spec>' --json",
+  "steps": [
+    {
+      "agent": "worker",
+      "label": "b1-golden",
+      "skill": "b1-golden.md",
+      "complexity": "fast",
+      "task": "Generate a Python numpy golden for the operator described in the workflow context. Produce: (1) a golden.py that computes the expected output for the given shape/dtype, (2) L0A/L0B/L0C intermediate expected values where applicable. Output the golden.py contents and a one-line summary."
+    },
+    {
+      "agent": "worker",
+      "label": "d1-d4-kernel",
+      "skill": "d1-d4-business-ops.md",
+      "complexity": "reasoning",
+      "task": "Using the golden from {previous}, write the operator kernel (PTO-ISA / VMI / CCE as appropriate). Follow the operator spec in the workflow context. Output the kernel source and a one-line summary of the approach (tiling, sync strategy)."
+    },
+    {
+      "agent": "reviewer",
+      "label": "b3-cv-sync",
+      "skill": "b3-cv-sync.md",
+      "complexity": "fast",
+      "task": "Static CV-sync check on the kernel from {previous}. Verify set_flag/wait_flag correctness, detect data hazards or missing sync. Output: PASS or a hazard list (one per line, with the flag pair at fault)."
+    },
+    {
+      "agent": "reviewer",
+      "label": "a6-perf",
+      "skill": "a6-unified-perf.md",
+      "complexity": "fast",
+      "task": "Performance analysis of the kernel from {previous} (use the b3 step's PASS/hazard verdict as context). Identify the bottleneck type (compute / memory / sync / pipeline). If compute-bound, note the roofline gap. Output: bottleneck type + one recommended next optimization."
+    },
+    {
+      "agent": "reviewer",
+      "label": "compare-baseline",
+      "skill": "a5-simt-gpu-compare.md",
+      "complexity": "balanced",
+      "task": "Compare the kernel + perf analysis from {previous} against the Ascend C ops baseline. Output exactly one of: SIMILAR / BETTER / GAP, followed by a one-sentence attribution of the gap (or why it matches/beats baseline)."
+    }
+  ]
+}

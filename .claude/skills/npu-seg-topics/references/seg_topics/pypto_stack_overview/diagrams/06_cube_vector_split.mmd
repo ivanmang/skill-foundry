@@ -1,0 +1,49 @@
+%%{init: {'theme': 'base'}}%%
+flowchart TB
+    subgraph INPUT["InCore Operations"]
+        A["Fused MatMul+Add"]
+        B["Softmax"]
+        C["LayerNorm"]
+    end
+    
+    subgraph SPLIT["Scope Assignment"]
+        D{"Operation<br/>Type?"}
+    end
+    
+    subgraph CUBE["Cube Scope (Matrix Unit)"]
+        E["MMAD: Matrix Multiply-Add"]
+        F["L0A: Left Matrix Buffer"]
+        G["L0B: Right Matrix Buffer"]
+        H["L0C: Accumulator"]
+    end
+    
+    subgraph VECTOR["Vector Scope (Vector Unit)"]
+        I["VADD, VMUL, VEXP..."]
+        J["UB: Unified Buffer"]
+        K["Scalar Reductions"]
+    end
+    
+    subgraph INTERFACE["TPUSH/TPOP Interface"]
+        L["TPUSH: Cube→L0C"]
+        M["TPOP: L0C→Vector"]
+        N["Sync Barrier"]
+    end
+    
+    A --> D
+    B --> D
+    C --> D
+    D -->|MatMul| E
+    E --> F
+    E --> G
+    E --> H
+    D -->|Element-wise| I
+    I --> J
+    D -->|Reduce| K
+    H --> L
+    L --> M
+    M --> J
+    
+    style INPUT fill:#e8eaf6
+    style CUBE fill:#c8e6c9
+    style VECTOR fill:#bbdefb
+    style INTERFACE fill:#fff9c4

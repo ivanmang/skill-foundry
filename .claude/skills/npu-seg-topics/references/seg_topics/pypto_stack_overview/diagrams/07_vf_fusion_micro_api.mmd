@@ -1,0 +1,43 @@
+%%{init: {'theme': 'base'}}%%
+flowchart TB
+    subgraph MICRO["Micro API Layer"]
+        A["vcgadd - Cross-lane reduce"]
+        B["vbr - Broadcast scalar"]
+        C["vlds/vsts - Strided load/store"]
+        D["CreatePredicate - Mask gen"]
+    end
+    
+    subgraph FUSION["VF Fusion Opportunities"]
+        E["exp + mul → fused"]
+        F["add + reduce → fused"]
+        G["load + compute → pipelined"]
+    end
+    
+    subgraph SCHEDULE["Inner Loop Schedule"]
+        H["Compute/DMA overlap"]
+        I["Register allocation"]
+        J["Instruction packing"]
+    end
+    
+    subgraph ISA["PTO-ISA Output"]
+        K["TLOAD tile"]
+        L["TADD/TMUL ops"]
+        M["TSTORE tile"]
+        N["Sync primitives"]
+    end
+    
+    A --> E
+    B --> E
+    C --> G
+    D --> F
+    E --> H
+    F --> I
+    G --> J
+    H --> K
+    I --> L
+    J --> M
+    
+    style MICRO fill:#e1bee7
+    style FUSION fill:#fff9c4
+    style SCHEDULE fill:#c8e6c9
+    style ISA fill:#bbdefb

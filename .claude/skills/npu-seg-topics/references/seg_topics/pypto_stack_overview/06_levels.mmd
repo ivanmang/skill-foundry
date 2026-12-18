@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph L2["Level-2 (Default)"]
+        L2A[PlanMemory ✓]
+        L2B[InsertSync ✓]
+        L2C[Addr: Auto]
+    end
+    
+    subgraph L3["Level-3 (Manual)"]
+        L3A[PlanMemory ✗]
+        L3B[InsertSync opt]
+        L3C[Addr: User]
+    end
+    
+    subgraph L1["Level-1 (Future)"]
+        L1A[SSA Value]
+        L1B[Design Phase]
+    end

@@ -1,0 +1,38 @@
+%%{init: {'theme': 'neutral', 'flowchart': {'nodeSpacing': 15, 'rankSpacing': 30}}}%%
+flowchart TB
+    subgraph cube1["<b>CUBE SCOPE 1</b>"]
+        q["Q<br/>DDR"] --> q_l1["L1<br/>(Mat)"]
+        q_l1 --> q_l0a["L0A<br/>(Left)"]
+        k["K<br/>DDR"] --> k_l1["L1<br/>(Mat)"]
+        k_l1 --> k_l0b["L0B<br/>(Right)"]
+        q_l0a --> mm1["matmul"]
+        k_l0b --> mm1
+        mm1 --> scores["scores<br/>Acc"]
+    end
+    
+    subgraph vec["<b>VECTOR SCOPE</b>"]
+        scores --> scores_vec["Vec"]
+        scores_vec --> rmax["row_max"]
+        rmax --> sub["row_expand_sub"]
+        sub --> exp["exp"]
+        exp --> rsum["row_sum"]
+        rsum --> div["row_expand_div"]
+        div --> softmax["softmax<br/>Vec"]
+    end
+    
+    subgraph cube2["<b>CUBE SCOPE 2</b>"]
+        softmax --> sm_l1["L1<br/>(Mat)"]
+        sm_l1 --> sm_l0a["L0A<br/>(Left)"]
+        v["V<br/>DDR"] --> v_l1["L1<br/>(Mat)"]
+        v_l1 --> v_l0b["L0B<br/>(Right)"]
+        sm_l0a --> mm2["matmul"]
+        v_l0b --> mm2
+        mm2 --> out["output<br/>Acc"]
+    end
+    
+    style cube1 fill:#e3f2fd,stroke:#1976d2
+    style vec fill:#fff3e0,stroke:#f57c00
+    style cube2 fill:#e3f2fd,stroke:#1976d2
+    style mm1 fill:#1976d2,color:#fff
+    style mm2 fill:#1976d2,color:#fff
+    style exp fill:#f57c00,color:#fff

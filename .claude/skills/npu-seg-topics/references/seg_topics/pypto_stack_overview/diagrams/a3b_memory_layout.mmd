@@ -1,0 +1,30 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    subgraph ddr["<b>DDR Memory (Linear)</b>"]
+        direction TB
+        m0["A[0,0] ... A[0,255]<br/>← row 0: 256 elements"]
+        m1["A[1,0] ... A[1,255]<br/>← row 1: 256 elements"]
+        dots1["..."]
+        m64["A[64,0] ... A[64,127] | <b>A[64,128] ... A[64,191]</b> | A[64,192] ... A[64,255]"]
+        m65["A[65,0] ... A[65,127] | <b>A[65,128] ... A[65,191]</b> | A[65,192] ... A[65,255]"]
+        dots2["... (64 rows total)"]
+        m127["A[127,0]...A[127,127] | <b>A[127,128]...A[127,191]</b> | A[127,192]...A[127,255]"]
+        m128["A[128,0] ... A[128,255]<br/>← row 128"]
+        dots3["..."]
+    end
+    
+    subgraph tile["<b>Tile in Vec/Mat</b><br/>[64, 64] contiguous"]
+        t0["tile[0,0..63] ← from A[64,128..191]"]
+        t1["tile[1,0..63] ← from A[65,128..191]"]
+        tdots["..."]
+        t63["tile[63,0..63] ← from A[127,128..191]"]
+    end
+    
+    m64 --> t0
+    m65 --> t1
+    m127 --> t63
+    
+    style m64 fill:#4a90d9,color:#fff
+    style m65 fill:#4a90d9,color:#fff
+    style m127 fill:#4a90d9,color:#fff
+    style tile fill:#e8f4fd

@@ -1,0 +1,35 @@
+GPU: NVIDIA GB10  clock~2.42 GHz
+Roofline reference: L2 global load coalescing up to ~128 B/cycle per warp;
+  shared-memory warp-same-address atomic combining ~= 1 warp issue, not 32 serial ops.
+
+=== A) Isolated shared-memory atomic patterns ===
+pattern                                  us     ±std   ~B/cycle  vs all_same
+atomic/all_same_addr                  13.35    0.272     1015.3         1.00x
+atomic/odd_even_2addr                 13.16    0.064     1029.9         0.99x
+atomic/unique_lane_32addr             13.06    0.062     1037.5         0.98x
+
+=== B) Isolated global load patterns (coalescing) ===
+pattern                                  us     ±std   ~B/cycle  vs contiguous
+load/contiguous                      295.85    4.377       91.6           1.00x
+load/stride8B_lane                   291.56    3.026       93.0           0.99x
+load/stride64B_lane                 2289.48   25.520       11.8           7.74x
+load/odd_even_128B_banks            1291.57   16.665       21.0           4.37x
+
+=== C) group_count end-to-end (same num_tokens, different expert index pattern) ===
+Note: expert values do NOT change load addresses; only atomic target distribution changes.
+pattern                          topk         us   elem/cyc
+group_count/random@topk8            8      44.15       19.6  (1.00x)
+group_count/random@topk1            1      12.57        8.6  (0.28x)
+group_count/all_same@topk8          8      44.07       19.7  (1.00x)
+group_count/all_same@topk1          1      12.54        8.6  (0.28x)
+group_count/odd_even_row@topk8      8      31.20       27.8  (0.71x)
+group_count/odd_even_row@topk1      1      12.54        8.6  (0.28x)
+group_count/warp_odd_even@topk8     8      32.49       26.7  (0.74x)
+group_count/warp_odd_even@topk1     1      12.50        8.7  (0.28x)
+group_count/unique_lane_like@topk8    8      31.11       27.9  (0.70x)
+group_count/unique_lane_like@topk1    1      12.58        8.6  (0.28x)
+
+=== How to read for lead ===
+1) all_same_addr atomics: if ~1x vs odd_even ~similar and unique much slower -> combining helps same addr only
+2) load stride64B vs contiguous: ratio shows coalescing penalty; odd_even banks tests 2-window hypothesis
+3) group_count patterns: if all_same ~ random -> expert distribution does not dominate (loads dominate)

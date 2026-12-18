@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph PyPTO["PyPTO"]
+        P1[SSA + Outline]
+        P2[TensorToTile]
+    end
+    
+    subgraph PTOAS["PTO-AS"]
+        A1[MemScope]
+        A2[PlanMemory]
+        A3[InsertSync]
+        A4[EmitC]
+    end
+    
+    subgraph PTOISA["PTO-ISA"]
+        I1[C++ Lib]
+    end
+    
+    P1 --> P2 --> A1 --> A2 --> A3 --> A4 -.-> I1

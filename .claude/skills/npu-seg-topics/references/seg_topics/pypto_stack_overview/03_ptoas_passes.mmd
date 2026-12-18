@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph Input["PTO IR Input"]
+        I[".pto file<br/>Level-2 format"]
+    end
+    
+    subgraph PTOAS["PTO-AS Passes"]
+        P1[InferPTOLayout]
+        P2[PlanMemory]
+        P3[InsertSync]
+        P4[EmitPTOManual]
+        P5[translateToCpp]
+        P1 --> P2 --> P3 --> P4 --> P5
+    end
+    
+    subgraph Output["Output"]
+        O[".cpp file"]
+    end
+    
+    Input --> PTOAS --> Output

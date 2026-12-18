@@ -1,0 +1,57 @@
+=== pattern random ===
+warmup sum=2097152
+==PROF== Profiling "group_count_kernel_kernel": 0%....50%....100% - 3 passes
+done sum=0
+==PROF== Disconnected from process 3124251
+[3124251] python3.12@127.0.0.1
+  group_count_kernel_kernel (96, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 12.1
+    Section: Command line profiler metrics
+    ----------------------------------------------------------------------- ----------- ------------
+    Metric Name                                                             Metric Unit Metric Value
+    ----------------------------------------------------------------------- ----------- ------------
+    gpu__time_duration.sum                                                           us       142.08
+    l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum                                            65536
+    l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum                               sector      2097152
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.max_rate      sector           32
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.pct                %       100.00
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio         sector        32.00
+    ----------------------------------------------------------------------- ----------- ------------
+
+=== pattern all_same ===
+warmup sum=2097152
+==PROF== Profiling "group_count_kernel_kernel": 0%....50%....100% - 3 passes
+done sum=0
+==PROF== Disconnected from process 3124491
+[3124491] python3.12@127.0.0.1
+  group_count_kernel_kernel (96, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 12.1
+    Section: Command line profiler metrics
+    ----------------------------------------------------------------------- ----------- ------------
+    Metric Name                                                             Metric Unit Metric Value
+    ----------------------------------------------------------------------- ----------- ------------
+    gpu__time_duration.sum                                                           us       146.43
+    l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum                                            65536
+    l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum                               sector      2097152
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.max_rate      sector           32
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.pct                %          100
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio         sector           32
+    ----------------------------------------------------------------------- ----------- ------------
+
+=== pattern odd_even_row ===
+warmup sum=2097152
+==PROF== Profiling "group_count_kernel_kernel": 0%....50%....100% - 3 passes
+done sum=0
+==PROF== Disconnected from process 3124793
+[3124793] python3.12@127.0.0.1
+  group_count_kernel_kernel (96, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 12.1
+    Section: Command line profiler metrics
+    ----------------------------------------------------------------------- ----------- ------------
+    Metric Name                                                             Metric Unit Metric Value
+    ----------------------------------------------------------------------- ----------- ------------
+    gpu__time_duration.sum                                                           us       141.92
+    l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum                                            65536
+    l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum                               sector      2097152
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.max_rate      sector           32
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.pct                %          100
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio         sector           32
+    ----------------------------------------------------------------------- ----------- ------------
+
