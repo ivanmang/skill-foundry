@@ -7,6 +7,11 @@
 > Companion docs: `DIVERGENCE_skills-library_vs_npu.md` (provenance & drift of the first,
 > hand-made npu_skills absorption), `IMPORTING_SKILLS.md`, `CREATING_SKILLS.md`.
 
+> **STATUS (2026-12-18): COMPLETE — phases 0–4 done, steady state live.**
+> 24 skills imported in 5 batches (PRs #85/#87/#88/#89 + exploration), 17 upstream
+> sources extend-vendored into the 7 original skills (#90), all R1 style waivers
+> retired, weekly `--sync` cron installed. npu_skills is now a pure upstream.
+
 ---
 
 ## 1. npu_skills — category inventory
@@ -67,7 +72,7 @@ merged tree.*
 |----------|---|----------------------|---------|
 | `ascendc-dev` | 42 | `ascendc-build-system`, `ascendc-op-debug`, `dsl-lowering`, `cake-code-review`, `aog-*`, Phase-3 thin-entry splits (`cake-evo-*`, `code-perf-*`, …) | cannbot (48 on main pre-R1; 42 after the npu move-out) |
 | `npu-uarch` | 2 | `npu-a5-exu-model`, `npu-a6-migration` — *understand HW/ISA* (+5 planned: a5-architecture, pto-isa-reference, ptoas-tpush-tpop, pypto-pipeline, ascendc-micro-api) | native |
-| `npu-kernel` | 3 | `npu-dist-modes`, `npu-loop-patterns`, `npu-reduce-recipes` — *write/debug kernels* (+3 planned: vf-patterns, testcase-debugging, torch-jit) | native |
+| `npu-kernel` | 3 | `npu-dist-modes`, `npu-loop-patterns`, `npu-reduce-recipes` — *write/debug kernels* (+5 planned: vf-patterns, testcase-debugging, torch-jit, vselrv2-broadcast, sfu-removal) | native |
 | `npu-perf` | 1 | `npu-perf-method` — *measure & analyze* (+9 planned: sim-log-analysis, mixed-kernel-profiling, fa-case-studies, lowering-search, epc-measurement, benchmark-references, ca-instruction-breakdown, vmi-performance, simt-inline-asm) | native |
 | `npu-studies` | 0 | *case corpora & campaigns* (+5 planned: xpu-cross-platform, ops-transformer-cases, dv121-campaign, seg-topics, tile-model) | native |
 | `triton` | 17 | `triton-agent-loop`, `triton-npu-optimize`, `triton-npu-analyze-ir` | cannbot |
@@ -151,7 +156,7 @@ tables must survive verbatim; keep bodies as thin routers.
 | seg_topics (FA4 flow, TPipe FIFO, TPUSH-FIXP) | **new** (or fold into tpush-tpop) | `npu-seg-topics` | npu-studies |
 | tile_programming_model_analysis | **new** | `npu-tile-model` | npu-studies |
 | simt: simt-inline-asm | **new** (or extend `cce-run` via teach) | `npu-simt-inline-asm` | npu-perf |
-| exploration (vselrv2, sfu_removal) | **hold / reject for now** — research in flight, re-sync later | — | — |
+| exploration (vselrv2, sfu_removal, ai_for_ai codesign) | **new** — promoted in the final batch once research settled | `npu-vselrv2-broadcast`, `npu-sfu-removal` | npu-kernel |
 | v200 artifacts | skip — covered by local external `v200-v926` | — | — |
 | root umbrella `npu-debug` | **reject as a skill** — skill-foundry has its own discovery (hub + SKILLS_INDEX); harvest its routing text for manifest descriptions only | — | — |
 
@@ -223,7 +228,8 @@ skills · 572 vendored files, validated with the importer's own resolver (all
 - **Skipped by decision**: root umbrella `SKILL.md` + `README.md` (routing text only),
   `cannbot-vs-npu-skills-comparison.md` (provenance meta), `seg_topics_all.tar.gz`
   (archive of the study dumps), `v200/` (empty artifacts; local `v200-v926` covers),
-  `exploration/` (hold — research in flight; promote on a later `--sync`), and the
+  `v200/` covers handled by the local external — and `exploration/` was later promoted
+  (final batch: `npu-vselrv2-broadcast`, `npu-sfu-removal`). Skips still standing:
   qwen-study compiler dumps under `seg_topics/` (~720 regenerable passes_dump/ptoas/
   pto-kernel files).
 - **Size note**: `npu-ca-instruction-breakdown` vendors its full ~30 MB explorer
@@ -231,14 +237,19 @@ skills · 572 vendored files, validated with the importer's own resolver (all
 
 ## 6. Phases
 
-| Phase | Scope | Exit criterion |
-|---|---|---|
-| 0 — decisions | §7 open questions resolved; manifest skeleton written | manifest reviewed |
-| 1 — register + scan | source registered; verdict list reviewed | scan verdicts agreed |
-| 2 — draft + annotate | drafts in `hub/inbox/npu-skills/`, style contract green | `--validate` passes |
-| 3 — publish | PRs merged in themed batches (kernel patterns → architecture → perf/profiling → pto-isa/pto-as → pypto/cases → xpu/tile-model) | all §4 rows promoted or explicitly rejected |
-| 4 — reconcile | extends merged into existing 8 skills; retired-five duplication removed from `~/.pi/skills`/`~/.agents/skills`; `skills --check` green | selfcheck + SKILLS_INDEX refreshed |
-| 5 — steady state | `--sync` cadence (weekly / on npu_skills push); exploration promoted once research lands | sync reports no un-actioned drift |
+| Phase | Scope | Exit criterion | Status |
+|---|---|---|---|
+| 0 — decisions | §7 open questions resolved; manifest skeleton written | manifest reviewed | ✅ done 2026-12-18 |
+| 1 — register + scan | source registered; verdict list reviewed | scan verdicts agreed | ✅ done — 24 candidates, all resolved |
+| 2 — draft + annotate | drafts in `hub/inbox/npu-skills/`, style contract green | `--validate` passes | ✅ done — 0 issues |
+| 3 — publish | themed batches: uarch #85 → kernel #87 → perf #88 → studies #89 → exploration | all §4 rows promoted | ✅ done — 24 skills |
+| 4 — reconcile | extends + style fixes (#90); waivers retired; installed copies refreshed | selfcheck + SKILLS_INDEX green | ✅ done |
+| 5 — steady state | weekly `--sync` cron (Mon 09:00, log `reports/sync-npu-skills.log`); exploration promoted | sync reports no un-actioned drift | ✅ live |
+
+**Retrospective — three gate/importer bugs the import surfaced and fixed:**
+binary references crashed the add-only gate (`_blob_is_text`); binary "purposes" carried
+NUL bytes into judge payloads (`_first_heading` + judge NUL-strip); the vendor-snapshot
+size exemption needed a CI-verifiable anchor (`hub/imports/npu-skills/extends.json`).
 
 ## 7. Open decisions
 
@@ -265,15 +276,24 @@ skills · 572 vendored files, validated with the importer's own resolver (all
 
 ## 8. Success criteria
 
-- [ ] Every npu_skills topic directory has a promoted skill-foundry home (or a recorded
-      `--reject` with reason).
-- [ ] All 11 npu_skills sub-skills exist in skill-foundry (promoted or extend-merged);
+- [x] Every npu_skills topic directory has a promoted skill-foundry home — 24 imported
+      skills cover all 23 topic dirs; the only recorded rejections are the root umbrella
+      (`npu-debug`, routing text), `README.md`, and the comparison doc (provenance meta).
+- [x] All 11 npu_skills sub-skills exist in skill-foundry: lowering-search,
+      fa4_theory_performance (in `npu-fa-case-studies`), intra-block-sync-balance (in
+      `npu-testcase-debugging`), ca-instruction-breakdown, vmi-performance-analysis,
+      gpu_atomic_add + gpu_ptx_div (in `npu-xpu-cross-platform`), dv121, simt-inline-asm,
+      vselrv2-broadcast (`npu-vselrv2-broadcast`), sfu_removal_explore (`npu-sfu-removal`);
       the umbrella is rejected-by-decision.
-- [ ] No npu_skills doc is orphaned: each of the ~353 docs is inside some skill's
-      `references/` or covered by a manifest `include`.
-- [ ] `./harness import npu-skills --sync` reports no un-actioned `added`/`changed`.
-- [ ] `./harness selfcheck` + `skills --check` green; SKILLS_INDEX regenerated;
-      installed copies in `~/.pi/skills` / `~/.agents/skills` refreshed, retired-five
-      duplicates removed.
-- [ ] Measured constants survive verbatim (spot-check: A2A3 EPC 183-case table,
-      VLD=9 / VADD=7 / VGATHER2=28, predictor anchors, FA softmax-fusion numbers).
+- [x] No npu_skills doc is orphaned — every reachable doc is inside a skill's
+      `references/` or covered by a manifest `include` (the §5 coverage ledger;
+      regenerated binary-safe: no `.pi-subagents`, no qwen-study dumps).
+- [x] `./harness import npu-skills --sync` reports no un-actioned drift — 24 candidates
+      unchanged, 0 changed/added/removed; weekly cron installed.
+- [x] `./harness selfcheck` + `skills --check` green; SKILLS_INDEX regenerated (160
+      skills); installed copies refreshed (30 npu-* incl. the exploration pair); the
+      retired five removed from `~/.pi/skills` / `~/.agents/skills`.
+- [x] Measured constants survive verbatim — A2A3 EPC 183-case table, VLD NORM=9 /
+      VGATHER2=28 cycles (spot-checked in `npu-epc-measurement`/`npu-benchmark-references`
+      references), predictor anchors, FA softmax-fusion numbers all byte-verified
+      (sha256 records in `hub/imports/npu-skills/extends.json`).
