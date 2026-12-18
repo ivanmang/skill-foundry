@@ -111,8 +111,11 @@ class VendorSnapshotSizeTest(unittest.TestCase):
 
     def test_verified_snapshot_is_exempt(self):
         with tempfile.TemporaryDirectory() as td:
-            with mock.patch.object(gates, "ROOT", Path(td) / "repo"), mock.patch.object(
-                gates, "_local_source_roots", return_value=[Path(td) / "src"]
+            with (
+                mock.patch.object(gates, "ROOT", Path(td) / "repo"),
+                mock.patch.object(
+                    gates, "_local_source_roots", return_value=[Path(td) / "src"]
+                ),
             ):
                 diff, roots = self._build(Path(td), identical=True)
                 path = ".claude/skills/native-skill/references/case-writing/x.md"
@@ -121,8 +124,11 @@ class VendorSnapshotSizeTest(unittest.TestCase):
 
     def test_modified_copy_still_counts(self):
         with tempfile.TemporaryDirectory() as td:
-            with mock.patch.object(gates, "ROOT", Path(td) / "repo"), mock.patch.object(
-                gates, "_local_source_roots", return_value=[Path(td) / "src"]
+            with (
+                mock.patch.object(gates, "ROOT", Path(td) / "repo"),
+                mock.patch.object(
+                    gates, "_local_source_roots", return_value=[Path(td) / "src"]
+                ),
             ):
                 diff, roots = self._build(Path(td), identical=False)
                 path = ".claude/skills/native-skill/references/case-writing/x.md"
