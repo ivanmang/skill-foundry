@@ -1,3 +1,9 @@
 {
-  "_readme": "Reviewed waivers from the Phase 1 style gate (docs/SKILLSBENCH_PLAN.md). Map skill name -> reason. Use only when a legacy skill must be edited before its Phase 3 slim/split lands; each entry needs a reason and a Phase 3 ticket. Keys starting with '_' are ignored. The gate also exempts 'origin: library' skills from the body line count (fingerprint-verified separately)."
+  "_readme": "Reviewed waivers from the Phase 1 style gate (docs/SKILLSBENCH_PLAN.md). Map skill name -> reason. Use only when a legacy skill must be edited before its Phase 3 slim/split lands; each entry needs a reason and a Phase 3 ticket. Keys starting with '_' are ignored. The gate also exempts 'origin: library' skills from the body line count (fingerprint-verified separately).",
+  "npu-a5-exu-model": "legacy dissection skill (2026-11-04); category re-homed in R1; slim/split lands with the npu_skills import R2 — docs/IMPORT_PLAN_npu_skills.md §5",
+  "npu-a6-migration": "legacy dissection skill (2026-11-04); category re-homed in R1; slim/split lands with the npu_skills import R2 — docs/IMPORT_PLAN_npu_skills.md §5",
+  "npu-dist-modes": "legacy dissection skill (2026-11-04); category re-homed in R1; slim/split lands with the npu_skills import R2 — docs/IMPORT_PLAN_npu_skills.md §5",
+  "npu-loop-patterns": "legacy dissection skill (2026-11-04); category re-homed in R1; slim/split lands with the npu_skills import R2 — docs/IMPORT_PLAN_npu_skills.md §5",
+  "npu-reduce-recipes": "legacy dissection skill (2026-11-04); category re-homed in R1; slim/split lands with the npu_skills import R2 — docs/IMPORT_PLAN_npu_skills.md §5",
+  "npu-perf-method": "legacy dissection skill (2026-11-04); category re-homed in R1; slim/split lands with the npu_skills import R2 — docs/IMPORT_PLAN_npu_skills.md §5"
 }
