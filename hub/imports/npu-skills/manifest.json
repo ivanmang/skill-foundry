@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "npu-skills",
-  "scanned_at": "2026-12-18T07:42:46.636695+00:00",
+  "scanned_at": "2026-12-18T07:44:33.238586+00:00",
   "candidates": [
     {
       "name": "npu-a5-architecture",
@@ -32,8 +32,7 @@
         "ascend_docs/npu_arch_220_a2a3.md",
         "ascend_docs/npu_arch_300_a5.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-vf-patterns",
@@ -64,8 +63,7 @@
         "case-writing/vf-fusion-guide.md",
         "case-writing/vf-kernel-guide.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-sim-log-analysis",
@@ -92,8 +90,7 @@
         "performance/gen_pipeline_svg.py",
         "performance/scripts/vf_pto_isa_ipc_ub_mapping.py"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-lowering-search",
@@ -130,8 +127,7 @@
         "performance/lowering-search/weights.csv",
         "performance/lowering-search/weights.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-fa-case-studies",
@@ -164,8 +160,7 @@
         "performance/fa4_theory_performance/reference.md",
         "performance/fa4_theory_performance/scripts/theory_estimate.py"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-mixed-kernel-profiling",
@@ -186,8 +181,7 @@
         "profiling/trace_schema_notes.md",
         "performance/msprof-simulator-profiling.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-epc-measurement",
@@ -213,8 +207,7 @@
         "measurement/throughput-sweep.md",
         "performance/validated-results.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-benchmark-references",
@@ -238,8 +231,7 @@
         "benchmarks/ops-transformer-benchmark.md",
         "benchmarks/ops-transformer-linear-recurrent.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-testcase-debugging",
@@ -295,8 +287,7 @@
         "pto-isa/journeys/tfillpad-custom-padvalue.md",
         "pto-isa/journeys/tpush_tpop_design.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-pto-isa-reference",
@@ -363,8 +354,7 @@
         "pto-isa/verification/static-and-runtime-checks-report.md",
         "isa_assert_analysis/README.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-torch-jit",
@@ -380,8 +370,7 @@
         "pto-isa/torch_jit/INDEX.md",
         "pto-isa/torch_jit/scripts/jit_profile.py"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-ptoas-tpush-tpop",
@@ -441,8 +430,7 @@
         "pto-as/shape-sweep/theory_predict.py",
         "pto-as/shape-sweep/update_skills.py"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-ca-instruction-breakdown",
@@ -796,8 +784,7 @@
         "pto-as/ca-instruction-breakdown/scripts/version_delete_ecs.sh",
         "pto-as/ca-instruction-breakdown/scripts/vmi_sim_env.sh"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-vmi-performance",
@@ -815,8 +802,7 @@
         "pto-as/vmi-performance-analysis/regression-skill.md",
         "pto-as/vmi-performance-analysis/vmi-performance-final-report.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-pypto-pipeline",
@@ -850,8 +836,7 @@
         "pypto/test_cases/st_reference/main.cpp",
         "pypto/tpu_llo_vs_pypto_cv_pipeline.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-ascendc-micro-api",
@@ -868,8 +853,7 @@
         "ascendc/micro_api/INDEX.md",
         "ascendc/micro_api/overview.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-xpu-cross-platform",
@@ -1054,8 +1038,7 @@
         "xpu_analysis/xla_gpu/fusion_scheduling_comparison.md",
         "xpu_analysis/xla_gpu/npu_compiler_fusion_summary.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-ops-transformer-cases",
@@ -1103,8 +1086,7 @@
         "ffn-moe-cases/ops/moe_permute.md",
         "ffn-moe-cases/ops/moe_router.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-dv121-campaign",
@@ -1147,8 +1129,7 @@
         "dv121/scripts/generate.py",
         "dv121/scripts/run_ptoisa.py"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-seg-topics",
@@ -1250,8 +1231,7 @@
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_skill.md",
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_2026-05-10/README.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-tile-model",
@@ -1275,8 +1255,7 @@
         "tile_programming_model_analysis/05_case_studies/tile_dsls.md",
         "tile_programming_model_analysis/INDEX.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-simt-inline-asm",
@@ -1291,15 +1270,16 @@
       "files": [
         "simt/simt-inline-asm/SKILL.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-vselrv2-broadcast",
       "category": "npu-kernel",
       "entry": false,
-      "verdict": "relevant",
-      "reasons": [],
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-vselrv2-broadcast' (score 1.00)"
+      ],
       "llm_verdict": null,
       "fingerprint": "db891bef114f9b6b1cb3da30c18dace359522e52285c0b5f1187e815017a0c4c",
       "files": [
@@ -1310,15 +1290,16 @@
         "exploration/vselrv2-broadcast/references/vf-log.md",
         "exploration/vselrv2-broadcast/scripts/check_layout.py"
       ],
-      "rejected": false,
       "action": "promoted"
     },
     {
       "name": "npu-sfu-removal",
       "category": "npu-kernel",
       "entry": false,
-      "verdict": "relevant",
-      "reasons": [],
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-sfu-removal' (score 1.00)"
+      ],
       "llm_verdict": null,
       "fingerprint": "cd666f5efc116b6e7401df2f10bed48c09ebbb9954fb06e58e710f1e14a44c10",
       "files": [
@@ -1330,7 +1311,6 @@
         "exploration/sfu_removal_explore/tsort32_simt_sol_en.md",
         "exploration/ai_for_ai_hwsw_codesign.md"
       ],
-      "rejected": false,
       "action": "promoted"
     }
   ]
