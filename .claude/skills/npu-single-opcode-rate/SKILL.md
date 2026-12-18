@@ -12,7 +12,7 @@ compatibility: >
   Requires python3, the Ascend simulator decoder (cannsim.core.public.instr_decoder),
   and a recorded instr.bin plus the two per-core dumps (instr_popped_log.dump /
   instr_log.dump). The figure script also needs matplotlib.
-category: npu-perf
+category: perf-analysis
 origin: native
 maturity: deprecated
 owner: skill-foundry

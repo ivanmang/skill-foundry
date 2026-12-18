@@ -55,16 +55,20 @@ it; nothing tracks or updates it.
 **What it is**: a skill-ops platform (`capture → promote → hub → discover`) built on the
 open Agent Skills spec. Gated, LLM-reviewed, human-merged promotion; `./harness` CLI;
 MCP server; machine-checked spec conformance; pinned regression baselines.
-**125 skills / 21 categories / 3 origins** (cannbot 97 · skill-foundry-native 16 ·
-skills-library 12) + 5 retired. Category reorg **R1 executed 2026-12-18**: the four
-`npu-*` categories below are the dedicated home for the npu_skills import.
+**136 skills / 16 categories / 3 origins** (cannbot 103 · skill-foundry-native 21 ·
+skills-library 12) + 5 retired (131 active). Category reorg **R1 executed
+2026-12-18**: the four `npu-*` categories below are the dedicated home for the
+npu_skills import. *Post-merge note (main PRs #24–#81): the Phase-3 campaign split
+many cannbot skills into thin entries (+11 skills) and re-homed the skills-library
+imports under the new `tilelang` category (PRs #35/#36); numbers below reflect the
+merged tree.*
 
 | Category | # | Representative skills | Origins |
 |----------|---|----------------------|---------|
-| `ascendc-dev` | 36 | `ascendc-build-system`, `ascendc-op-debug`, `dsl-lowering`, `cake-code-review`, `aog-*` | cannbot (natives moved out in R1) |
+| `ascendc-dev` | 42 | `ascendc-build-system`, `ascendc-op-debug`, `dsl-lowering`, `cake-code-review`, `aog-*`, Phase-3 thin-entry splits (`cake-evo-*`, `code-perf-*`, …) | cannbot (48 on main pre-R1; 42 after the npu move-out) |
 | `npu-uarch` | 2 | `npu-a5-exu-model`, `npu-a6-migration` — *understand HW/ISA* (+5 planned: a5-architecture, pto-isa-reference, ptoas-tpush-tpop, pypto-pipeline, ascendc-micro-api) | native |
 | `npu-kernel` | 3 | `npu-dist-modes`, `npu-loop-patterns`, `npu-reduce-recipes` — *write/debug kernels* (+3 planned: vf-patterns, testcase-debugging, torch-jit) | native |
-| `npu-perf` | 1 | `npu-perf-method` — *measure & analyze* (+9 planned: sim-log-analysis, mixed-kernel-profiling, fa-case-studies, lowering-search, epc-measurement, benchmark-references, ca-instruction-breakdown, vmi-performance, simt-inline-asm; 5 retired parked here) | native |
+| `npu-perf` | 1 | `npu-perf-method` — *measure & analyze* (+9 planned: sim-log-analysis, mixed-kernel-profiling, fa-case-studies, lowering-search, epc-measurement, benchmark-references, ca-instruction-breakdown, vmi-performance, simt-inline-asm) | native |
 | `npu-studies` | 0 | *case corpora & campaigns* (+5 planned: xpu-cross-platform, ops-transformer-cases, dv121-campaign, seg-topics, tile-model) | native |
 | `triton` | 17 | `triton-agent-loop`, `triton-npu-optimize`, `triton-npu-analyze-ir` | cannbot |
 | `ops-dev` | 12 | `ops-direct-invoke`, `ops-registry-invoke`, `ops-incremental`, `pypto-op-orchestrator` | cannbot |
@@ -72,16 +76,11 @@ skills-library 12) + 5 retired. Category reorg **R1 executed 2026-12-18**: the f
 | `perf-optimize` | 9 | `ops-perf-*` (5-stage orchestrator), `ascendc-performance-review` | cannbot |
 | `repo-ops` | 9 | `git-version-management`, `repo-knowledge`, `skill-import` | cannbot + native |
 | `doc-quality` | 6 | `markdown-*` checkers, `api-doc-qc-aclnn` | cannbot |
-| `formula` | 4 | `formula-block-scale/-column-scale/-dot-product/-group-scale-broadcast` | skills-library |
+| `tilelang` | 12 | the skills-library corpus, re-homed on main (PRs #35/#36): `skills-library-router`, `formula-*` (4), `cce-run`, `tilelang-run`, `cce-opcode-burst`, `single-opcode-rate`, `stage-model`, `trace-analysis`, `st-analysis` | skills-library |
 | `perf-analysis` | 3 | `tool-perf-analysis/-practice/-report` | cannbot |
 | `workflow` | 3 | `workflow-dispatch`, `workflow-orchestrator`, `workflow-rollback-advice` | cannbot |
 | `doc-gen` | 2 | `aclnn-doc-gen`, `ascendc-doc-gen` | cannbot |
-| `run` | 2 | `cce-run`, `tilelang-run` | skills-library |
-| `technique` | 3 | `cce-opcode-burst`, `single-opcode-rate`, `stage-model` | skills-library |
-| `analysis` | 1 | `st-analysis` | skills-library |
 | `knowledge` | 1 | `ascendc-api-retrieval` | cannbot |
-| `routing` | 1 | `skills-library-router` | skills-library |
-| `tooling` | 1 | `trace-analysis` | skills-library |
 | *(retired)* | 5 | `npu-cce-run`, `npu-i-cache-stall`, `npu-op-burst`, `npu-single-opcode-rate`, `npu-stage-model` — replaced by skills-library imports, still installed in `~/.pi/skills`/`~/.agents/skills` | (native) |
 
 Registered import sources today (`config/imports.json`): **skills-library only** —
@@ -224,9 +223,11 @@ so `--sync` can track the upstream docs they were derived from.
 1. **Category policy** — **RESOLVED (R1 executed 2026-12-18)**: four dedicated
    categories — `npu-uarch` (HW/ISA reference), `npu-kernel` (write/debug kernels),
    `npu-perf` (measure & analyze), `npu-studies` (case corpora & campaigns). The 6
-   active `npu-*` skills moved there and the 5 retired parked in `npu-perf`;
-   `ascendc-dev` is cannbot-only again (36). The import manifest (§5) must set these
-   categories; cannbot/skills-library skills stay untouched (upstream-owned).
+   active `npu-*` skills moved there (the 5 retired keep their original categories —
+   hidden skills with zero discovery effect, so their cosmetic move was reverted);
+   `ascendc-dev` is cannbot-only again (42, after main's Phase-3 growth). The import
+   manifest (§5) must set these categories; cannbot/skills-library skills stay
+   untouched (upstream-owned).
 2. **Granularity of `npu-vf-patterns`** — one umbrella skill with per-pattern references
    (recommended, mirrors npu_skills' own INDEX), or 3–4 split skills (patterns / layouts / fusion)?
 3. **Data assets** — EPC reference tables (183 cases) and `cases.yaml` are data, not

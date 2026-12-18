@@ -12,7 +12,7 @@ compatibility: >
   Requires the CANN bisheng compiler (npu-arch dav-3510), the tl_templates
   headers, npusim + the camodel runtime, and a launch/decode harness
   (see skill:npu-cce-run). .asc bodies compile with -DSIMT_THREADS and friends.
-category: npu-perf
+category: perf-analysis
 origin: native
 maturity: deprecated
 owner: skill-foundry

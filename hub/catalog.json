@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T03:15:40.115750+00:00",
+  "generated": "2026-12-18T03:23:16.126318+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -803,7 +803,7 @@
     {
       "name": "npu-cce-run",
       "description": "Compile, launch, record, and decode a hand-written CCE body (`.asc`) on the Ascend simulator. Use when you have a __simt_vf__ / __vector__ body \u2014 a single-op Schedule from skill:npu-op-burst, a hand-written kernel draft, or a formula's CCE spelling \u2014 and need the bisheng compile + npusim record + counter-decode recipe. Documents the launch/decode harness contract and the buffer-staging sync the staged bodies depend on.",
-      "category": "npu-perf",
+      "category": "ascendc-dev",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
       "stages": [],
@@ -829,7 +829,7 @@
     {
       "name": "npu-i-cache-stall",
       "description": "Diagnose a long empty strip in a SIMT VF window where every warp issues nothing \u2014 an I-cache / I-stream (or cold first-launch) stall, not warp stagger. Use when a single-op Schedule or case kernel chart shows a long all-warp 0-IPC blank, or when a multi-launch case needs a warm VF[1] for rates and charts. Prefer the \"same body twice, use VF[1]\" fix before publishing a line.",
-      "category": "npu-perf",
+      "category": "perf-analysis",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
       "stages": [],
@@ -855,7 +855,7 @@
     {
       "name": "npu-op-burst",
       "description": "Drive a hand-written CCE single opcode (SIMT_LDS / SIMT_F2F / SIMT_FFMA / SIMT_STS) to its best measured rate. Use when a roof or stage model needs a real per-opcode line, when a kernel beats a recorded line and that line must be re-pushed, or when preparing single-op Schedule bodies for an ST study. Bundles the burst ladder (purity, coalescing, packing, barrier, window purity) plus per-op playbooks with measured constants and runnable .asc bodies.",
-      "category": "npu-perf",
+      "category": "perf-analysis",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
       "stages": [],
@@ -894,7 +894,7 @@
     {
       "name": "npu-single-opcode-rate",
       "description": "Measure one instruction (opcode) in isolation on the Ascend NPU simulator to learn its rate, then use that rate to reason about a whole kernel. Use when building a roof or stage model, attributing kernel cost to opcodes, or microbenchmarking SIMT_LDS / F2F / FFMA / STS / RV_* before an ST or SoftLib study. Implements the two-dump trace pairing, busy-union (not span) accounting, and the instruction/IPC figures.",
-      "category": "npu-perf",
+      "category": "perf-analysis",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
       "stages": [],
@@ -907,7 +907,7 @@
     {
       "name": "npu-stage-model",
       "description": "Build a staged theoretical bound for a kernel and compare the schedules a body can actually run against that budget. Use when an ST study asks for the theoretical model (a separate <case>-theoretical.md), or when a kernel's measured VF should be checked against a serial sum of per-opcode lines. Pairs with the schedule write/refuse patterns in references/schedule-patterns.md.",
-      "category": "npu-perf",
+      "category": "perf-analysis",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
       "stages": [],
