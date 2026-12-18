@@ -12,12 +12,13 @@ The remaining positional args are the review instruction prepended to the
 payload; omit them when the payload already carries the instruction
 (IMPORT_REVIEWER).
 
-Usage (machine-local; add to env.sh):
+Usage (machine-local; add to env.sh — see env.example.sh for the current
+recommended judges per role):
   export SKILL_REVIEWER='python3 <repo>/scripts/import-reviewer.py \
     --model cannbot/GLM-5.4 "Strict skill reviewer. Reply exactly one word: \
     APPROVE, HOLD, or REJECT."'
   export IMPORT_REVIEWER='python3 <repo>/scripts/import-reviewer.py \
-    --model cannbot/DeepSeek-V4.1-Flash'
+    --model cannbot/DeepSeek-V4-Pro'
 """
 
 from __future__ import annotations
