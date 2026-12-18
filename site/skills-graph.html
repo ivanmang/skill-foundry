@@ -29,6 +29,9 @@ header a { color: var(--teal); text-decoration: none; font-size: 13px; }
 #tree .entry { color: var(--ink); cursor: pointer; padding: 1px 0 1px 8px; }
 #tree .child { color: var(--muted); cursor: pointer; padding: 0 0 0 20px; font-size: 11px; }
 #tree .entry:hover, #tree .child:hover { color: #fff; }
+#tree .domain { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 8px 0 2px; border-bottom: 1px solid var(--line); margin: 8px 0 4px; }
+#fit { background: #0b1a2a; border: 1px solid var(--line); color: var(--ink); padding: 5px 10px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+#fit:hover { border-color: var(--teal); }
 #canvas-wrap { flex: 1; position: relative; overflow: hidden; cursor: grab; }
 canvas { width: 100%; height: 100%; display: block; }
 #side { width: 260px; border-left: 1px solid var(--line); background: var(--navy); padding: 12px; overflow: auto; font-size: 12px; }
@@ -46,9 +49,7 @@ canvas { width: 100%; height: 100%; display: block; }
   <a href="../index.html">← skill-foundry</a>
   <span id="stats" style="font-size:12px;color:#8CA6B9"></span>
   <input id="search" placeholder="filter…" />
-  <div id="toggles">
-    <label><input type="checkbox" id="show-all"> show all skills</label>
-  </div>
+  <button id="fit" title="fit the whole graph in view">fit</button>
   <div class="legend">
     <span><i class="sw" style="background:#2dd4bf"></i>entry</span>
     <span><i class="sw" style="background:#67e8f9"></i>composes</span>
@@ -86,19 +87,32 @@ async function main() {
   }
 
   document.getElementById("stats").textContent =
-    entries.length + " workflows · " + RAW.stats.nodes + " skills · " + typed.length + " edges";
+    entries.length + " workflows · " + RAW.stats.nodes + " skills · " + typed.length +
+    " edges · " + ordered.length + " domains";
 
-  // tree: every category, every active skill. Entry categories nest their
-  // workflow kids under each entry; remaining members (and whole entry-less
-  // categories — knowledge clusters like npu-*, no workflow anchor) are
-  // listed flat so nothing is invisible on the canvas.
-  const tree = document.getElementById("tree");
+  // Domains: related categories cluster together on the canvas and in the
+  // nav. Any category not claimed below lands in a trailing "Other" domain,
+  // so future categories never break the layout.
+  const DOMAINS = [
+    { name: "NPU knowledge · npu_skills", cats: ["npu-uarch", "npu-kernel", "npu-perf", "npu-studies"] },
+    { name: "AscendC operator development", cats: ["ascendc-dev", "ops-dev", "perf-optimize", "perf-analysis", "knowledge"] },
+    { name: "Skill-foundry platform", cats: ["regression", "repo-ops", "workflow"] },
+    { name: "TileLang · skills-library", cats: ["tilelang"] },
+    { name: "Triton", cats: ["triton"] },
+    { name: "Documentation", cats: ["doc-gen", "doc-quality"] },
+  ];
   const active = RAW.nodes.filter(n => n.maturity !== "deprecated");
   const byCat = {};
   entries.forEach(e => (byCat[e.category] = byCat[e.category] || []).push(e));
   const actives = {};
   active.forEach(n => (actives[n.category] = actives[n.category] || []).push(n));
   const CATS = [...new Set([...Object.keys(byCat), ...Object.keys(actives)])].sort();
+  const ordered = DOMAINS
+    .map(d => ({ name: d.name, cats: d.cats.filter(c => CATS.includes(c)) }))
+    .filter(d => d.cats.length);
+  const claimed = new Set(ordered.flatMap(d => d.cats));
+  const otherCats = CATS.filter(c => !claimed.has(c));
+  if (otherCats.length) ordered.push({ name: "Other", cats: otherCats });
 
   const row = (id, cls) => {
     const r = document.createElement("div");
@@ -107,40 +121,50 @@ async function main() {
     r.onclick = () => select(id);
     return r;
   };
-  CATS.forEach(cat => {
+  const categoryRows = (cat, d) => {
     const members = byCat[cat] || [];
     const listed = new Set(members.map(m => m.id));
-    const d = document.createElement("details");
-    d.open = true;
-    d.appendChild(document.createElement("summary"));
+    const dd = document.createElement("details");
+    dd.open = true;
+    dd.appendChild(document.createElement("summary"));
     members.forEach(e => {
-      d.appendChild(row(e.id, "entry"));
+      dd.appendChild(row(e.id, "entry"));
       kids(e.id).forEach(c => {
         listed.add(c.node.id);
-        d.appendChild(row(c.node.id, "child"));
+        dd.appendChild(row(c.node.id, "child"));
       });
     });
     (actives[cat] || []).forEach(n => {
-      if (!listed.has(n.id) && !n.entry) { listed.add(n.id); d.appendChild(row(n.id, "child")); }
+      if (!listed.has(n.id) && !n.entry) { listed.add(n.id); dd.appendChild(row(n.id, "child")); }
     });
-    d.querySelector("summary").textContent = cat + " (" + listed.size + ")";
-    tree.appendChild(d);
+    dd.querySelector("summary").textContent = cat + " (" + listed.size + ")";
+    d.appendChild(dd);
+  };
+
+  // tree nav: one section per domain, categories inside
+  const tree = document.getElementById("tree");
+  ordered.forEach(dom => {
+    const h = document.createElement("div");
+    h.className = "domain";
+    h.textContent = dom.name;
+    tree.appendChild(h);
+    dom.cats.forEach(cat => categoryRows(cat, tree));
   });
 
-  // layout: one box per category. Entries in a grid with their kids stacked
-  // beside; every remaining active member appends to the grid; box height
-  // grows with the roster.
-  const BOX_W = 260, BOX_H = 420, GAP = 30, COLS = 4;
+  // canvas layout: a header band per domain, then its category boxes in
+  // rows of COLS — per-row height = tallest box in the row.
+  const BOX_W = 260, BOX_H = 420, GAP = 30, COLS = 4, BAND_H = 36, DOM_GAP = 56;
   const placed = new Set();
   const nodes = [];
   const boxes = [];
-  CATS.forEach((cat, gi) => {
+  const bands = [];
+  const boxSpec = cat => {
     const members = byCat[cat] || [];
     const extra = (actives[cat] || []).filter(n => !n.entry);
     const total = new Set([...members.map(m => m.id), ...extra.map(n => n.id)]).size;
-    const h = Math.max(BOX_H, 50 + Math.ceil(total / 2) * 28);
-    const col = gi % COLS, rowI = Math.floor(gi / COLS);
-    const bx = 40 + col * (BOX_W + GAP), by = 40 + rowI * (h + GAP);
+    return { cat, members, extra, h: Math.max(BOX_H, 50 + Math.ceil(total / 2) * 28) };
+  };
+  const placeCategory = (spec, bx, by) => {
     let ei = 0, boxNodes = 0;
     const slot = n => {
       const x = bx + 30 + (ei % 2) * 120;
@@ -149,16 +173,29 @@ async function main() {
       placed.add(n.id); ei++; boxNodes++;
       return { x, y };
     };
-    members.forEach(e => {
-      const p = slot(e);
+    spec.members.forEach(e => {
+      const pp = slot(e);
       kids(e.id).forEach((c, ci) => {
         if (placed.has(c.node.id)) return;
-        nodes.push(Object.assign({}, c.node, { x: p.x + 16, y: p.y + 18 + ci * 16 }));
+        nodes.push(Object.assign({}, c.node, { x: pp.x + 16, y: pp.y + 18 + ci * 16 }));
         placed.add(c.node.id); boxNodes++;
       });
     });
-    extra.forEach(n => { if (!placed.has(n.id)) slot(n); });
-    boxes.push({ cat, x: bx, y: by, w: BOX_W, h, n: boxNodes });
+    spec.extra.forEach(n => { if (!placed.has(n.id)) slot(n); });
+    boxes.push({ cat: spec.cat, x: bx, y: by, w: BOX_W, h: spec.h, n: boxNodes });
+  };
+  let y0 = 40;
+  ordered.forEach(dom => {
+    const specs = dom.cats.map(boxSpec);
+    const bandW = Math.min(specs.length, COLS) * BOX_W + (Math.min(specs.length, COLS) - 1) * GAP;
+    bands.push({ x: 40, y: y0, w: bandW, h: BAND_H, name: dom.name });
+    let yy = y0 + BAND_H + 12;
+    for (let r = 0; r < specs.length; r += COLS) {
+      const rowSpecs = specs.slice(r, r + COLS);
+      rowSpecs.forEach((s, i) => placeCategory(s, 40 + i * (BOX_W + GAP), yy));
+      yy += Math.max(...rowSpecs.map(s => s.h)) + GAP;
+    }
+    y0 = yy + DOM_GAP - GAP;
   });
 
   const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
@@ -166,7 +203,7 @@ async function main() {
   const canvas = document.getElementById("c");
   const ctx = canvas.getContext("2d");
   const tip = document.getElementById("tooltip");
-  let W = 800, H = 600, scale = 0.7, ox = 10, oy = 10, selected = null, search = "", showAll = false;
+  let W = 800, H = 600, scale = 0.7, ox = 10, oy = 10, selected = null, search = "";
 
   function resize() {
     W = wrap.clientWidth || 800; H = wrap.clientHeight || 600;
@@ -176,6 +213,18 @@ async function main() {
   }
   resize();
   window.addEventListener("resize", resize);
+
+  // fit the whole layout in view (also the initial view)
+  function fit() {
+    if (!boxes.length) return;
+    const m = 30;
+    const minX = Math.min(...boxes.map(b => b.x)), maxX = Math.max(...boxes.map(b => b.x + b.w));
+    const minY = Math.min(...boxes.map(b => b.y)), maxY = Math.max(...boxes.map(b => b.y + b.h));
+    scale = Math.min(1.5, Math.min((W - 2 * m) / (maxX - minX), (H - 2 * m) / (maxY - minY)));
+    ox = (W - (maxX - minX) * scale) / 2 - minX * scale;
+    oy = (H - (maxY - minY) * scale) / 2 - minY * scale;
+  }
+  fit();
 
   function select(id) {
     const n = byId[id];
@@ -198,6 +247,15 @@ async function main() {
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
+    for (const b of bands) {
+      ctx.fillStyle = "#0f2438";
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.strokeStyle = "#2dd4bf";
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = "#2dd4bf";
+      ctx.font = "bold 14px system-ui";
+      ctx.fillText(b.name, b.x + 12, b.y + 23);
+    }
     for (const b of boxes) {
       ctx.strokeStyle = "#1d3245";
       ctx.strokeRect(b.x, b.y, b.w, b.h);
@@ -252,7 +310,7 @@ async function main() {
     const mx = e.clientX - r.left, my = e.clientY - r.top;
     const f = e.deltaY < 0 ? 1.1 : 0.9;
     ox = mx - (mx - ox) * f; oy = my - (my - oy) * f;
-    scale = Math.max(0.3, Math.min(2.5, scale * f));
+    scale = Math.max(0.08, Math.min(2.5, scale * f));
   }, { passive: false });
   let dragging = false, lastX = 0, lastY = 0, moved = false;
   canvas.addEventListener("mousedown", e => { dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY; });
@@ -276,6 +334,7 @@ async function main() {
     } else tip.style.display = "none";
   });
   document.getElementById("search").addEventListener("input", e => search = e.target.value.toLowerCase());
+  document.getElementById("fit").addEventListener("click", fit);
 }
 main().catch(err => { document.getElementById("stats").textContent = "failed: " + err; });
 </script>
