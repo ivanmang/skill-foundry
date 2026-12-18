@@ -387,6 +387,32 @@ def _git(*args: str) -> str:
     return r.stdout if r.returncode == 0 else ""
 
 
+def _blob_is_text(rev_path: str) -> bool | None:
+    """Text-ness of `git show <rev>:<path>`: True/False, None when absent.
+
+    Binary references (PNG charts, decks, PDFs) carry no text lines for the
+    add-only gate to compare — and `_git`'s strict UTF-8 decode would crash
+    on them. Absent (None) is not binary: one-sided files are legitimate
+    (a newly added reference has no base side).
+    """
+    probe = subprocess.run(
+        ["git", "-C", str(ROOT), "cat-file", "-e", rev_path],
+        capture_output=True,
+    )
+    if probe.returncode != 0:
+        return None
+    blob = subprocess.run(
+        ["git", "-C", str(ROOT), "show", rev_path], capture_output=True
+    )
+    if blob.returncode != 0:
+        return None
+    try:
+        blob.stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
 def _skill_dir_of(path: str) -> str | None:
     """Return the skill directory for a .claude/skills/<name>/... path, or None."""
     parts = path.split("/")
@@ -427,11 +453,20 @@ def _ci_add_only_violations(base: str) -> list[str]:
         skill = _skill_dir_of(path)
         if not skill:
             continue
+        if _blob_is_text(f"HEAD:{path}") is False:
+            continue  # binary references can't carry a moved line
         new_content = _git("show", f"HEAD:{path}")
         by_skill.setdefault(skill, []).append(new_content)
 
     violations: list[str] = []
     for path in files:
+        # Binary content on either side has no text lines to gate; skipping
+        # keeps _git's strict UTF-8 decode from crashing on PNGs/decks.
+        if (
+            _blob_is_text(f"{merge_base}:{path}") is False
+            or _blob_is_text(f"HEAD:{path}") is False
+        ):
+            continue
         old = _git("show", f"{merge_base}:{path}")
         new = _git("show", f"HEAD:{path}")
         if not old and not new:
@@ -447,6 +482,8 @@ def _ci_add_only_violations(base: str) -> list[str]:
             for other in files:
                 if other == path or _skill_dir_of(other) != skill:
                     continue
+                if _blob_is_text(f"HEAD:{other}") is False:
+                    continue  # binary references can't carry a moved line
                 others.append(_git("show", f"HEAD:{other}"))
             moved = _moved_bodies(kept, others)
             kept = [b for b in kept if b not in moved]

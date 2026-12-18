@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import tempfile
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
+from unittest import mock
 
 from skill_foundry.lib import gates
 
@@ -80,6 +82,39 @@ class CategoryExemptionTest(unittest.TestCase):
         new = "---\nname: demo\ndescription: t\ncategory: tilelang\n---\n"
         violations = gates.check_add_only(old, new)
         self.assertTrue(any("keep this check" in v for v in violations))
+
+
+class CiBinaryDiffTest(unittest.TestCase):
+    """Binary references (PNG charts, decks) must not crash the CI add-only gate."""
+
+    def _git(self, root: Path, *args: str) -> None:
+        subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+    def test_binary_reference_in_diff_is_skipped_not_crashed(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self._git(root, "init", "-q")
+            self._git(root, "config", "user.email", "t@example.com")
+            self._git(root, "config", "user.name", "t")
+            skill = root / ".claude" / "skills" / "bin-skill"
+            (skill / "references").mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: bin-skill\n---\n- keep this check\n", encoding="utf-8"
+            )
+            self._git(root, "add", "-A")
+            self._git(root, "commit", "-qm", "base")
+            (skill / "SKILL.md").write_text(
+                "---\nname: bin-skill\n---\n", encoding="utf-8"
+            )
+            (skill / "references" / "chart.png").write_bytes(
+                b"\x89PNG\r\n\x1a\n" + bytes(range(256)) * 4
+            )
+            self._git(root, "add", "-A")
+            self._git(root, "commit", "-qm", "drop check + add binary chart")
+            with mock.patch.object(gates, "ROOT", root):
+                violations = gates._ci_add_only_violations("HEAD~1")
+            # no crash — and the text removal in the same diff is still caught
+            self.assertTrue(any("keep this check" in v for v in violations))
 
 
 class DiffSizeTest(unittest.TestCase):
