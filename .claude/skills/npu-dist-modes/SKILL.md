@@ -5,6 +5,8 @@ description: >
   loads, NORM/PK/PK4/INTLV stores) or deciding whether a data rearrangement
   should be an EXU instruction or a load/store mode. LSU-path semantics with a
   per-mode validation matrix; A5-validated, carries to A6 unless noted.
+  Not for general vector patterns (skill:npu-vf-patterns) or loop structure
+  (skill:npu-loop-patterns).
 category: npu-kernel
 license: CANN Open Software License Agreement Version 2.0
 origin: native
@@ -13,6 +15,12 @@ owner: skill-foundry
 ---
 
 # LSU dist-modes: rearrangement is free if you fold it into the memory op
+
+## How to use
+
+1. Find the desired data movement in the load/store distribution-mode tables.
+2. Verify the mode x dtype cell in the validation matrix before committing to it.
+3. Prefer a dist mode over serial EXU instructions (see the scale-broadcast killer pattern).
 
 **Core rule (R3)**: `vlds DINTLV_*` / `vsts INTLV/PK_*` execute on the **LSU**,
 not the EXU — zero EXQ cost. Always prefer a dist-mode over the corresponding
@@ -56,3 +64,10 @@ Never expand per-block scales with a 512-iteration BRC+masked-store loop
 ## Gotchas
 
 - Drafted hub/inbox/npu-dist-modes/SKILL.md: mode tables, validation matrix (mode x dtype x camodel status), killer scale-broadcast pattern. Source: npu_skills load/store-dist-modes + DequantMXFp8 campaign. (was: Rearrangement done with vintlv/vdintlv/vpack EXU instructions (serializing the slide FU) and per-block scales expanded with per-element BRC+masked-store loops (measured 813 cyc for 512 scales); no validation matrix exists for dist-mode x dtype pairs, so the UNPK4_B8+f4 camodel mis-decode ships silently.) — `dissection of npu_skills case-writing (2026-11-04)`
+
+## Source references
+
+Upstream docs this skill was dissected from, vendored verbatim from the npu_skills knowledge base:
+
+- [`references/case-writing/load-dist-modes.md`](references/case-writing/load-dist-modes.md) — 21 VLD distribution modes
+- [`references/case-writing/store-dist-modes.md`](references/case-writing/store-dist-modes.md) — 15 VST distribution modes
