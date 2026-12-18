@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "source": "npu-skills",
+  "note": "Vendored verbatim from the npu_skills knowledge base (extend-merges). The size-cap exemption verifies sha256; a drifted file stops being exempt.",
+  "files": [
+    {
+      "path": ".claude/skills/npu-a5-exu-model/references/case-writing/instruction-families.md",
+      "sha256": "4080b6d66f76f0fcf9da11e6986eecc3dcdc4b7c5e193aeb87cd2b045d0ca274",
+      "source_path": "case-writing/instruction-families.md"
+    },
+    {
+      "path": ".claude/skills/npu-a5-exu-model/references/case-writing/kernel-writing-rules.md",
+      "sha256": "cb4d825aa8a7beab3acddc8752a5b0fe31404f69609d25b997ffa04127dca38d",
+      "source_path": "case-writing/kernel-writing-rules.md"
+    },
+    {
+      "path": ".claude/skills/npu-dist-modes/references/case-writing/load-dist-modes.md",
+      "sha256": "912a691610147a6a8ff8897597022c8973c77a25b347967704da000b26b53a92",
+      "source_path": "case-writing/load-dist-modes.md"
+    },
+    {
+      "path": ".claude/skills/npu-dist-modes/references/case-writing/store-dist-modes.md",
+      "sha256": "68b80e1051402781a677d2045c63be1557cbe88668c5bd7b7a504e84334c2fd9",
+      "source_path": "case-writing/store-dist-modes.md"
+    },
+    {
+      "path": ".claude/skills/npu-loop-patterns/references/case-writing/post-update-and-fusion-tradeoffs.md",
+      "sha256": "6ad8fccfb98a21fb68a85fe85856b80548497d110271ad2c8d6454841a365003",
+      "source_path": "case-writing/post-update-and-fusion-tradeoffs.md"
+    },
+    {
+      "path": ".claude/skills/npu-loop-patterns/references/case-writing/predicate-patterns.md",
+      "sha256": "2ee41b15cbdd5165d828a60bfd24cfbe3187b47196ac4fc0ad3751599edb7b58",
+      "source_path": "case-writing/predicate-patterns.md"
+    },
+    {
+      "path": ".claude/skills/npu-loop-patterns/references/case-writing/vloop-steady-state-patterns.md",
+      "sha256": "f838dcffc8d6e0366ca6c001709fc0b74f14deab2460cb77a214c505d0b7129e",
+      "source_path": "case-writing/vloop-steady-state-patterns.md"
+    },
+    {
+      "path": ".claude/skills/npu-perf-method/references/performance/prediction.md",
+      "sha256": "9b6df1ad3a90bcad116e61b641dfa77b0e3d78f1b99d98c4ffca57854581112b",
+      "source_path": "performance/prediction.md"
+    },
+    {
+      "path": ".claude/skills/npu-perf-method/references/performance/predictor.py",
+      "sha256": "413a2d08826a1339a2ddb42fc74c69b0f25640bd914b3c5b298c792f603dd9b4",
+      "source_path": "performance/predictor.py"
+    },
+    {
+      "path": ".claude/skills/npu-reduce-recipes/references/case-writing/a6-case-writing-notes.md",
+      "sha256": "f8840b4b1ad5d94449c07e5ac79a463494b33546899c3d2ef68cca99116e9fe0",
+      "source_path": "case-writing/a6-case-writing-notes.md"
+    },
+    {
+      "path": ".claude/skills/npu-reduce-recipes/references/case-writing/reduce-patterns.md",
+      "sha256": "690aef5fd9590613c1ba31d74798cf91f365ec39073a38215c0525316dce60b6",
+      "source_path": "case-writing/reduce-patterns.md"
+    },
+    {
+      "path": ".claude/skills/pto-isa/references/workflows/INDEX.md",
+      "sha256": "1abd87fe1d8d732bde1b11e22231e856936a3eaa720613c24f956ef491037db2",
+      "source_path": "workflows/INDEX.md"
+    },
+    {
+      "path": ".claude/skills/pto-isa/references/workflows/author.md",
+      "sha256": "adacbd09d60e56f349c197d5d4a368e513ad9f596e04674dc740b6f449282804",
+      "source_path": "workflows/author.md"
+    },
+    {
+      "path": ".claude/skills/pto-isa/references/workflows/comparator.md",
+      "sha256": "bd75e90ac2661cd7d90c79343e7e207ed1f957e270323eda05c925ef2ae1cc51",
+      "source_path": "workflows/comparator.md"
+    },
+    {
+      "path": ".claude/skills/pto-isa/references/workflows/debugger.md",
+      "sha256": "c358382332891f9c145ada606b58b06c212b7c42bf591d7d4f93703edddca255",
+      "source_path": "workflows/debugger.md"
+    },
+    {
+      "path": ".claude/skills/pto-isa/references/workflows/orchestrator.md",
+      "sha256": "173e85e8a07b966e89ffdc1e98bf3a05f08c7a403c27aa686315131451bb8685",
+      "source_path": "workflows/orchestrator.md"
+    },
+    {
+      "path": ".claude/skills/pto-isa/references/workflows/runner.md",
+      "sha256": "56185cb0cdbc12acfb641436456fe6c23024f5991be6862ddd82f6884a01138e",
+      "source_path": "workflows/runner.md"
+    }
+  ]
+}

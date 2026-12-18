@@ -345,27 +345,52 @@ def _local_source_roots() -> list[Path]:
         return []
 
 
-def _vendor_verified(path: str, roots: list[Path] | None = None) -> bool:
-    """True when an added `references/` file is byte-identical to a file of a
-    registered import source — a verbatim, machine-verified vendor snapshot.
+def _vendor_snapshot_records() -> dict[str, dict]:
+    """Committed vendor-snapshot records: hub/imports/*/extends.json.
 
-    Same rationale as the `origin: library` size-cap waiver: a snapshot whose
-    bytes verify against its source is fingerprint-tracked, not hand-review
-    prose, so it does not count toward the human-reviewable size cap. Extend
-    merges (vendoring upstream docs into a native skill) land here.
+    {repo-relative path: {"sha256": ..., "source_path": ...}} — the
+    CI-verifiable provenance for files vendored into native skills (extend
+    merges). Generated at vendor time; a drifted file no longer matches its
+    sha256 and stops being exempt.
+    """
+    records: dict[str, dict] = {}
+    imports_dir = ROOT / "hub" / "imports"
+    if not imports_dir.is_dir():
+        return records
+    for p in imports_dir.glob("*/extends.json"):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for entry in data.get("files", []):
+            if isinstance(entry, dict) and entry.get("path") and entry.get("sha256"):
+                records[entry["path"]] = entry
+    return records
+
+
+def _vendor_verified(path: str, roots: list[Path] | None = None) -> bool:
+    """True when an added `references/` file is a verbatim vendor snapshot.
+
+    Two verification anchors, same rationale as the `origin: library` size-cap
+    waiver (fingerprint-tracked copies, not hand-review prose):
+      (a) byte-identical to a file of a registered local import source — the
+          dev-machine check (extend merges vendor from ~/npu_skills);
+      (b) a committed hub/imports/<source>/extends.json record whose sha256
+          matches — the CI check, where the source tree is absent.
     """
     if "references/" not in path:
-        return False
-    rel = path.split("references/", 1)[1]
-    if roots is None:
-        roots = _local_source_roots()
-    if not roots:
         return False
     try:
         blob = (ROOT / path).read_bytes()
     except OSError:
         return False
-    return any((r / rel).is_file() and (r / rel).read_bytes() == blob for r in roots)
+    if roots is None:
+        roots = _local_source_roots()
+    rel = path.split("references/", 1)[1]
+    if any((r / rel).is_file() and (r / rel).read_bytes() == blob for r in roots):
+        return True
+    rec = _vendor_snapshot_records().get(path)
+    return bool(rec) and hashlib.sha256(blob).hexdigest() == rec["sha256"]
 
 
 def scoped_added_line_count(diff_text: str) -> int:
