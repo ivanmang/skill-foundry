@@ -86,10 +86,6 @@ async function main() {
     return out;
   }
 
-  document.getElementById("stats").textContent =
-    entries.length + " workflows · " + RAW.stats.nodes + " skills · " + typed.length +
-    " edges · " + ordered.length + " domains";
-
   // Domains: related categories cluster together on the canvas and in the
   // nav. Any category not claimed below lands in a trailing "Other" domain,
   // so future categories never break the layout.
@@ -113,6 +109,10 @@ async function main() {
   const claimed = new Set(ordered.flatMap(d => d.cats));
   const otherCats = CATS.filter(c => !claimed.has(c));
   if (otherCats.length) ordered.push({ name: "Other", cats: otherCats });
+
+  document.getElementById("stats").textContent =
+    entries.length + " workflows · " + RAW.stats.nodes + " skills · " + typed.length +
+    " edges · " + ordered.length + " domains";
 
   const row = (id, cls) => {
     const r = document.createElement("div");
