@@ -7,6 +7,8 @@ description: >
   (chained POST_UPDATE, vcmax-per-VL, PK4-store floods, mid-loop predicate
   construction, plt-counter duplication, VSQZ store-hint deadlocks). Rules
   R1/R4/R7/R11-13 plus the case-writing anti-pattern catalog with measured costs.
+  Not for distribution modes (skill:npu-dist-modes) or measured per-opcode rates
+  (skill:npu-epc-measurement).
 category: npu-kernel
 license: CANN Open Software License Agreement Version 2.0
 origin: native
@@ -15,6 +17,12 @@ owner: skill-foundry
 ---
 
 # Loop steady-state rules (A5-sim-validated; A6 carries except where noted)
+
+## How to use
+
+1. Check the loop shape against the anti-pattern catalog first (each row: shape, measured cost, fix).
+2. Apply rules R1/R4/R7/R11-13 to unroll width, tails, and predicate structure.
+3. Verify pointer addressing and scalar/ASU pressure choices.
 
 1. **Eliminate loop-carried dependencies (R1)**: `acc = f(acc, x)` serializes at
    latency (5–15 cyc), not throughput. Per-iteration partials + a separate pass.
@@ -95,3 +103,11 @@ owner: skill-foundry
 - Drafted hub/inbox/npu-loop-patterns/SKILL.md: 7 rules with measured anchors. Source: npu_skills vloop-steady-state-patterns, predicate-patterns, post-update-and-fusion-tradeoffs. (was: Hot loops written with loop-carried accumulators, runtime-if tails, parallel scalar counters beside plt predicates, chained POST_UPDATE pointers, and unroll x4+ — each a measured stall source with no scoped skill warning about them or the __VEC_SCOPE__ early-return backend fatal.) — `dissection of npu_skills case-writing (2026-11-04)`
 - Extended hub/inbox/npu-loop-patterns/SKILL.md with an 18-entry anti-pattern catalog (scheduling/addressing/stores/control-flow), each row: shape, measured/root cause, fix. Sources: npu_skills kernel-writing-rules R9/R12/R13, post-update-and-fusion-tradeoffs §5/§8, reduce-patterns A1-5, convert-patterns D/G matrix, store-dist-modes, squeeze-patterns deadlock rule, vloop §3/§6. (was: Loop-structure skills teach only positive rules; nothing tells a reviewer which concrete code shapes are known-bad, so kernels ship with chained POST_UPDATE pointers, vcmax-per-VL reductions, PK4-store floods, mid-loop predicate construction, plt-counter duplication, peephole-dependent PK4 byte order, and VSQZ store-hint deadlocks.) — `dissection of npu_skills case-writing (2026-11-04), extension`
 - Rewrote the anti-pattern tables in hub/inbox/npu-loop-patterns/SKILL.md: per-entry A6 column + 'A6-specific traps' section (A19-A22). Positive rules unchanged. Source: a6-case-writing-notes §1/§4/§8/§10 + pto-vmi A6-box dumps. (was: Anti-pattern catalog presented A5-measured consequences as if arch-neutral — e.g. A2 (vcmax-per-VL = EXQ0 slide serialization) is explicitly 'largely gone' on A6 where the group-stage is fast ADD_CONV and the cascade has its own LNQ; several other entries change mechanism or severity on the 3-EXU model.) — `review of the dissected anti-pattern catalog (2026-11-04)`
+
+## Source references
+
+Upstream docs this skill was dissected from, vendored verbatim from the npu_skills knowledge base:
+
+- [`references/case-writing/vloop-steady-state-patterns.md`](references/case-writing/vloop-steady-state-patterns.md) — steady-state loop analysis
+- [`references/case-writing/predicate-patterns.md`](references/case-writing/predicate-patterns.md) — pset/plt and predicate algebra
+- [`references/case-writing/post-update-and-fusion-tradeoffs.md`](references/case-writing/post-update-and-fusion-tradeoffs.md) — POST_UPDATE + fusion costs
