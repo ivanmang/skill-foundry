@@ -1,15 +1,15 @@
 {
   "version": 1,
   "source": "npu-skills",
-  "scanned_at": "2026-12-18T07:13:24.706017+00:00",
+  "scanned_at": "2026-12-18T07:44:33.238586+00:00",
   "candidates": [
     {
       "name": "npu-a5-architecture",
       "category": "npu-uarch",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
-        "closest existing: 'npu-a5-exu-model' (score 0.40)"
+        "duplicate of existing skill 'npu-a5-architecture' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "e4cd26ac0a846bca9b9dd57acbdc2d2f09cf840ccf884282034f0207216b4739",
@@ -32,19 +32,18 @@
         "ascend_docs/npu_arch_220_a2a3.md",
         "ascend_docs/npu_arch_300_a5.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-vf-patterns",
       "category": "npu-kernel",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "case-writing/vf-fusion-guide.md: machine-specific path '/home/'",
         "case-writing/vf-fusion-guide.md: machine-specific path '/home/'",
         "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
-        "closest existing: 'npu-loop-patterns' (score 0.50)"
+        "duplicate of existing skill 'npu-vf-patterns' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "722508ab9c2907a71b7fc925d7c6f85be925bd96d21b608dab5b51dee65e5d6a",
@@ -64,17 +63,17 @@
         "case-writing/vf-fusion-guide.md",
         "case-writing/vf-kernel-guide.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-sim-log-analysis",
       "category": "npu-perf",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "performance/a6-analysis.md: machine-specific path '/home/'",
-        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)"
+        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
+        "duplicate of existing skill 'npu-sim-log-analysis' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "22473595c30978bf32fac5d21b8e32a1cdeba10b8005ba3083dc7b4e6b996ee5",
@@ -91,18 +90,18 @@
         "performance/gen_pipeline_svg.py",
         "performance/scripts/vf_pto_isa_ipc_ub_mapping.py"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-lowering-search",
       "category": "npu-perf",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "performance/lowering-search/HOW_TO_RUN.md: machine-specific path '/home/'",
         "performance/lowering-search/scripts/measure_variants.py: machine-specific path '/home/'",
-        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)"
+        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
+        "duplicate of existing skill 'npu-lowering-search' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "814abca1cc9702766a763c7666e3a545859d494cf5582ae57c9bcfde4b001bb0",
@@ -128,17 +127,17 @@
         "performance/lowering-search/weights.csv",
         "performance/lowering-search/weights.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-fa-case-studies",
       "category": "npu-perf",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "performance/case-studies/fa4-fp16-dn-softmax-opus-fusion.md: machine-specific path '/home/'",
-        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)"
+        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
+        "duplicate of existing skill 'npu-fa-case-studies' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "e0bbc615c0c0a3edefe2be465a33d5e76b81eaf6aed1974f83ad985d537a6a04",
@@ -161,15 +160,16 @@
         "performance/fa4_theory_performance/reference.md",
         "performance/fa4_theory_performance/scripts/theory_estimate.py"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-mixed-kernel-profiling",
       "category": "npu-perf",
       "entry": false,
-      "verdict": "relevant",
-      "reasons": [],
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-mixed-kernel-profiling' (score 1.00)"
+      ],
       "llm_verdict": null,
       "fingerprint": "156962adcba4b2402c08444a96e67ac9bf53b577468d6c648f1ba728bc3198d7",
       "files": [
@@ -181,21 +181,21 @@
         "profiling/trace_schema_notes.md",
         "performance/msprof-simulator-profiling.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-epc-measurement",
       "category": "npu-perf",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "performance/validated-results.md: machine-specific path '/home/'",
         "performance/validated-results.md: machine-specific path '/home/'",
         "performance/validated-results.md: machine-specific path '/home/'",
         "performance/validated-results.md: machine-specific path '/home/'",
         "performance/validated-results.md: machine-specific path '/home/'",
-        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)"
+        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
+        "duplicate of existing skill 'npu-epc-measurement' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "ac1d7f9a9a0955685b2da3460c570305cbe98d55eee3efa1bce0355f8a2ec184",
@@ -207,19 +207,19 @@
         "measurement/throughput-sweep.md",
         "performance/validated-results.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-benchmark-references",
       "category": "npu-perf",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "benchmarks/a2a3_epc_reference.md: machine-specific path '/home/'",
         "benchmarks/a5_epc_reference.md: machine-specific path '/home/'",
         "benchmarks/a5_epc_reference.md: machine-specific path '/home/'",
-        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)"
+        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
+        "duplicate of existing skill 'npu-benchmark-references' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "ab3af629d9137847bb38cc6a696caa2d21b7426a6644cbe27d4989685c3142c9",
@@ -231,17 +231,17 @@
         "benchmarks/ops-transformer-benchmark.md",
         "benchmarks/ops-transformer-linear-recurrent.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-testcase-debugging",
       "category": "npu-kernel",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "pto-isa/debug/isa_mapping/pto_isa_mapping_guide.md: machine-specific path '/home/'",
-        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)"
+        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
+        "duplicate of existing skill 'npu-testcase-debugging' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "650bab2009b449edc8b7e26365f7b29f7c683a4e5341ad738848e8007c5aca15",
@@ -287,16 +287,15 @@
         "pto-isa/journeys/tfillpad-custom-padvalue.md",
         "pto-isa/journeys/tpush_tpop_design.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-pto-isa-reference",
       "category": "npu-uarch",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
-        "closest existing: 'pto-isa' (score 0.50)"
+        "duplicate of existing skill 'npu-pto-isa-reference' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "ea4e2691fc4ec841b57ad5a42e5f4671e9dae2494b8c2b5474b7e3c81f4eefe0",
@@ -355,30 +354,32 @@
         "pto-isa/verification/static-and-runtime-checks-report.md",
         "isa_assert_analysis/README.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-torch-jit",
       "category": "npu-kernel",
       "entry": false,
-      "verdict": "relevant",
-      "reasons": [],
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-torch-jit' (score 1.00)"
+      ],
       "llm_verdict": null,
       "fingerprint": "4b4965980e29d72e884a8dd06f94040073f284fb480165ba5d4c77beb57aa166",
       "files": [
         "pto-isa/torch_jit/INDEX.md",
         "pto-isa/torch_jit/scripts/jit_profile.py"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-ptoas-tpush-tpop",
       "category": "npu-uarch",
       "entry": false,
-      "verdict": "relevant",
-      "reasons": [],
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-ptoas-tpush-tpop' (score 1.00)"
+      ],
       "llm_verdict": null,
       "fingerprint": "0e0ff5c202145736b4c2c26c4f84dad70b769b59a0ba56c4d0f010d6a5860fcc",
       "files": [
@@ -429,14 +430,13 @@
         "pto-as/shape-sweep/theory_predict.py",
         "pto-as/shape-sweep/update_skills.py"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-ca-instruction-breakdown",
       "category": "npu-perf",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "pto-as/ca-instruction-breakdown/explorer/explorer_build.log: machine-specific path '/home/'",
         "pto-as/ca-instruction-breakdown/explorer/explorer_build.log: machine-specific path '/home/'",
@@ -685,7 +685,8 @@
         "pto-as/ca-instruction-breakdown/explorer/explorer_build.log: machine-specific path '/home/'",
         "pto-as/ca-instruction-breakdown/scripts/daily_refresh.sh: machine-specific path '/home/'",
         "pto-as/ca-instruction-breakdown/scripts/daily_refresh.sh: machine-specific path '/home/'",
-        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)"
+        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
+        "duplicate of existing skill 'npu-ca-instruction-breakdown' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "8a8dffbd083b1e57ba2172ff0b0e35bb73b2d961ae016053d988d3fc9b6f52c2",
@@ -783,15 +784,16 @@
         "pto-as/ca-instruction-breakdown/scripts/version_delete_ecs.sh",
         "pto-as/ca-instruction-breakdown/scripts/vmi_sim_env.sh"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-vmi-performance",
       "category": "npu-perf",
       "entry": false,
-      "verdict": "relevant",
-      "reasons": [],
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-vmi-performance' (score 1.00)"
+      ],
       "llm_verdict": null,
       "fingerprint": "6f9c89f326b6fb9a272daa78f9c7d7019c99a2dbd0df35d5e9be0f0f797d190f",
       "files": [
@@ -800,15 +802,16 @@
         "pto-as/vmi-performance-analysis/regression-skill.md",
         "pto-as/vmi-performance-analysis/vmi-performance-final-report.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-pypto-pipeline",
       "category": "npu-uarch",
       "entry": false,
-      "verdict": "relevant",
-      "reasons": [],
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-pypto-pipeline' (score 1.00)"
+      ],
       "llm_verdict": null,
       "fingerprint": "89e45e607fd20415e963c775d676372634a268e28035ae2d44d5156c5e918a25",
       "files": [
@@ -833,16 +836,15 @@
         "pypto/test_cases/st_reference/main.cpp",
         "pypto/tpu_llo_vs_pypto_cv_pipeline.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-ascendc-micro-api",
       "category": "npu-uarch",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
-        "closest existing: 'ascendc-api-retrieval' (score 0.40)"
+        "duplicate of existing skill 'npu-ascendc-micro-api' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "ce0445fcd67eaa9ce2371be8b5948c77aa48802d849d78e757b9d493508b3a19",
@@ -851,14 +853,13 @@
         "ascendc/micro_api/INDEX.md",
         "ascendc/micro_api/overview.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
     },
     {
       "name": "npu-xpu-cross-platform",
       "category": "npu-studies",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "xpu_analysis/gpu_ptx_div/results/div_fast_sm_121.ptx: machine-specific path '/home/'",
         "xpu_analysis/gpu_ptx_div/results/div_fast_sm_121.sass: machine-specific path '/home/'",
@@ -967,7 +968,7 @@
         "xpu_analysis/gpu_ptx_div/results/div_ieee_sm_121.sass: machine-specific path '/home/'",
         "xpu_analysis/gpu_ptx_div/results/div_ieee_sm_121.sass: machine-specific path '/home/'",
         "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
-        "draft already exists: hub/inbox/npu-xpu-cross-platform"
+        "duplicate of existing skill 'npu-xpu-cross-platform' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "74a2e88eda24d56b6b8dd5ba7302a7242acaeaadb00f2f0e5e604ee49c17cf59",
@@ -1037,16 +1038,15 @@
         "xpu_analysis/xla_gpu/fusion_scheduling_comparison.md",
         "xpu_analysis/xla_gpu/npu_compiler_fusion_summary.md"
       ],
-      "rejected": false,
-      "action": "skipped:exists"
+      "action": null
     },
     {
       "name": "npu-ops-transformer-cases",
       "category": "npu-studies",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
-        "draft already exists: hub/inbox/npu-ops-transformer-cases"
+        "duplicate of existing skill 'npu-ops-transformer-cases' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "6a2434d40064148bbab7cf968a018748c799c79b59d579e67902541ccc87226f",
@@ -1086,16 +1086,15 @@
         "ffn-moe-cases/ops/moe_permute.md",
         "ffn-moe-cases/ops/moe_router.md"
       ],
-      "rejected": false,
-      "action": "skipped:exists"
+      "action": null
     },
     {
       "name": "npu-dv121-campaign",
       "category": "npu-studies",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
-        "draft already exists: hub/inbox/npu-dv121-campaign"
+        "duplicate of existing skill 'npu-dv121-campaign' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "fd0f10411f335f9ab76fad198c56e98da4d43f8af18b3ac1d982acd675e6f3bf",
@@ -1130,14 +1129,13 @@
         "dv121/scripts/generate.py",
         "dv121/scripts/run_ptoisa.py"
       ],
-      "rejected": false,
-      "action": "skipped:exists"
+      "action": null
     },
     {
       "name": "npu-seg-topics",
       "category": "npu-studies",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
         "seg_topics/pypto_stack_overview_qwen_study/README.md: machine-specific path '/home/'",
         "seg_topics/pypto_stack_overview_qwen_study/regression_skill.md: machine-specific path '/home/'",
@@ -1158,7 +1156,8 @@
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_skill.md: machine-specific path '/home/'",
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_skill.md: machine-specific path '/home/'",
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_skill.md: machine-specific path '/home/'",
-        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)"
+        "self-containment: evidence acknowledged \u2014 historical machine paths allowed for this entry (recorded in the mapping manifest)",
+        "duplicate of existing skill 'npu-seg-topics' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "58eea96714fac54f0ac8cb5cf41d23ff99bd54fde41c48e51665d01b87ffc076",
@@ -1232,17 +1231,15 @@
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_skill.md",
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_2026-05-10/README.md"
       ],
-      "rejected": false,
-      "action": "promoted"
+      "action": null
     },
     {
       "name": "npu-tile-model",
       "category": "npu-studies",
       "entry": false,
-      "verdict": "relevant",
+      "verdict": "duplicate",
       "reasons": [
-        "closest existing: 'npu-stage-model' (score 0.50)",
-        "draft already exists: hub/inbox/npu-tile-model"
+        "duplicate of existing skill 'npu-tile-model' (score 1.00)"
       ],
       "llm_verdict": null,
       "fingerprint": "01a72464273a89b2c073e7a97685ba8c65954809f8613eda95d859fe44482279",
@@ -1258,22 +1255,63 @@
         "tile_programming_model_analysis/05_case_studies/tile_dsls.md",
         "tile_programming_model_analysis/INDEX.md"
       ],
-      "rejected": false,
-      "action": "skipped:exists"
+      "action": null
     },
     {
       "name": "npu-simt-inline-asm",
       "category": "npu-perf",
       "entry": false,
-      "verdict": "relevant",
-      "reasons": [],
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-simt-inline-asm' (score 1.00)"
+      ],
       "llm_verdict": null,
       "fingerprint": "b6399c06a0a815990c80572f8a5a3c9e1f83bbfcd208213458380034f3cc822d",
       "files": [
         "simt/simt-inline-asm/SKILL.md"
       ],
-      "rejected": false,
-      "action": "skipped:published"
+      "action": null
+    },
+    {
+      "name": "npu-vselrv2-broadcast",
+      "category": "npu-kernel",
+      "entry": false,
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-vselrv2-broadcast' (score 1.00)"
+      ],
+      "llm_verdict": null,
+      "fingerprint": "db891bef114f9b6b1cb3da30c18dace359522e52285c0b5f1187e815017a0c4c",
+      "files": [
+        "exploration/vselrv2-broadcast/SKILL.md",
+        "exploration/vselrv2-broadcast/assets/fp4_dequant.h",
+        "exploration/vselrv2-broadcast/evals/evals.json",
+        "exploration/vselrv2-broadcast/references/fp4-dequant.md",
+        "exploration/vselrv2-broadcast/references/vf-log.md",
+        "exploration/vselrv2-broadcast/scripts/check_layout.py"
+      ],
+      "action": "promoted"
+    },
+    {
+      "name": "npu-sfu-removal",
+      "category": "npu-kernel",
+      "entry": false,
+      "verdict": "duplicate",
+      "reasons": [
+        "duplicate of existing skill 'npu-sfu-removal' (score 1.00)"
+      ],
+      "llm_verdict": null,
+      "fingerprint": "cd666f5efc116b6e7401df2f10bed48c09ebbb9954fb06e58e710f1e14a44c10",
+      "files": [
+        "exploration/sfu_removal_explore/SKILL.md",
+        "exploration/sfu_removal_explore/TSort32_simtvf_rank_mapping_en.md",
+        "exploration/sfu_removal_explore/reference.md",
+        "exploration/sfu_removal_explore/tsort32_perf_compare_a5_en.md",
+        "exploration/sfu_removal_explore/tsort32_perf_compare_a6_en.md",
+        "exploration/sfu_removal_explore/tsort32_simt_sol_en.md",
+        "exploration/ai_for_ai_hwsw_codesign.md"
+      ],
+      "action": "promoted"
     }
   ]
 }
