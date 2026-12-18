@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T06:59:44.300368+00:00",
+  "generated": "2026-12-18T07:13:24.727451+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -879,6 +879,19 @@
       "status": "published"
     },
     {
+      "name": "npu-dv121-campaign",
+      "description": "DavidV121 (A6, NPU 9201) campaign record: a1-a6 performance, b1-b4 golden/timing/CV-sync/SO-hook verification, c1-c3 coverage/regression/VMI-vector, business ops, the e1 standardized pi-agent workflow, dead-loop and audit findings, plus bench, chains, and scripts. Use when prior A6 results should anchor new A6 work. Not for A5-to-A6 porting rules (skill:npu-a6-migration).",
+      "category": "npu-studies",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "npu-epc-measurement",
       "description": "Elements-per-cycle measurement on the A5/A2A3 simulators: per-instruction throughput, tile-shape sweeps to CSV, camodel ISA verification, and the validated-results table (VLD=9, VADD=7, VGATHER2=28 cycles). Use when a rate or latency number is needed for a roofline or stage model. Not for dav-3510 per-opcode busy-cycle measurement (skill:single-opcode-rate).",
       "category": "npu-perf",
@@ -970,6 +983,19 @@
       "status": "published"
     },
     {
+      "name": "npu-ops-transformer-cases",
+      "description": "ops-transformer case corpus: the unified cases.yaml catalog for attention, FFN, MoE, and GMM ops (single-node, no mc2) plus per-op documentation from both the attention and ffn-moe case sets. Use when picking, extending, or reviewing benchmark cases for those op families. Not for EPC reference data (npu-benchmark-references).",
+      "category": "npu-studies",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "npu-perf-method",
       "description": "Use when estimating vector-kernel cycles before measuring, diagnosing which resource bounds a kernel (roofline), or reviewing store patterns: resource budget model, store-cost cliff, LNEXP per-slot vs per-core, i-cache proof pattern. Companion to measurement \u2014 never a substitute.",
       "category": "npu-perf",
@@ -1031,6 +1057,19 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-seg-topics",
+      "description": "Segment-stack deep dives: FA4 computation flow and control, TPipe local-FIFO reuse, TPUSH-FIXP feature analysis, the PTO hardware-design summary, PyPTO stack overviews (incl. the Qwen studies' pass analyses and regression notes), and the HKSeg keynote. Use when the seg-stack internals (FA4/TPipe/TPUSH) are what matters. Not for kernel-writing patterns (npu-vf-patterns). Generated compiler dumps (passes_dump, pto kernels) stay in the source repo.",
+      "category": "npu-studies",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
       "maturity": "ready",
       "status": "published"
     },
@@ -1100,6 +1139,19 @@
       "status": "published"
     },
     {
+      "name": "npu-tile-model",
+      "description": "Generic tile programming model analysis: frontend IR, compiler passes, hardware lowering, algorithms, and case studies \u2014 the design space of tile-based programming models beyond PTO. Use when reasoning about tile-IR design decisions generically. Not for PTO-ISA specifics (npu-pto-isa-reference).",
+      "category": "npu-studies",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "npu-torch-jit",
       "description": "Run PTO kernels from Python: port a kernel to a Python callable, the ctypes FFI bridge (call_kernel), bisheng JIT compilation, and profiling with msprof or torch_npu.profiler (jit_profile.py). Use when a testcase needs a Python harness or JIT-side profiling. Not for C++ ST runs (skill:run-testcase) or the ISA itself (npu-pto-isa-reference).",
       "category": "npu-kernel",
@@ -1129,6 +1181,19 @@
       "name": "npu-vmi-performance",
       "description": "VMI (DSL) performance analysis versus CCE: the measured gap, roofline and MTE2 decomposition, regression-skill notes, and the final report. Use when diagnosing why a DSL vector kernel is slower than its CCE counterpart. Not for the instruction-level view (npu-ca-instruction-breakdown).",
       "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-xpu-cross-platform",
+      "description": "Cross-platform compiler and accelerator analysis: XLA GPU, TPU, Habana, Hexagon, TileLang, CuTeDSL, and AscendNPU-IR stack comparisons, plus the GPU atomic-add and PTX-div studies. Use when an Ascend design decision should be informed by how other accelerator stacks solved the same problem. Not for Ascend kernel authoring or measurement.",
+      "category": "npu-studies",
       "license": "See references/LICENSE",
       "entry": false,
       "stages": [],

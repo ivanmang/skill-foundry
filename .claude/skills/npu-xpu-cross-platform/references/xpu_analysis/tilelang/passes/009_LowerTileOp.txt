@@ -1,0 +1,61 @@
+# Pass 9: LowerTileOp
+============================================================
+
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(X_handle: T.handle, Y_handle: T.handle):
+        T.func_attr({"global_symbol": "softmax_kernel", "target": T.target({"arch": "sm_80", "host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "", "tag": ""}, "keys": ["cuda", "gpu"], "kind": "cuda", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32})})
+        X = T.match_buffer(X_handle, (128, 1024), "float16", strides=(1024, 1))
+        Y = T.match_buffer(Y_handle, (128, 1024), "float16", strides=(1024, 1))
+        with T.block("root"):
+            T.reads()
+            T.writes()
+            x = T.Buffer((8,), "float16", scope="local")
+            max_x = T.Buffer((1,), "float16", scope="local")
+            exp_x = T.Buffer((8,), scope="local")
+            sum_exp_x = T.Buffer((1,), scope="local")
+            y = T.Buffer((8,), "float16", scope="local")
+            T.block_attr({"layout_map": {x: metadata["tl.Fragment"][0], max_x: metadata["tl.Fragment"][1], exp_x: metadata["tl.Fragment"][2], sum_exp_x: metadata["tl.Fragment"][3], y: metadata["tl.Fragment"][4]}})
+            bx = T.launch_thread("blockIdx.x", 128)
+            tx = T.launch_thread("threadIdx.x", 128)
+            ty = T.launch_thread("threadIdx.y", 1)
+            tz = T.launch_thread("threadIdx.z", 1)
+            with T.block("tilelang_root"):
+                T.reads(X[bx, 0], Y[bx, 0])
+                T.writes()
+                T.block_attr({"layout_map": {x: metadata["tl.Fragment"][0], max_x: metadata["tl.Fragment"][1], exp_x: metadata["tl.Fragment"][2], sum_exp_x: metadata["tl.Fragment"][3], y: metadata["tl.Fragment"][4]}})
+                x = T.alloc_buffer((8,), "float16", data=x.data, scope="local")
+                y = T.alloc_buffer((8,), "float16", data=y.data, scope="local")
+                max_x = T.alloc_buffer((1,), "float16", data=max_x.data, scope="local")
+                exp_x = T.alloc_buffer((8,), data=exp_x.data, scope="local")
+                sum_exp_x = T.alloc_buffer((1,), data=sum_exp_x.data, scope="local")
+                workspace = T.alloc_buffer((128,), "float16", scope="shared.dyn")
+                workspace_1 = T.alloc_buffer((128,), scope="shared.dyn")
+                if tx < 128 and tx >= 0:
+                    for i in T.vectorized(8):
+                        x[(tx * 8 + i) % 8] = X[bx, tx * 8 + i]
+                for i in T.unroll(1, annotations={"pragma_unroll_explicit": T.bool(False)}):
+                    max_x[0] = T.float16("-inf")
+                    for rv in T.unroll(8, annotations={"pragma_unroll_explicit": T.bool(False)}):
+                        max_x[0] = T.max(max_x[0], x[rv])
+                    max_x[0] = T.call_extern("float16", "tl::AllReduce<tl::MaxOp, 128, 1, 0>::run", max_x[0], T.tvm_access_ptr(T.type_annotation("float16"), workspace.data, 0, 128, 2))
+                for i in T.unroll(2, annotations={"pragma_unroll_explicit": T.bool(False)}):
+                    for vec in T.vectorized(4):
+                        exp_x[i * 4 + vec] = T.exp2(T.Cast("float32", x[i * 4 + vec]) * T.float32(1.44269504) - T.Cast("float32", max_x[0]) * T.float32(1.44269504))
+                for i in T.unroll(1, annotations={"pragma_unroll_explicit": T.bool(False)}):
+                    sum_exp_x[0] = T.float32(0.0)
+                    for rv in T.unroll(8, annotations={"pragma_unroll_explicit": T.bool(False)}):
+                        sum_exp_x[0] = sum_exp_x[0] + exp_x[rv]
+                    sum_exp_x[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 128, 1, 0>::run", sum_exp_x[0], T.tvm_access_ptr(T.type_annotation("float32"), workspace_1.data, 0, 128, 2))
+                for i in T.unroll(2, annotations={"pragma_unroll_explicit": T.bool(False)}):
+                    for vec in T.vectorized(4):
+                        y[i * 4 + vec] = T.Cast("float16", exp_x[i * 4 + vec] / sum_exp_x[0])
+                if tx < 128 and tx >= 0:
+                    for i in T.vectorized(8):
+                        Y[bx, tx * 8 + i] = y[(tx * 8 + i) % 8]
+
+# Metadata omitted. Use show_meta=True in script() method to show it.

@@ -1,0 +1,52 @@
+flowchart TB
+    subgraph DDR["DDR / Global Memory"]
+        GM[Global Memory]
+    end
+    
+    subgraph Cluster["AICore Cluster (1 Cube : 2 Vector)"]
+        subgraph CubeCore["Cube Core"]
+            SU1[Scalar Unit]
+            CUBE[Cube Engine]
+            L1[L1 Buffer<br/>512KB]
+            L0A[L0A 64KB]
+            L0B[L0B 64KB]
+            L0C[L0C 128KB]
+            
+            L0A -->|input A| CUBE
+            L0B -->|input B| CUBE
+            CUBE -->|output C| L0C
+        end
+        
+        subgraph VecCore1["Vector Core 1"]
+            SU2[Scalar Unit]
+            VEC1[Vector Engine]
+            UB1[UB 256KB]
+            
+            UB1 <-->|load/store| VEC1
+        end
+        
+        subgraph VecCore2["Vector Core 2"]
+            SU3[Scalar Unit]
+            VEC2[Vector Engine]
+            UB2[UB 256KB]
+            
+            UB2 <-->|load/store| VEC2
+        end
+    end
+    
+    GM <-->|"TLOAD/TSTORE<br/>(MTE)"| L1
+    GM <-->|"TLOAD/TSTORE<br/>(MTE)"| UB1
+    GM <-->|"TLOAD/TSTORE<br/>(MTE)"| UB2
+    
+    L1 <--> L0A
+    L1 <--> L0B
+    
+    L0C -->|TPUSH| UB1
+    L0C -->|TPUSH| UB2
+    UB1 -->|TPOP| L0C
+    UB2 -->|TPOP| L0C
+    
+    UB1 -->|TPUSH| L1
+    UB2 -->|TPUSH| L1
+    L1 -->|TPOP| UB1
+    L1 -->|TPOP| UB2

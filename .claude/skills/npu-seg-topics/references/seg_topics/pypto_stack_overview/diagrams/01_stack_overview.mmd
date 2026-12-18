@@ -1,0 +1,38 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e1f5fe', 'primaryTextColor': '#01579b', 'primaryBorderColor': '#0288d1', 'lineColor': '#0288d1', 'secondaryColor': '#fff3e0', 'tertiaryColor': '#e8f5e9'}}}%%
+flowchart TB
+    subgraph USER["👤 User Level"]
+        A["Python Workload Definition<br/>pl.matmul, pl.add, pl.softmax"]
+    end
+    
+    subgraph PYPTO["🐍 PyPTO Layer"]
+        B["Schedule API<br/>split, reorder, fuse, parallel"]
+        C["Pattern Detection<br/>MatMul+Add→GEMM, Softmax fusion"]
+        D["Tile Schedule IR<br/>Hardware-independent tiles"]
+    end
+    
+    subgraph PTOAS["⚙️ PTO-AS Layer"]
+        E["Device Mapping<br/>InCore vs NonInCore"]
+        F["Scope Split<br/>Cube vs Vector"]
+        G["Micro API<br/>VF Fusion preparation"]
+    end
+    
+    subgraph PTOISA["🔧 PTO-ISA Layer"]
+        H["Tile Instructions<br/>TLOAD, TSTORE, TADD..."]
+        I["Memory Hierarchy<br/>L1 → L0A/B/C → Acc"]
+        J["Hardware Execution"]
+    end
+    
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    
+    style USER fill:#e3f2fd,stroke:#1976d2
+    style PYPTO fill:#fff8e1,stroke:#f57c00
+    style PTOAS fill:#e8f5e9,stroke:#388e3c
+    style PTOISA fill:#fce4ec,stroke:#c2185b

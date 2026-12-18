@@ -1,0 +1,16 @@
+PyPTO->PTOAS->PTO-ISA software stack
+1. 展示打通的QWen模型如何使用这些软件栈
+
+TPUSH/TPOP遗留问题
+1. TPipe重命名为TFiFo
+2. TPUSH/TPOP支持不同layout， 例如：PUSH ND, POP DN
+3. dynamic slot size 硬件做不了，软件上要重新审核dynamic slot size的好处。
+4. fixp feature 如何在TPUSH中体现出来
+
+
+VF 融合遗留问题
+1. v/p寄存器不够用的时候，融合过多会导致性能变差。
+2. tcvt中get_ctrl的runtime行为导致compiler不能融合TCVT，需要IVAN修改TCVT实现使得SAT信息通过模板参数传入。
+3. ND vs 2D, loop > 2的时候,中间有动态scalar计算，因此目前的融合规则没有覆盖此类。
+4. 写VF skills，使能AI自动写VF融合。
+

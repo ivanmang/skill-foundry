@@ -1,0 +1,45 @@
+# Pass 40: LowerThreadAllreduce
+============================================================
+
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(X_handle: T.handle, Y_handle: T.handle):
+        T.func_attr({"global_symbol": "softmax_kernel", "target": T.target({"arch": "sm_90", "host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "", "tag": ""}, "keys": ["cuda", "gpu"], "kind": "cuda", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "tir.is_entry_func": True})
+        X = T.match_buffer(X_handle, (128, 1024), "float16", strides=(1024, 1))
+        Y = T.match_buffer(Y_handle, (128, 1024), "float16", strides=(1024, 1))
+        bx = T.launch_thread("blockIdx.x", 128)
+        x = T.allocate([8], "float16", "local")
+        max_x = T.allocate([1], "float16", "local")
+        workspace = T.allocate([128], "float16", "shared.dyn")
+        exp_x = T.allocate([8], "float32", "local")
+        sum_exp_x = T.allocate([1], "float32", "local")
+        workspace_1 = T.allocate([128], "float32", "shared.dyn")
+        y = T.allocate([8], "float16", "local")
+        tx = T.launch_thread("threadIdx.x", 128)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        x_1 = T.Buffer((8,), "float16", data=x, scope="local")
+        X_1 = T.Buffer((131072,), "float16", data=X.data)
+        x_1[0:8] = X_1[bx * 1024 + tx * 8:bx * 1024 + tx * 8 + 8]
+        max_x_1 = T.Buffer((1,), "float16", data=max_x, scope="local")
+        max_x_1[0] = T.float16("-inf")
+        for rv in T.unroll(8):
+            max_x_1[0] = T.max(max_x_1[0], x_1[rv])
+        max_x_1[0] = T.call_extern("float16", "tl::AllReduce<tl::MaxOp, 128, 1, 0, tl::NamedBarrier<128>>::run", max_x_1[0], T.tvm_access_ptr(T.type_annotation("float16"), workspace, 0, 128, 2))
+        exp_x_1 = T.Buffer((8,), data=exp_x, scope="local")
+        for i in T.unroll(2):
+            exp_x_1[i * 4:i * 4 + 4] = T.exp2(T.Cast("float32x4", x_1[i * 4:i * 4 + 4]) * T.Broadcast(T.float32(1.44269504), 4) - T.Broadcast(T.Cast("float32", max_x_1[0]) * T.float32(1.44269504), 4))
+        sum_exp_x_1 = T.Buffer((1,), data=sum_exp_x, scope="local")
+        sum_exp_x_1[0] = T.float32(0.0)
+        for rv in T.unroll(8):
+            sum_exp_x_1[0] = sum_exp_x_1[0] + exp_x_1[rv]
+        sum_exp_x_1[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 128, 1, 0, tl::NamedBarrier<128>>::run", sum_exp_x_1[0], T.tvm_access_ptr(T.type_annotation("float32"), workspace_1, 0, 128, 2))
+        y_1 = T.Buffer((8,), "float16", data=y, scope="local")
+        for i in T.unroll(2):
+            y_1[i * 4:i * 4 + 4] = T.Cast("float16x4", exp_x_1[i * 4:i * 4 + 4] / T.Broadcast(sum_exp_x_1[0], 4))
+        Y_1 = T.Buffer((131072,), "float16", data=Y.data)
+        Y_1[bx * 1024 + tx * 8:bx * 1024 + tx * 8 + 8] = y_1[0:8]

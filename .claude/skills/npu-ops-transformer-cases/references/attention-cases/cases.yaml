@@ -1,0 +1,3126 @@
+# ops-transformer case catalog — attention + FFN/MoE/GMM (no mc2)
+# Review: edit tiers here before scaffolding cases/<id>/
+# See PLAN.md for tracks, waves W0–W6, LR (linear recurrent)
+#
+# Attention op docs:     attention-cases/ops/
+# FFN/MoE op docs:       ffn-moe-cases/ops/
+#
+# corpus: attention | ffn_moe
+# wave:   W0–W5 attention, W6 ffn_moe, LR gated delta / Qwen GDN
+
+version: 1
+updated: '2026-06-04'
+source_repo: https://gitcode.com/cann/ops-transformer (attention/, ffn/, moe/, gmm/)
+review_status: draft
+tier_definitions:
+  T0:
+    purpose: Smoke — attention op families + MoE router dtype/variant + GMM/FFN (W6); no mc2
+    target_count: 40
+  T1:
+    purpose: Reference — recommended prefill/decode/long-context configs from benchmark doc §7.4
+    target_count: 44
+  T2:
+    purpose: Matrix — single-axis sweeps on W0/W1 core ops (expand after T0/T1 pass)
+    target_count: 60
+  T3:
+    purpose: Regression seeds — multi-option combos; full grid via future matrix generator
+    target_count: 16
+defaults:
+  scale_value: null
+  innerPrecise: true
+  pseType: 0
+  sparseMode: 0
+  keepProb: 1.0
+  gold:
+    primary: torch_npu
+    semantic: null
+T0:
+- id: fas_fwd_bsnd_bf16_B1_S128_H4_Kv4_D64_sparse0
+  op_dir: flash_attention_score
+  aclnn_api: aclnnFlashAttentionScore
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  options:
+    sparseMode: 0
+    innerPrecise: true
+    pseType: 0
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: W0 FA training baseline smoke
+  corpus: attention
+- id: fatn_fwd_bsnd_bf16_B1_S128_H4_Kv4_D64_sparse1
+  op_dir: flash_attn
+  aclnn_api: aclnnFlashAttn
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  outputs:
+  - O
+  notes: Unified FA entry smoke
+  corpus: attention
+- id: fia_fwd_bsnd_bf16_B2_S1_H8_Kv2_D64_sparse0
+  op_dir: fused_infer_attention_score
+  aclnn_api: aclnnFusedInferAttentionScore
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  fia_version: 1
+  layout: BSND
+  dtype: bfloat16
+  batch: 2
+  seq: 1
+  num_heads: 8
+  num_kv_heads: 2
+  head_dim: 64
+  options:
+    sparseMode: 0
+    useCacheDecode: true
+  outputs:
+  - O
+  notes: FIA decode-shaped smoke (GQA)
+  corpus: attention
+- id: fas_grad_bsnd_bf16_B1_S64_H4_Kv4_D64_sparse1
+  op_dir: flash_attention_score_grad
+  aclnn_api: aclnnFlashAttentionScoreGrad
+  phase: backward
+  wave: W1
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 64
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  outputs:
+  - dQ
+  - dK
+  - dV
+  notes: FA backward smoke
+  corpus: attention
+- id: sfa_fwd_bsnd_bf16_B1_S128_H4_Kv4_D64_sparse1
+  op_dir: sparse_flash_attention
+  phase: forward
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  options:
+    sparseMode: 1
+  outputs:
+  - O
+  notes: Sparse FA training smoke
+  corpus: attention
+- id: bsa_fwd_bnsd_bf16_B1_S128_H4_Kv4_D64_sparse4
+  op_dir: block_sparse_attention
+  phase: forward
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BNSD
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  options:
+    sparseMode: 4
+  outputs:
+  - O
+  notes: Block-sparse smoke
+  corpus: attention
+- id: mla_prolog_fwd_bf16_B1_S1_H8_D64
+  op_dir: mla_prolog
+  phase: forward
+  wave: W3
+  soc:
+  - a2a3
+  - a5
+  layout_kind: op_specific
+  op_doc: ops/mla_prolog.md
+  tensor_contract: mla_prolog_v1
+  dtype: bfloat16
+  batch: 1
+  seq: 1
+  num_heads: 8
+  head_dim: 64
+  options:
+    cacheMode: 0
+  variant_id: MLAP-V001
+  outputs:
+  - q_nope
+  - q_rope
+  - kv_cache
+  - kr_cache
+  notes: MLA 4-path pipeline smoke; tensors per ops/mla_prolog.md
+  corpus: attention
+- id: mla_prep_fwd_bf16_B1_S1_H8_D64
+  op_dir: mla_preprocess
+  phase: forward
+  wave: W3
+  soc:
+  - a2a3
+  - a5
+  layout_kind: op_specific
+  op_doc: ops/mla_preprocess.md
+  tensor_contract: mla_preprocess_v1
+  dtype: bfloat16
+  batch: 1
+  seq: 1
+  num_heads: 8
+  head_dim: 64
+  variant_id: MLAPR-V001
+  outputs:
+  - compressed_kv
+  notes: MLA preprocess V1 smoke
+  corpus: attention
+- id: pfa_fwd_bsnd_bf16_B1_S256_H4_Kv4_D64_sparse1
+  op_dir: prompt_flash_attention
+  phase: forward
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 256
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  options:
+    sparseMode: 1
+  outputs:
+  - O
+  notes: Prompt-stage FA smoke
+  corpus: attention
+- id: gather_pa_fwd_pa_bsnd_bf16_B2_S1_H4_D64
+  op_dir: gather_pa_kv_cache
+  phase: forward
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 2
+  seq: 1
+  num_heads: 4
+  head_dim: 64
+  outputs:
+  - K_gathered
+  - V_gathered
+  notes: PageAttention gather smoke
+  corpus: attention
+- id: scatter_pa_fwd_pa_bsnd_bf16_B2_S1_H4_D64
+  op_dir: scatter_pa_kv_cache
+  phase: forward
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 2
+  seq: 1
+  num_heads: 4
+  head_dim: 64
+  outputs:
+  - cache_updated
+  notes: PageAttention scatter smoke
+  corpus: attention
+- id: sfmla_fwd_bsnd_bf16_B1_S128_H4_Kv4_D64
+  op_dir: sparse_flash_mla
+  phase: forward
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  outputs:
+  - O
+  notes: Sparse MLA smoke
+  corpus: attention
+- id: nsa_compress_fwd_bf16_B1_S64_H4_D64
+  op_dir: nsa_compress
+  phase: forward
+  wave: W5
+  soc:
+  - a5
+  a5_only: true
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 64
+  num_heads: 4
+  head_dim: 64
+  outputs:
+  - compressed
+  notes: NSA compression smoke (A5-first)
+  corpus: attention
+- id: lidx_fwd_bsnd_int8_B1_S128_H4_D64_topk8
+  op_dir: lightning_indexer
+  phase: forward
+  wave: W5
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: int8
+  batch: 1
+  seq: 128
+  num_heads: 4
+  head_dim: 64
+  options:
+    topk: 8
+  outputs:
+  - indices
+  - scores
+  notes: Lightning indexer smoke
+  corpus: attention
+- id: attn_upd_fwd_bsnd_bf16_B2_S1_H4_D64
+  op_dir: attention_update
+  phase: forward
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 2
+  seq: 1
+  num_heads: 4
+  head_dim: 64
+  outputs:
+  - O_updated
+  notes: Incremental KV update smoke
+  corpus: attention
+- id: rain_fa_fwd_bsnd_bf16_B1_S128_H4_Kv4_D64
+  op_dir: rain_fusion_attention
+  phase: forward
+  wave: W5
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  outputs:
+  - O
+  notes: Rain fusion attention smoke
+  corpus: attention
+- id: floyd_fwd_bsnd_bf16_B1_S64_H4_Kv4_D64
+  op_dir: fused_floyd_attention
+  phase: forward
+  wave: W5
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 64
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  outputs:
+  - O
+  notes: Floyd attention smoke
+  corpus: attention
+- id: kvq_sfa_fwd_bsnd_bf16_B1_S128_H4_Kv4_D64
+  op_dir: kv_quant_sparse_flash_attention
+  phase: forward
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 4
+  num_kv_heads: 4
+  head_dim: 64
+  options:
+    quant_kv: int8
+  outputs:
+  - O
+  notes: KV-quantized sparse FA smoke
+  corpus: attention
+- id: ring_attn_upd_fwd_bsnd_bf16_B2_S64_H4_D64
+  op_dir: ring_attention_update
+  phase: forward
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 2
+  seq: 64
+  num_heads: 4
+  head_dim: 64
+  outputs:
+  - O_updated
+  notes: Ring attention update smoke
+  corpus: attention
+- id: cgdr_fwd_bf16_L128_D64_a2a3
+  op_dir: chunk_gated_delta_rule
+  aclnn_api: aclnnChunkGatedDeltaRule
+  phase: forward
+  wave: LR
+  soc:
+  - a2a3
+  a2a3_only: true
+  layout_kind: op_specific
+  op_doc: ops/gated_delta_rule.md
+  variant_id: CGDR-V001
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  head_dim: 64
+  value_dim: 64
+  options:
+    scaleValue: null
+  outputs:
+  - out
+  - finalState
+  notes: Linear-attention GDR chunk prefill; A5 unsupported per CANN table
+  corpus: attention
+- id: rgdr_fwd_bf16_B4_S1_D64
+  op_dir: recurrent_gated_delta_rule
+  aclnn_api: aclnnRecurrentGatedDeltaRule
+  phase: forward
+  wave: LR
+  soc:
+  - a2a3
+  - a5
+  layout_kind: op_specific
+  op_doc: ops/gated_delta_rule.md
+  variant_id: RGDR-V001
+  dtype: bfloat16
+  batch: 4
+  seq: 1
+  head_dim: 64
+  value_dim: 64
+  outputs:
+  - out
+  - finalState
+  notes: Linear-attention GDR recurrent decode
+  corpus: attention
+- id: fcc1d_fwd_bf16_B1_S128_C256_K4
+  op_dir: fused_causal_conv1d
+  phase: forward
+  wave: LR
+  soc:
+  - a2a3
+  - a5
+  layout_kind: op_specific
+  op_doc: ops/causal_conv1d.md
+  variant_id: CCV1-V001
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  channels: 256
+  kernel_size: 4
+  outputs:
+  - out
+  notes: Mamba local conv branch only; not full SSM
+  corpus: attention
+- id: qwen_gdn_vllm_decode_combo_ref
+  op_dir: recurrent_gated_delta_rule
+  phase: forward
+  wave: LR
+  soc:
+  - a2a3
+  - a5
+  layout_kind: op_specific
+  op_doc: ops/qwen_gdn_vllm_oracle.md
+  reference_impl: https://github.com/vllm-project/vllm-ascend/blob/main/vllm_ascend/ops/gdn.py#L68
+  variant_id: QWEN-GDN-DECODE
+  oracle_tier: O2
+  dtype: bfloat16
+  batch: 4
+  seq: 1
+  head_dim: 64
+  value_dim: 64
+  op_chain:
+  - npu_causal_conv1d_custom
+  - npu_fused_gdn_gating
+  - l2norm_fwd
+  - npu_recurrent_gated_delta_rule
+  notes: Qwen GDN decode oracle = custom op bundle; see qwen_gdn_vllm_oracle.md §4.2
+  corpus: attention
+- id: qwen_gdn_cann_chunk_oracle_T128
+  op_dir: chunk_gated_delta_rule
+  phase: forward
+  wave: LR
+  soc:
+  - a2a3
+  a2a3_only: true
+  layout_kind: op_specific
+  op_doc: ops/qwen_gdn_vllm_oracle.md
+  variant_id: QWEN-GDN-PREFILL-CANN
+  oracle_tier: O1
+  aclnn_api: aclnnChunkGatedDeltaRule
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  head_dim: 64
+  value_dim: 64
+  notes: Isolated CANN chunk gold; may differ from vLLM Triton chunk path (O2)
+  corpus: attention
+- id: fia_fwd_pa_bsnd_fp8_B4_S1_H8_Kv2_D128_sparse0
+  op_dir: fused_infer_attention_score
+  aclnn_api: aclnnFusedInferAttentionScore
+  phase: forward
+  wave: W0
+  soc:
+  - a5
+  a5_only: true
+  fia_version: 5
+  layout: PA_BSND
+  dtype: float8_e4m3fn
+  batch: 4
+  seq: 1
+  num_heads: 8
+  num_kv_heads: 2
+  head_dim: 128
+  options:
+    sparseMode: 0
+    useCacheDecode: true
+  outputs:
+  - O
+  notes: FIA FP8 decode smoke (A5 only)
+  corpus: attention
+- id: moe_gating_topk_bf16_T512_E8_K2_softmax
+  op_dir: moe_gating_top_k
+  aclnn_api: aclnnMoeGatingTopK
+  group: router
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+  variant_id: RTR-V001
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  hidden: 4096
+  num_experts: 8
+  topk: 2
+  dtype: bfloat16
+  options:
+    normType: 0
+  outputs:
+  - expert_ids
+  - expert_weights
+  corpus: ffn_moe
+  wave: W6
+- id: moe_init_routing_bf16_T512_E8_K2
+  op_dir: moe_init_routing
+  group: router
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+  variant_id: RTR-V001
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  num_experts: 8
+  topk: 2
+  dtype: bfloat16
+  outputs:
+  - expanded_x
+  - expanded_row_idx
+  corpus: ffn_moe
+  wave: W6
+- id: moe_token_permute_bf16_T512_E8
+  op_dir: moe_token_permute
+  group: permute
+  op_doc: ../ffn-moe-cases/ops/moe_permute.md
+  variant_id: PERM-V001
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  hidden: 4096
+  num_experts: 8
+  dtype: bfloat16
+  outputs:
+  - permuted_tokens
+  corpus: ffn_moe
+  wave: W6
+- id: moe_token_unpermute_bf16_T512_E8
+  op_dir: moe_token_unpermute
+  group: permute
+  op_doc: ../ffn-moe-cases/ops/moe_permute.md
+  variant_id: PERM-V002
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  hidden: 4096
+  num_experts: 8
+  dtype: bfloat16
+  outputs:
+  - output_tokens
+  corpus: ffn_moe
+  wave: W6
+- id: gmm_bf16_E8_T512_H4096_I14336
+  op_dir: grouped_matmul
+  aclnn_api: aclnnGroupedMatmul
+  group: gmm
+  op_doc: ../ffn-moe-cases/ops/grouped_matmul.md
+  variant_id: GMM-V001
+  soc:
+  - a2a3
+  - a5
+  num_experts: 8
+  tokens: 512
+  hidden: 4096
+  intermediate: 14336
+  dtype: bfloat16
+  outputs:
+  - y
+  corpus: ffn_moe
+  wave: W6
+- id: gmm_swiglu_quant_E8_T512
+  op_dir: grouped_matmul_swiglu_quant
+  group: gmm
+  op_doc: ../ffn-moe-cases/ops/grouped_matmul.md
+  variant_id: GMM-V003
+  soc:
+  - a2a3
+  - a5
+  num_experts: 8
+  tokens: 512
+  hidden: 4096
+  intermediate: 14336
+  dtype: bfloat16
+  options:
+    quant: per_tensor
+  outputs:
+  - y
+  corpus: ffn_moe
+  wave: W6
+- id: ffn_dense_bf16_T512_H4096_I14336_gelu
+  op_dir: ffn
+  aclnn_api: aclnnFFN
+  group: ffn
+  op_doc: ../ffn-moe-cases/ops/ffn_fused.md
+  variant_id: FFN-V001
+  soc:
+  - a2a3
+  a2a3_only: true
+  tokens: 512
+  hidden: 4096
+  intermediate: 14336
+  dtype: bfloat16
+  options:
+    activation: gelu
+    expertTokens: null
+  outputs:
+  - y
+  corpus: ffn_moe
+  wave: W6
+- id: ffn_moe_bf16_T512_E8_expert_tokens
+  op_dir: ffn
+  aclnn_api: aclnnFFN
+  group: ffn
+  op_doc: ../ffn-moe-cases/ops/ffn_fused.md
+  variant_id: FFN-V002
+  soc:
+  - a2a3
+  a2a3_only: true
+  tokens: 512
+  hidden: 4096
+  intermediate: 14336
+  num_experts: 8
+  dtype: bfloat16
+  options:
+    activation: gelu
+    expertTokens: per_expert_counts
+  outputs:
+  - y
+  corpus: ffn_moe
+  wave: W6
+- id: moe_finalize_routing_bf16_T512_E8
+  op_dir: moe_finalize_routing
+  group: finalize
+  op_doc: ../ffn-moe-cases/ops/moe_finalize.md
+  variant_id: FIN-V001
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  hidden: 4096
+  num_experts: 8
+  dtype: bfloat16
+  outputs:
+  - y
+  corpus: ffn_moe
+  wave: W6
+- id: moe_fused_topk_bf16_T512_E8_K2
+  op_dir: moe_fused_topk
+  group: router
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  num_experts: 8
+  topk: 2
+  dtype: bfloat16
+  outputs:
+  - expert_ids
+  - expert_weights
+  corpus: ffn_moe
+  wave: W6
+- id: moe_compute_expert_tokens_E8_T512
+  op_dir: moe_compute_expert_tokens
+  group: router
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+  soc:
+  - a2a3
+  - a5
+  num_experts: 8
+  tokens: 512
+  outputs:
+  - expert_token_counts
+  corpus: ffn_moe
+  wave: W6
+- id: gmm_finalize_routing_fused_E8_T512
+  op_dir: grouped_matmul_finalize_routing
+  aclnn_api: aclnnGroupedMatmulFinalizeRouting
+  group: gmm
+  op_doc: ../ffn-moe-cases/ops/grouped_matmul.md
+  variant_id: GMM-V004
+  soc:
+  - a2a3
+  - a5
+  num_experts: 8
+  tokens: 512
+  hidden: 4096
+  dtype: bfloat16
+  outputs:
+  - y
+  corpus: ffn_moe
+  wave: W6
+- id: moe_gating_topk_fp16_T512_E8_K2_softmax
+  corpus: ffn_moe
+  op_dir: moe_gating_top_k
+  aclnn_api: aclnnMoeGatingTopK
+  group: router
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+  variant_id: RTR-DTYPE-FP16
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  hidden: 4096
+  num_experts: 8
+  topk: 2
+  dtype: float16
+  options:
+    normType: 0
+  outputs:
+  - expert_ids
+  - expert_weights
+  notes: T0 router dtype smoke — FP16 logits
+- id: moe_gating_sigmoid_T512_E8_K2
+  corpus: ffn_moe
+  op_dir: moe_gating_top_k
+  group: router
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+  variant_id: RTR-NORM-SIGMOID
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  hidden: 4096
+  num_experts: 8
+  topk: 2
+  dtype: bfloat16
+  options:
+    normType: 1
+  outputs:
+  - expert_ids
+  - expert_weights
+  notes: T0 router normType=1 (Sigmoid) smoke
+- id: moe_init_routing_quant_int8_T512_E8_K2
+  corpus: ffn_moe
+  op_dir: moe_init_routing_quant
+  group: router
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+  variant_id: RTR-QUANT-INT8
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  num_experts: 8
+  topk: 2
+  dtype: int8
+  options:
+    quant: per_tensor
+  outputs:
+  - expanded_x
+  - expanded_row_idx
+  notes: T0 quantized routing dtype smoke
+- id: moe_gating_topk_softmax_v2_T512_E8_K4
+  corpus: ffn_moe
+  op_dir: moe_gating_top_k_softmax_v2
+  group: router
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+  variant_id: RTR-V2-SMOKE
+  soc:
+  - a2a3
+  - a5
+  tokens: 512
+  hidden: 4096
+  num_experts: 8
+  topk: 4
+  dtype: bfloat16
+  options:
+    normType: 0
+  outputs:
+  - expert_ids
+  - expert_weights
+  notes: T0 fused softmax+topk v2 router smoke
+- id: gmm_fp16_E8_T512_H4096_I14336
+  corpus: ffn_moe
+  op_dir: grouped_matmul
+  aclnn_api: aclnnGroupedMatmul
+  group: gmm
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/grouped_matmul.md
+  variant_id: GMM-DTYPE-FP16
+  soc:
+  - a2a3
+  - a5
+  num_experts: 8
+  tokens: 512
+  hidden: 4096
+  intermediate: 14336
+  dtype: float16
+  outputs:
+  - y
+  notes: T0 GMM dtype smoke — FP16
+T1:
+- id: fas_prefill_causal_bsnd_bf16_B1_S4096_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  aclnn_api: aclnnFlashAttentionScore
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+    pseType: 0
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: Prefill training reference
+  corpus: attention
+- id: fas_prefill_causal_bnsd_bf16_B1_S4096_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BNSD
+  dtype: bfloat16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: Prefill alt layout
+  corpus: attention
+- id: fas_prefill_dense_bsnd_bf16_B1_S4096_H32_Kv32_D128_sparse0
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 0
+    innerPrecise: true
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: Dense (no mask) prefill reference
+  corpus: attention
+- id: fas_prefill_fp16_inner_bsnd_B1_S4096_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: float16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: FP16 prefill reference
+  corpus: attention
+- id: fas_prefill_inner_off_bsnd_bf16_B1_S2048_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 2048
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: false
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: innerPrecise=false parity case
+  corpus: attention
+- id: fia_decode_gqa_pa_bsnd_bf16_B128_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  aclnn_api: aclnnFusedInferAttentionScore
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  fia_version: 1
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 128
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 0
+    useCacheDecode: true
+  outputs:
+  - O
+  notes: Decode inference reference (GQA + PA)
+  corpus: attention
+- id: fia_decode_gqa_bsnd_bf16_B128_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  fia_version: 1
+  layout: BSND
+  dtype: bfloat16
+  batch: 128
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  outputs:
+  - O
+  notes: Decode without PA layout
+  corpus: attention
+- id: fia_decode_fp8_pa_bsnd_B128_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a5
+  a5_only: true
+  fia_version: 5
+  layout: PA_BSND
+  dtype: float8_e4m3fn
+  batch: 128
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  outputs:
+  - O
+  notes: Decode FP8 reference (A5)
+  corpus: attention
+- id: fia_decode_int8_pa_bsnd_B128_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: PA_BSND
+  dtype: int8
+  batch: 128
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+    quant: per_tensor
+  outputs:
+  - O
+  notes: Decode INT8 reference
+  corpus: attention
+- id: fas_longctx_sliding_tnd_bf16_S32768_H32_Kv32_D128_sparse3
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: TND
+  dtype: bfloat16
+  batch: 1
+  seq: 32768
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 3
+    preTokens: 4096
+    nextTokens: 4096
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: Long context sliding window; use actualSeqLengths
+  corpus: attention
+- id: fas_gqa_prefill_bsnd_bf16_B1_S2048_H32_Kv8_D128_sparse1
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 2048
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: GQA prefill reference
+  corpus: attention
+- id: fas_pse1_bsnd_bf16_B1_S1024_H16_Kv16_D128_sparse1
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 1024
+  num_heads: 16
+  num_kv_heads: 16
+  head_dim: 128
+  options:
+    sparseMode: 1
+    pseType: 1
+    innerPrecise: true
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: PSE type 1 (add then mul order)
+  corpus: attention
+- id: sfa_custom_sparse_bsnd_bf16_B1_S1024_H16_Kv16_D128_sparse5
+  op_dir: sparse_flash_attention
+  phase: forward
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 1024
+  num_heads: 16
+  num_kv_heads: 16
+  head_dim: 128
+  options:
+    sparseMode: 5
+  outputs:
+  - O
+  notes: Custom sparse pattern reference
+  corpus: attention
+- id: bsa_block_causal_bnsd_bf16_B1_S2048_H32_Kv32_D128_sparse4
+  op_dir: block_sparse_attention
+  phase: forward
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BNSD
+  dtype: bfloat16
+  batch: 1
+  seq: 2048
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 4
+  outputs:
+  - O
+  notes: Block causal reference
+  corpus: attention
+- id: bsa_bsnd_a5_B1_S2048_H32_Kv32_D128_sparse4
+  op_dir: block_sparse_attention
+  phase: forward
+  wave: W2
+  soc:
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 2048
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 4
+  outputs:
+  - O
+  notes: Block sparse BSND on A5
+  corpus: attention
+- id: fas_grad_prefill_bsnd_bf16_B1_S512_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score_grad
+  aclnn_api: aclnnFlashAttentionScoreGrad
+  phase: backward
+  wave: W1
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  outputs:
+  - dQ
+  - dK
+  - dV
+  notes: FA backward at training-ish seq
+  corpus: attention
+- id: fas_grad_gqa_bsnd_bf16_B1_S512_H32_Kv8_D128_sparse1
+  op_dir: flash_attention_score_grad
+  phase: backward
+  wave: W1
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 1
+  outputs:
+  - dQ
+  - dK
+  - dV
+  notes: FA backward GQA
+  corpus: attention
+- id: mla_prolog_decode_bf16_B128_S1_H32_D128_cache1
+  op_dir: mla_prolog
+  phase: forward
+  wave: W3
+  soc:
+  - a2a3
+  - a5
+  layout_kind: op_specific
+  op_doc: ops/mla_prolog.md
+  tensor_contract: mla_prolog_v1
+  dtype: bfloat16
+  batch: 128
+  seq: 1
+  num_heads: 32
+  head_dim: 128
+  options:
+    cacheMode: 1
+  variant_id: MLAP-V002
+  outputs:
+  - q_nope
+  - q_rope
+  - kv_cache
+  - kr_cache
+  notes: MLA prolog decode-scale batch
+  corpus: attention
+- id: mla_prep_quant_bf16_B1_S1_H32_D128
+  op_dir: mla_preprocess
+  phase: forward
+  wave: W3
+  soc:
+  - a2a3
+  - a5
+  layout_kind: op_specific
+  op_doc: ops/mla_preprocess.md
+  tensor_contract: mla_preprocess_v1
+  dtype: bfloat16
+  batch: 1
+  seq: 1
+  num_heads: 32
+  head_dim: 128
+  options:
+    use_quant: true
+  outputs:
+  - compressed_kv
+  notes: MLA preprocess with quant scales
+  corpus: attention
+- id: pfa_prompt_mla_bsnd_bf16_B1_S4096_H32_Kv8_D128
+  op_dir: prompt_flash_attention
+  phase: forward
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 1
+    mla_common_path: true
+  outputs:
+  - O
+  notes: Prompt FA with MLA common path
+  corpus: attention
+- id: gather_pa_decode_bf16_B128_S1_H32_D128
+  op_dir: gather_pa_kv_cache
+  phase: forward
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 128
+  seq: 1
+  num_heads: 32
+  head_dim: 128
+  outputs:
+  - K_gathered
+  - V_gathered
+  notes: PA gather at decode batch
+  corpus: attention
+- id: scatter_pa_decode_bf16_B128_S1_H32_D128
+  op_dir: scatter_pa_kv_cache
+  phase: forward
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 128
+  seq: 1
+  num_heads: 32
+  head_dim: 128
+  outputs:
+  - cache_updated
+  notes: PA scatter at decode batch
+  corpus: attention
+- id: fas_prefix_sparse_bsnd_bf16_B1_S2048_H32_Kv32_D128_sparse2
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 2048
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 2
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: Prefix sparse mode reference
+  corpus: attention
+- id: fas_outer_chunk_bsnd_bf16_B1_S1024_H16_Kv16_D128_sparse6
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 1024
+  num_heads: 16
+  num_kv_heads: 16
+  head_dim: 128
+  options:
+    sparseMode: 6
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: Outer chunk sparse mode
+  corpus: attention
+- id: fia_v9_hifloat8_pa_B64_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a5
+  a5_only: true
+  fia_version: 9
+  layout: PA_BSND
+  dtype: hifloat8
+  batch: 64
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  outputs:
+  - O
+  notes: FIA latest + HIFLOAT8 (A5)
+  corpus: attention
+- id: nsa_sel_attn_infer_bsnd_bf16_B1_S512_H8_D128
+  op_dir: nsa_selected_attention_infer
+  phase: forward
+  wave: W5
+  soc:
+  - a5
+  a5_only: true
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 8
+  head_dim: 128
+  outputs:
+  - O
+  notes: NSA selected attention inference reference
+  corpus: attention
+- id: quant_lidx_bsnd_int8_B1_S4096_H32_D128_topk32
+  op_dir: quant_lightning_indexer
+  phase: forward
+  wave: W5
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: int8
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  head_dim: 128
+  options:
+    topk: 32
+  outputs:
+  - indices
+  - scores
+  notes: Quantized lightning indexer at long seq
+  corpus: attention
+- id: fatn_prefill_bsnd_bf16_B1_S4096_H32_Kv32_D128_sparse1
+  op_dir: flash_attn
+  aclnn_api: aclnnFlashAttn
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  outputs:
+  - O
+  notes: Unified FA at prefill scale (parity with fas)
+  corpus: attention
+- id: sfa_grad_bsnd_bf16_B1_S256_H8_Kv8_D128_sparse1
+  op_dir: sparse_flash_attention_grad
+  phase: backward
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 256
+  num_heads: 8
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 1
+  outputs:
+  - dQ
+  - dK
+  - dV
+  notes: Sparse FA backward reference
+  corpus: attention
+- id: bsa_grad_bnsd_bf16_B1_S512_H8_Kv8_D128_sparse4
+  op_dir: block_sparse_attention_grad
+  phase: backward
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BNSD
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 8
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 4
+  outputs:
+  - dQ
+  - dK
+  - dV
+  notes: Block sparse backward reference
+  corpus: attention
+- id: fas_bsh_layout_bf16_B1_S1024_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSH
+  dtype: bfloat16
+  batch: 1
+  seq: 1024
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  hidden: 4096
+  options:
+    sparseMode: 1
+  outputs:
+  - O
+  notes: 3D BSH layout (flattened heads)
+  corpus: attention
+- id: fas_dropout_bsnd_bf16_B1_S512_H16_Kv16_D128_keep09
+  op_dir: flash_attention_score
+  phase: forward
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 16
+  num_kv_heads: 16
+  head_dim: 128
+  options:
+    sparseMode: 1
+    keepProb: 0.9
+    seed: 42
+  outputs:
+  - O
+  - softmax_max
+  - softmax_sum
+  notes: Dropout enabled; fixed seed for reproducibility
+  corpus: attention
+- id: moe_gating_topk_ref_T8192_E256_K8
+  op_dir: moe_gating_top_k
+  group: router
+  variant_id: RTR-V002
+  soc:
+  - a2a3
+  - a5
+  tokens: 8192
+  hidden: 4096
+  num_experts: 256
+  topk: 8
+  dtype: bfloat16
+  options:
+    normType: 0
+  notes: Benchmark doc MoE routing reference
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: moe_init_routing_v3_T8192_E256_K8
+  op_dir: moe_init_routing_v3
+  group: router
+  soc:
+  - a2a3
+  - a5
+  tokens: 8192
+  num_experts: 256
+  topk: 8
+  dtype: bfloat16
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: moe_gating_sigmoid_T2048_E64_K4
+  op_dir: moe_gating_top_k
+  group: router
+  variant_id: RTR-V003
+  soc:
+  - a2a3
+  - a5
+  tokens: 2048
+  num_experts: 64
+  topk: 4
+  options:
+    normType: 1
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: moe_init_routing_quant_T2048_E64
+  op_dir: moe_init_routing_quant
+  group: router
+  variant_id: RTR-V004
+  soc:
+  - a2a3
+  - a5
+  tokens: 2048
+  num_experts: 64
+  topk: 4
+  options:
+    quant: int8
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: moe_permute_routing_map_T2048_E64
+  op_dir: moe_token_permute_with_routing_map
+  group: permute
+  variant_id: PERM-V003
+  soc:
+  - a2a3
+  - a5
+  tokens: 2048
+  num_experts: 64
+  hidden: 4096
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_permute.md
+- id: moe_unpermute_routing_map_T2048_E64
+  op_dir: moe_token_unpermute_with_routing_map
+  group: permute
+  soc:
+  - a2a3
+  - a5
+  tokens: 2048
+  num_experts: 64
+  hidden: 4096
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_permute.md
+- id: gmm_v5_T8192_E256_groups
+  op_dir: grouped_matmul
+  aclnn_api: aclnnGroupedMatmulV5
+  group: gmm
+  soc:
+  - a2a3
+  - a5
+  tokens: 8192
+  num_experts: 256
+  topk: 8
+  hidden: 4096
+  intermediate: 14336
+  dtype: bfloat16
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/grouped_matmul.md
+- id: gmm_swiglu_quant_v2_nz_E64_T2048
+  op_dir: grouped_matmul_swiglu_quant_v2
+  group: gmm
+  soc:
+  - a2a3
+  - a5
+  tokens: 2048
+  num_experts: 64
+  options:
+    weight_layout: NZ
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/grouped_matmul.md
+- id: moe_finalize_routing_v2_T2048
+  op_dir: moe_finalize_routing_v2
+  group: finalize
+  variant_id: FIN-V002
+  soc:
+  - a2a3
+  - a5
+  tokens: 2048
+  hidden: 4096
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_finalize.md
+- id: ffn_moe_T4096_E8_bf16
+  op_dir: ffn
+  aclnn_api: aclnnFFNV2
+  group: ffn
+  soc:
+  - a2a3
+  tokens: 4096
+  num_experts: 8
+  hidden: 4096
+  intermediate: 14336
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/ffn_fused.md
+- id: quant_gmm_dequant_E32_T1024
+  op_dir: quant_grouped_matmul_dequant
+  group: gmm
+  soc:
+  - a2a3
+  - a5
+  tokens: 1024
+  num_experts: 32
+  options:
+    quant: int8
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/grouped_matmul.md
+- id: moe_re_routing_T1024_E32
+  op_dir: moe_re_routing
+  group: router
+  soc:
+  - a2a3
+  - a5
+  tokens: 1024
+  num_experts: 32
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+T2:
+- id: fas_seq128_bsnd_bf16_B1_S128_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: seq
+  matrix_value: 128
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  corpus: attention
+- id: fas_seq512_bsnd_bf16_B1_S512_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: seq
+  matrix_value: 512
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  corpus: attention
+- id: fas_seq4096_bsnd_bf16_B1_S4096_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: seq
+  matrix_value: 4096
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  corpus: attention
+- id: fas_seq8192_bsnd_bf16_B1_S8192_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: seq
+  matrix_value: 8192
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 8192
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  corpus: attention
+- id: fas_seq16384_bsnd_bf16_B1_S16384_H32_Kv32_D128_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: seq
+  matrix_value: 16384
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 16384
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  corpus: attention
+- id: fas_layout_bsnd_S512_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: layout
+  matrix_value: BSND
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_layout_bnsd_S512_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: layout
+  matrix_value: BNSD
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BNSD
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_layout_bsh_S512_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: layout
+  matrix_value: BSH
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSH
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  hidden: 4096
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_layout_sbh_S512_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: layout
+  matrix_value: SBH
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: SBH
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  hidden: 4096
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_sparse0_S512_bsnd_bf16
+  op_dir: flash_attention_score
+  matrix_axis: sparseMode
+  matrix_value: 0
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 0
+  corpus: attention
+- id: fas_sparse1_S512_bsnd_bf16
+  op_dir: flash_attention_score
+  matrix_axis: sparseMode
+  matrix_value: 1
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_sparse2_S512_bsnd_bf16
+  op_dir: flash_attention_score
+  matrix_axis: sparseMode
+  matrix_value: 2
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 2
+  corpus: attention
+- id: fas_sparse3_S512_bsnd_bf16
+  op_dir: flash_attention_score
+  matrix_axis: sparseMode
+  matrix_value: 3
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 3
+    preTokens: 128
+    nextTokens: 128
+  corpus: attention
+- id: fas_sparse4_S512_bsnd_bf16
+  op_dir: flash_attention_score
+  matrix_axis: sparseMode
+  matrix_value: 4
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 4
+  corpus: attention
+- id: fas_sparse6_S512_bsnd_bf16
+  op_dir: flash_attention_score
+  matrix_axis: sparseMode
+  matrix_value: 6
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 6
+  corpus: attention
+- id: fas_dtype_fp16_S512_bsnd_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: dtype
+  matrix_value: float16
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: float16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  corpus: attention
+- id: fas_dtype_bf16_S512_bsnd_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: dtype
+  matrix_value: bfloat16
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  corpus: attention
+- id: fas_dtype_fp32_S512_bsnd_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: dtype
+  matrix_value: float32
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: float32
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  corpus: attention
+- id: fas_headdim64_S512_bsnd_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: head_dim
+  matrix_value: 64
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 64
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_headdim256_S512_bsnd_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: head_dim
+  matrix_value: 256
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 256
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_batch1_S1024_bsnd_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: batch
+  matrix_value: 1
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 1024
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_batch4_S1024_bsnd_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: batch
+  matrix_value: 4
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 4
+  seq: 1024
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_batch8_S1024_bsnd_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: batch
+  matrix_value: 8
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 8
+  seq: 1024
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_gqa_kv8_B32_S1_bsnd_bf16_sparse0
+  op_dir: flash_attention_score
+  matrix_axis: num_kv_heads
+  matrix_value: 8
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 32
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 0
+  corpus: attention
+- id: fas_gqa_kv16_B32_S1_bsnd_bf16_sparse0
+  op_dir: flash_attention_score
+  matrix_axis: num_kv_heads
+  matrix_value: 16
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 32
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 16
+  head_dim: 128
+  options:
+    sparseMode: 0
+  corpus: attention
+- id: fas_pse0_S512_bsnd_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: pseType
+  matrix_value: 0
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 16
+  num_kv_heads: 16
+  head_dim: 128
+  options:
+    sparseMode: 1
+    pseType: 0
+  corpus: attention
+- id: fas_pse2_S512_bsnd_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: pseType
+  matrix_value: 2
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 16
+  num_kv_heads: 16
+  head_dim: 128
+  options:
+    sparseMode: 1
+    pseType: 2
+  corpus: attention
+- id: fas_pse3_S512_bsnd_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: pseType
+  matrix_value: 3
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 16
+  num_kv_heads: 16
+  head_dim: 128
+  options:
+    sparseMode: 1
+    pseType: 3
+  corpus: attention
+- id: fia_decode_batch16_PA_bf16_B16_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  matrix_axis: batch
+  matrix_value: 16
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  fia_version: 1
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 16
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  corpus: attention
+- id: fia_decode_batch64_PA_bf16_B64_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  matrix_axis: batch
+  matrix_value: 64
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  fia_version: 1
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 64
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  corpus: attention
+- id: fia_decode_batch128_PA_bf16_B128_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  matrix_axis: batch
+  matrix_value: 128
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  fia_version: 1
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 128
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  corpus: attention
+- id: fia_ver3_PA_bf16_B32_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  matrix_axis: fia_version
+  matrix_value: 3
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  fia_version: 3
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 32
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  corpus: attention
+- id: fia_ver5_PA_fp8_B32_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  matrix_axis: fia_version
+  matrix_value: 5
+  wave: W0
+  soc:
+  - a5
+  a5_only: true
+  fia_version: 5
+  layout: PA_BSND
+  dtype: float8_e4m3fn
+  batch: 32
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  corpus: attention
+- id: fia_ver7_PA_bf16_B32_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  matrix_axis: fia_version
+  matrix_value: 7
+  wave: W0
+  soc:
+  - a5
+  a5_only: true
+  fia_version: 7
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 32
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  corpus: attention
+- id: fia_prefill_S128_bsnd_bf16_B1_H16_Kv16_D64
+  op_dir: fused_infer_attention_score
+  matrix_axis: seq
+  matrix_value: 128
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  fia_version: 1
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 16
+  num_kv_heads: 16
+  head_dim: 64
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fia_prefill_S4096_bsnd_bf16_B1_H32_Kv32_D128
+  op_dir: fused_infer_attention_score
+  matrix_axis: seq
+  matrix_value: 4096
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  fia_version: 1
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_tnd_varlen_S2048_bf16_2segments
+  op_dir: flash_attention_score
+  matrix_axis: layout
+  matrix_value: TND
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: TND
+  dtype: bfloat16
+  batch: 1
+  seq: 2048
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  actual_seq_lengths:
+  - 1024
+  - 1024
+  options:
+    sparseMode: 1
+    useSeqlens: true
+  corpus: attention
+- id: fas_tnd_varlen_S8192_bf16_4segments
+  op_dir: flash_attention_score
+  matrix_axis: layout
+  matrix_value: TND
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: TND
+  dtype: bfloat16
+  batch: 1
+  seq: 8192
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  actual_seq_lengths:
+  - 2048
+  - 2048
+  - 2048
+  - 2048
+  options:
+    sparseMode: 1
+    useSeqlens: true
+  corpus: attention
+- id: fas_heads32_S512_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: num_heads
+  matrix_value: 32
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_heads48_S512_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: num_heads
+  matrix_value: 48
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 48
+  num_kv_heads: 48
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_heads64_S512_bf16_sparse1
+  op_dir: flash_attention_score
+  matrix_axis: num_heads
+  matrix_value: 64
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 64
+  num_kv_heads: 64
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_grad_seq128_bsnd_bf16_sparse1
+  op_dir: flash_attention_score_grad
+  matrix_axis: seq
+  matrix_value: 128
+  wave: W1
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 128
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: fas_grad_seq2048_bsnd_bf16_sparse1
+  op_dir: flash_attention_score_grad
+  matrix_axis: seq
+  matrix_value: 2048
+  wave: W1
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 2048
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: sfa_seq512_bsnd_bf16_sparse1
+  op_dir: sparse_flash_attention
+  matrix_axis: seq
+  matrix_value: 512
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: sfa_seq4096_bsnd_bf16_sparse1
+  op_dir: sparse_flash_attention
+  matrix_axis: seq
+  matrix_value: 4096
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  corpus: attention
+- id: bsa_bnsd_S1024_bf16_sparse4
+  op_dir: block_sparse_attention
+  matrix_axis: layout
+  matrix_value: BNSD
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BNSD
+  dtype: bfloat16
+  batch: 1
+  seq: 1024
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 4
+  corpus: attention
+- id: bsa_bsnd_S1024_bf16_sparse4_a5
+  op_dir: block_sparse_attention
+  matrix_axis: layout
+  matrix_value: BSND
+  wave: W2
+  soc:
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 1024
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 4
+  corpus: attention
+- id: fas_inner_precise_true_S512_bf16
+  op_dir: flash_attention_score
+  matrix_axis: innerPrecise
+  matrix_value: true
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  corpus: attention
+- id: fas_inner_precise_false_S512_bf16
+  op_dir: flash_attention_score
+  matrix_axis: innerPrecise
+  matrix_value: false
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: false
+  corpus: attention
+- id: fas_seq32768_bsnd_bf16_sparse3_sliding
+  op_dir: flash_attention_score
+  matrix_axis: seq
+  matrix_value: 32768
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 32768
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 3
+    preTokens: 4096
+    nextTokens: 4096
+  notes: Long seq with sliding window (BSND; TND variant in T1)
+  corpus: attention
+- id: fia_decode_int8_batch32_PA
+  op_dir: fused_infer_attention_score
+  matrix_axis: dtype
+  matrix_value: int8
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: PA_BSND
+  dtype: int8
+  batch: 32
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+    quant: per_tensor
+  corpus: attention
+- id: moe_gating_norm0_T512_E8
+  op_dir: moe_gating_top_k
+  matrix_axis: normType
+  matrix_value: 0
+  group: router
+  tokens: 512
+  num_experts: 8
+  topk: 2
+  options:
+    normType: 0
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: moe_gating_norm1_T512_E8
+  op_dir: moe_gating_top_k
+  matrix_axis: normType
+  matrix_value: 1
+  group: router
+  tokens: 512
+  num_experts: 8
+  topk: 2
+  options:
+    normType: 1
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: moe_gating_topk1_T512_E8
+  op_dir: moe_gating_top_k
+  matrix_axis: topk
+  matrix_value: 1
+  tokens: 512
+  num_experts: 8
+  topk: 1
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: moe_gating_topk4_T512_E8
+  op_dir: moe_gating_top_k
+  matrix_axis: topk
+  matrix_value: 4
+  tokens: 512
+  num_experts: 8
+  topk: 4
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: gmm_experts16_T1024
+  op_dir: grouped_matmul
+  matrix_axis: num_experts
+  matrix_value: 16
+  tokens: 1024
+  num_experts: 16
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: gmm_experts64_T1024
+  op_dir: grouped_matmul
+  matrix_axis: num_experts
+  matrix_value: 64
+  tokens: 1024
+  num_experts: 64
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: gmm_add_bias_E8_T512
+  op_dir: grouped_matmul_add
+  group: gmm
+  tokens: 512
+  num_experts: 8
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/grouped_matmul.md
+- id: moe_init_routing_v2_T1024_E32
+  op_dir: moe_init_routing_v2
+  group: router
+  tokens: 1024
+  num_experts: 32
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+- id: moe_gating_topk_softmax_v2_T1024
+  op_dir: moe_gating_top_k_softmax_v2
+  group: router
+  tokens: 1024
+  num_experts: 32
+  topk: 4
+  corpus: ffn_moe
+  wave: W6
+  op_doc: ../ffn-moe-cases/ops/moe_router.md
+T3:
+- id: fas_regr_bf16_bnsd_B4_S4096_H32_Kv8_D128_sparse1_inner1_pse0
+  op_dir: flash_attention_score
+  tier: T3
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BNSD
+  dtype: bfloat16
+  batch: 4
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+    pseType: 0
+    keepProb: 1.0
+  regression_tags:
+  - gqa
+  - prefill
+  - training
+  notes: Multi-axis training regression seed
+  corpus: attention
+- id: fia_regr_fp8_PA_B128_S1_H32_Kv8_D128_v5_sparse0
+  op_dir: fused_infer_attention_score
+  tier: T3
+  wave: W0
+  soc:
+  - a5
+  a5_only: true
+  fia_version: 5
+  layout: PA_BSND
+  dtype: float8_e4m3fn
+  batch: 128
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 0
+    useCacheDecode: true
+  regression_tags:
+  - decode
+  - fp8
+  - pa
+  notes: A5 decode FP8 full-scale regression seed
+  corpus: attention
+- id: fas_regr_tnd_bf16_3seg_sparse1
+  op_dir: flash_attention_score
+  tier: T3
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: TND
+  dtype: bfloat16
+  batch: 1
+  seq: 12288
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  actual_seq_lengths:
+  - 4096
+  - 4096
+  - 4096
+  options:
+    sparseMode: 1
+    useSeqlens: true
+  regression_tags:
+  - varlen
+  - tnd
+  corpus: attention
+- id: fas_regr_fp16_dropout_bsnd_B2_S2048_H16_D128
+  op_dir: flash_attention_score
+  tier: T3
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: float16
+  batch: 2
+  seq: 2048
+  num_heads: 16
+  num_kv_heads: 16
+  head_dim: 128
+  options:
+    sparseMode: 1
+    keepProb: 0.9
+    seed: 12345
+    innerPrecise: true
+  regression_tags:
+  - dropout
+  - fp16
+  corpus: attention
+- id: sfa_regr_custom_sparse5_S2048_bf16
+  op_dir: sparse_flash_attention
+  tier: T3
+  wave: W2
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 2048
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 5
+  regression_tags:
+  - sparse
+  - custom_mask
+  corpus: attention
+- id: bsa_regr_bsnd_a5_S4096_H32_sparse4
+  op_dir: block_sparse_attention
+  tier: T3
+  wave: W2
+  soc:
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 4096
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 4
+  regression_tags:
+  - block_sparse
+  - a5_bsnd
+  corpus: attention
+- id: mla_regr_prolog_decode_quant_B64_D128
+  op_dir: mla_prolog
+  tier: T3
+  wave: W3
+  soc:
+  - a2a3
+  - a5
+  layout_kind: op_specific
+  op_doc: ops/mla_prolog.md
+  tensor_contract: mla_prolog_v1
+  dtype: bfloat16
+  batch: 64
+  seq: 1
+  num_heads: 32
+  head_dim: 128
+  options:
+    cacheMode: 1
+    use_quant: true
+  variant_id: MLAP-V004
+  regression_tags:
+  - mla
+  - decode
+  - quant
+  corpus: attention
+- id: fas_grad_regr_gqa_bnsd_B2_S1024_H32_Kv8_D128
+  op_dir: flash_attention_score_grad
+  tier: T3
+  wave: W1
+  soc:
+  - a2a3
+  - a5
+  layout: BNSD
+  dtype: bfloat16
+  batch: 2
+  seq: 1024
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 1
+    innerPrecise: true
+  regression_tags:
+  - backward
+  - gqa
+  corpus: attention
+- id: fia_regr_int4_v6_PA_B64_S1_H32_Kv8_D128
+  op_dir: fused_infer_attention_score
+  tier: T3
+  wave: W0
+  soc:
+  - a5
+  a5_only: true
+  fia_version: 6
+  layout: PA_BSND
+  dtype: int4
+  batch: 64
+  seq: 1
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    useCacheDecode: true
+  regression_tags:
+  - int4
+  - inference
+  - a5
+  notes: INT4 FIA V6+ — confirm API availability on target CANN
+  corpus: attention
+- id: pfa_regr_prompt_S8192_gqa_bf16
+  op_dir: prompt_flash_attention
+  tier: T3
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 8192
+  num_heads: 32
+  num_kv_heads: 8
+  head_dim: 128
+  options:
+    sparseMode: 1
+  regression_tags:
+  - prompt
+  - long_seq
+  corpus: attention
+- id: pa_regr_gather_scatter_B128_S1_H32_D128
+  op_dir: gather_pa_kv_cache
+  tier: T3
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 128
+  seq: 1
+  num_heads: 32
+  head_dim: 128
+  paired_case: scatter_pa_regr_B128_S1_H32_D128
+  regression_tags:
+  - page_attention
+  - decode
+  corpus: attention
+- id: pa_regr_scatter_B128_S1_H32_D128
+  op_dir: scatter_pa_kv_cache
+  tier: T3
+  wave: W4
+  soc:
+  - a2a3
+  - a5
+  layout: PA_BSND
+  dtype: bfloat16
+  batch: 128
+  seq: 1
+  num_heads: 32
+  head_dim: 128
+  regression_tags:
+  - page_attention
+  - decode
+  corpus: attention
+- id: nsa_regr_compress_attn_infer_bf16_S2048
+  op_dir: nsa_compress_attention_infer
+  tier: T3
+  wave: W5
+  soc:
+  - a5
+  a5_only: true
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 2048
+  num_heads: 32
+  head_dim: 128
+  regression_tags:
+  - nsa
+  - inference
+  corpus: attention
+- id: lidx_regr_dense_softmax_lse_S1024_bf16
+  op_dir: dense_lightning_indexer_softmax_lse
+  tier: T3
+  wave: W5
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 1024
+  num_heads: 32
+  head_dim: 128
+  regression_tags:
+  - lightning
+  - lse
+  corpus: attention
+- id: fas_regr_a2a3_only_bf16_S16384_sparse3
+  op_dir: flash_attention_score
+  tier: T3
+  wave: W0
+  soc:
+  - a2a3
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 16384
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 3
+    preTokens: 2048
+    nextTokens: 2048
+  regression_tags:
+  - a2a3
+  - long_ctx
+  - sliding
+  corpus: attention
+- id: fatn_fas_parity_B1_S512_bf16_sparse1
+  op_dir: flash_attn
+  tier: T3
+  wave: W0
+  soc:
+  - a2a3
+  - a5
+  layout: BSND
+  dtype: bfloat16
+  batch: 1
+  seq: 512
+  num_heads: 32
+  num_kv_heads: 32
+  head_dim: 128
+  options:
+    sparseMode: 1
+  paired_case: fas_seq512_bsnd_bf16_B1_S512_H32_Kv32_D128_sparse1
+  regression_tags:
+  - parity
+  - flash_attn_vs_fas
+  notes: Cross-check flash_attn vs flash_attention_score outputs
+  corpus: attention
+scope:
+  attention: attention/
+  ffn_moe: ffn/, moe/, gmm/
+  exclude_collective: mc2/
+
+# ------------------------------------------------------------------------------
+# Summary counts (for review)
+# ------------------------------------------------------------------------------
+summary:
+  by_tier:
+    T0: 42
+    T1: 44
+    T2: 60
+    T3: 16
+  by_corpus:
+    attention: 124
+    ffn_moe: 38
+  total: 162
+  excluded_mc2_ops: 39
+  ffn_moe_canonical: merged from ffn-moe-cases/cases.yaml
+  review_checklist:
+  - Confirm op_dir names match cloned ops-transformer tree
+  - 'T0 MoE: router bf16/fp16, sigmoid normType, int8 quant routing, topk_softmax_v2'
+  - 'Mark disabled cases with enabled: false if too heavy for CI'
+  - mc2 collective ops excluded — see scope.exclude_collective

@@ -1,0 +1,388 @@
+# DEPRECATED — canonical cases merged into attention-cases/cases.yaml
+# Edit ../attention-cases/cases.yaml (corpus: ffn_moe, wave: W6) instead.
+# Op docs remain here: ops/INDEX.md
+#
+# FFN + MoE + GMM cases (single-node, no mc2 collective)
+# Excludes: ~/projects/ops-transformer/mc2/*
+
+version: 1
+updated: "2026-06-04"
+source_repo: ~/projects/ops-transformer
+scope:
+  include: [ffn/, moe/, gmm/]
+  exclude: [mc2/]
+review_status: draft
+
+tier_definitions:
+  T0:
+    purpose: Smoke — one case per op family (router, permute, gmm, ffn)
+    target_count: 12
+  T1:
+    purpose: Reference — production MoE shapes (8K tokens, 256 experts, topK=8)
+    target_count: 20
+  T2:
+    purpose: Matrix — normType, expert count, quant, fused GMM paths
+    target_count: 30
+
+defaults:
+  dtype: bfloat16
+  topk: 2
+  num_experts: 8
+  hidden: 4096
+  intermediate: 14336
+  tokens: 512
+  gold:
+    primary: torch_npu
+
+# ------------------------------------------------------------------------------
+T0:
+  - id: moe_gating_topk_bf16_T512_E8_K2_softmax
+    op_dir: moe_gating_top_k
+    aclnn_api: aclnnMoeGatingTopK
+    group: router
+    op_doc: ops/moe_router.md
+    variant_id: RTR-V001
+    soc: [a2a3, a5]
+    tokens: 512
+    hidden: 4096
+    num_experts: 8
+    topk: 2
+    dtype: bfloat16
+    options: {normType: 0}
+    outputs: [expert_ids, expert_weights]
+
+  - id: moe_init_routing_bf16_T512_E8_K2
+    op_dir: moe_init_routing
+    group: router
+    op_doc: ops/moe_router.md
+    variant_id: RTR-V001
+    soc: [a2a3, a5]
+    tokens: 512
+    num_experts: 8
+    topk: 2
+    dtype: bfloat16
+    outputs: [expanded_x, expanded_row_idx]
+
+  - id: moe_token_permute_bf16_T512_E8
+    op_dir: moe_token_permute
+    group: permute
+    op_doc: ops/moe_permute.md
+    variant_id: PERM-V001
+    soc: [a2a3, a5]
+    tokens: 512
+    hidden: 4096
+    num_experts: 8
+    dtype: bfloat16
+    outputs: [permuted_tokens]
+
+  - id: moe_token_unpermute_bf16_T512_E8
+    op_dir: moe_token_unpermute
+    group: permute
+    op_doc: ops/moe_permute.md
+    variant_id: PERM-V002
+    soc: [a2a3, a5]
+    tokens: 512
+    hidden: 4096
+    num_experts: 8
+    dtype: bfloat16
+    outputs: [output_tokens]
+
+  - id: gmm_bf16_E8_T512_H4096_I14336
+    op_dir: grouped_matmul
+    aclnn_api: aclnnGroupedMatmul
+    group: gmm
+    op_doc: ops/grouped_matmul.md
+    variant_id: GMM-V001
+    soc: [a2a3, a5]
+    num_experts: 8
+    tokens: 512
+    hidden: 4096
+    intermediate: 14336
+    dtype: bfloat16
+    outputs: [y]
+
+  - id: gmm_swiglu_quant_E8_T512
+    op_dir: grouped_matmul_swiglu_quant
+    group: gmm
+    op_doc: ops/grouped_matmul.md
+    variant_id: GMM-V003
+    soc: [a2a3, a5]
+    num_experts: 8
+    tokens: 512
+    hidden: 4096
+    intermediate: 14336
+    dtype: bfloat16
+    options: {quant: per_tensor}
+    outputs: [y]
+
+  - id: ffn_dense_bf16_T512_H4096_I14336_gelu
+    op_dir: ffn
+    aclnn_api: aclnnFFN
+    group: ffn
+    op_doc: ops/ffn_fused.md
+    variant_id: FFN-V001
+    soc: [a2a3]
+    a2a3_only: true
+    tokens: 512
+    hidden: 4096
+    intermediate: 14336
+    dtype: bfloat16
+    options: {activation: gelu, expertTokens: null}
+    outputs: [y]
+
+  - id: ffn_moe_bf16_T512_E8_expert_tokens
+    op_dir: ffn
+    aclnn_api: aclnnFFN
+    group: ffn
+    op_doc: ops/ffn_fused.md
+    variant_id: FFN-V002
+    soc: [a2a3]
+    a2a3_only: true
+    tokens: 512
+    hidden: 4096
+    intermediate: 14336
+    num_experts: 8
+    dtype: bfloat16
+    options: {activation: gelu, expertTokens: per_expert_counts}
+    outputs: [y]
+
+  - id: moe_finalize_routing_bf16_T512_E8
+    op_dir: moe_finalize_routing
+    group: finalize
+    op_doc: ops/moe_finalize.md
+    variant_id: FIN-V001
+    soc: [a2a3, a5]
+    tokens: 512
+    hidden: 4096
+    num_experts: 8
+    dtype: bfloat16
+    outputs: [y]
+
+  - id: moe_fused_topk_bf16_T512_E8_K2
+    op_dir: moe_fused_topk
+    group: router
+    op_doc: ops/moe_router.md
+    soc: [a2a3, a5]
+    tokens: 512
+    num_experts: 8
+    topk: 2
+    dtype: bfloat16
+    outputs: [expert_ids, expert_weights]
+
+  - id: moe_compute_expert_tokens_E8_T512
+    op_dir: moe_compute_expert_tokens
+    group: router
+    op_doc: ops/moe_router.md
+    soc: [a2a3, a5]
+    num_experts: 8
+    tokens: 512
+    outputs: [expert_token_counts]
+
+  - id: gmm_finalize_routing_fused_E8_T512
+    op_dir: grouped_matmul_finalize_routing
+    aclnn_api: aclnnGroupedMatmulFinalizeRouting
+    group: gmm
+    op_doc: ops/grouped_matmul.md
+    variant_id: GMM-V004
+    soc: [a2a3, a5]
+    num_experts: 8
+    tokens: 512
+    hidden: 4096
+    dtype: bfloat16
+    outputs: [y]
+
+# ------------------------------------------------------------------------------
+T1:
+  - id: moe_gating_topk_ref_T8192_E256_K8
+    op_dir: moe_gating_top_k
+    group: router
+    variant_id: RTR-V002
+    soc: [a2a3, a5]
+    tokens: 8192
+    hidden: 4096
+    num_experts: 256
+    topk: 8
+    dtype: bfloat16
+    options: {normType: 0}
+    notes: Benchmark doc MoE routing reference
+
+  - id: moe_init_routing_v3_T8192_E256_K8
+    op_dir: moe_init_routing_v3
+    group: router
+    soc: [a2a3, a5]
+    tokens: 8192
+    num_experts: 256
+    topk: 8
+    dtype: bfloat16
+
+  - id: moe_gating_sigmoid_T2048_E64_K4
+    op_dir: moe_gating_top_k
+    group: router
+    variant_id: RTR-V003
+    soc: [a2a3, a5]
+    tokens: 2048
+    num_experts: 64
+    topk: 4
+    options: {normType: 1}
+
+  - id: moe_init_routing_quant_T2048_E64
+    op_dir: moe_init_routing_quant
+    group: router
+    variant_id: RTR-V004
+    soc: [a2a3, a5]
+    tokens: 2048
+    num_experts: 64
+    topk: 4
+    options: {quant: int8}
+
+  - id: moe_permute_routing_map_T2048_E64
+    op_dir: moe_token_permute_with_routing_map
+    group: permute
+    variant_id: PERM-V003
+    soc: [a2a3, a5]
+    tokens: 2048
+    num_experts: 64
+    hidden: 4096
+
+  - id: moe_unpermute_routing_map_T2048_E64
+    op_dir: moe_token_unpermute_with_routing_map
+    group: permute
+    soc: [a2a3, a5]
+    tokens: 2048
+    num_experts: 64
+    hidden: 4096
+
+  - id: gmm_v5_T8192_E256_groups
+    op_dir: grouped_matmul
+    aclnn_api: aclnnGroupedMatmulV5
+    group: gmm
+    soc: [a2a3, a5]
+    tokens: 8192
+    num_experts: 256
+    topk: 8
+    hidden: 4096
+    intermediate: 14336
+    dtype: bfloat16
+
+  - id: gmm_swiglu_quant_v2_nz_E64_T2048
+    op_dir: grouped_matmul_swiglu_quant_v2
+    group: gmm
+    soc: [a2a3, a5]
+    tokens: 2048
+    num_experts: 64
+    options: {weight_layout: NZ}
+
+  - id: moe_finalize_routing_v2_T2048
+    op_dir: moe_finalize_routing_v2
+    group: finalize
+    variant_id: FIN-V002
+    soc: [a2a3, a5]
+    tokens: 2048
+    hidden: 4096
+
+  - id: ffn_moe_T4096_E8_bf16
+    op_dir: ffn
+    aclnn_api: aclnnFFNV2
+    group: ffn
+    soc: [a2a3]
+    tokens: 4096
+    num_experts: 8
+    hidden: 4096
+    intermediate: 14336
+
+  - id: quant_gmm_dequant_E32_T1024
+    op_dir: quant_grouped_matmul_dequant
+    group: gmm
+    soc: [a2a3, a5]
+    tokens: 1024
+    num_experts: 32
+    options: {quant: int8}
+
+  - id: moe_re_routing_T1024_E32
+    op_dir: moe_re_routing
+    group: router
+    soc: [a2a3, a5]
+    tokens: 1024
+    num_experts: 32
+
+# ------------------------------------------------------------------------------
+T2:
+  - id: moe_gating_norm0_T512_E8
+    op_dir: moe_gating_top_k
+    matrix_axis: normType
+    matrix_value: 0
+    group: router
+    tokens: 512
+    num_experts: 8
+    topk: 2
+    options: {normType: 0}
+
+  - id: moe_gating_norm1_T512_E8
+    op_dir: moe_gating_top_k
+    matrix_axis: normType
+    matrix_value: 1
+    group: router
+    tokens: 512
+    num_experts: 8
+    topk: 2
+    options: {normType: 1}
+
+  - id: moe_gating_topk1_T512_E8
+    op_dir: moe_gating_top_k
+    matrix_axis: topk
+    matrix_value: 1
+    tokens: 512
+    num_experts: 8
+    topk: 1
+
+  - id: moe_gating_topk4_T512_E8
+    op_dir: moe_gating_top_k
+    matrix_axis: topk
+    matrix_value: 4
+    tokens: 512
+    num_experts: 8
+    topk: 4
+
+  - id: gmm_experts16_T1024
+    op_dir: grouped_matmul
+    matrix_axis: num_experts
+    matrix_value: 16
+    tokens: 1024
+    num_experts: 16
+
+  - id: gmm_experts64_T1024
+    op_dir: grouped_matmul
+    matrix_axis: num_experts
+    matrix_value: 64
+    tokens: 1024
+    num_experts: 64
+
+  - id: gmm_add_bias_E8_T512
+    op_dir: grouped_matmul_add
+    group: gmm
+    tokens: 512
+    num_experts: 8
+
+  - id: moe_init_routing_v2_T1024_E32
+    op_dir: moe_init_routing_v2
+    group: router
+    tokens: 1024
+    num_experts: 32
+
+  - id: moe_gating_topk_softmax_v2_T1024
+    op_dir: moe_gating_top_k_softmax_v2
+    group: router
+    tokens: 1024
+    num_experts: 32
+    topk: 4
+
+summary:
+  T0: 12
+  T1: 12
+  T2: 9
+  total: 33
+  excluded_mc2_ops: 39
+  review_checklist:
+    - Confirm aclnn API names per op README in clone
+    - EP variants (moe_*_with_ep) deferred to T2 extension
+    - mc2 matmul_all_reduce / moe_distribute_* stay out of this corpus

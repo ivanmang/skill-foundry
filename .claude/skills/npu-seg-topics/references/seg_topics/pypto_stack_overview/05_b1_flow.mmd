@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph Input["PyPTO"]
+        U["@pl.function"]
+    end
+    
+    subgraph Codegen["Codegen"]
+        C[".pto file"]
+    end
+    
+    subgraph PTOAS["ptoas"]
+        P["Passes"]
+    end
+    
+    subgraph Output["Output"]
+        O[".cpp"]
+    end
+    
+    Input -->|"Frontend<br/>Passes"| Codegen -->|"ptoas"| PTOAS --> Output

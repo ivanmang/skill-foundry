@@ -1,0 +1,36 @@
+%%{init: {'theme': 'base'}}%%
+flowchart TB
+    subgraph GLOBAL["Global Tensor (HBM)"]
+        A["A: 4096 x 4096<br/>B: 4096 x 4096"]
+    end
+    
+    subgraph SPLIT["Tile Split Strategy"]
+        B["Split M: 4096 → 32 × 128"]
+        C["Split N: 4096 → 64 × 64"]
+        D["Split K: 4096 → 64 × 64"]
+    end
+    
+    subgraph TILES["Tile Iteration"]
+        E["Outer Loop: 32 × 64 = 2048 tiles"]
+        F["Each tile: 128 × 64 output"]
+        G["K-reduction: 64 inner iterations"]
+    end
+    
+    subgraph LOCAL["Local Buffer Fit"]
+        H["L1: 512KB<br/>Tile A: 128×64 = 32KB<br/>Tile B: 64×64 = 16KB<br/>Tile C: 128×64 = 32KB"]
+    end
+    
+    A --> B
+    A --> C
+    A --> D
+    B --> E
+    C --> E
+    D --> G
+    E --> F
+    F --> H
+    G --> H
+    
+    style GLOBAL fill:#ffcdd2
+    style SPLIT fill:#fff9c4
+    style TILES fill:#c8e6c9
+    style LOCAL fill:#bbdefb

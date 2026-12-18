@@ -170,7 +170,7 @@ class FirstHeadingTest(unittest.TestCase):
 
     def test_control_chars_are_stripped_from_headings(self):
         with tempfile.TemporaryDirectory() as td:
-            p = _write(Path(td) / "b.md", "# Title\x08with\x0bcontrols\n")
+            p = _write(Path(td) / "b.md", "# Title\x01with\x7fcontrols\n")
             self.assertEqual(importer._first_heading(p), "Titlewithcontrols")
 
 

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "log_root": "${PTO_ISA_DIR}/logs",
+  "suite_glob": "run_*_logs",
+  "perf_tolerance_pct": 5,
+  "perf_abs_ticks": 2,
+  "provenance_repo": "${PTO_ISA_DIR}"
+}

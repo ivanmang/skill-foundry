@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph Input["User Code"]
+        U["@pl.function<br/>pl.load, pl.exp..."]
+    end
+    
+    subgraph Passes["Frontend Passes"]
+        P1[ParseSchedule]
+        P2[ConvertToSSA]
+        P3[OutlineIncoreScopes]
+        P4[ConvertTensorToTile]
+        P5[InferTileMemSpace]
+        P1 --> P2 --> P3 --> P4 --> P5
+    end
+    
+    subgraph Output["Codegen"]
+        O[".pto file<br/>(Level-2 IR)"]
+    end
+    
+    Input --> Passes --> Output

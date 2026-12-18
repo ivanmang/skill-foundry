@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph PyPTO["PyPTO Frontend"]
+        U[User Code<br/>@pl.function]
+        P1[Frontend Passes]
+        U --> P1
+    end
+    
+    subgraph IR["PTO IR"]
+        PTO[.pto file<br/>Level-2 IR]
+    end
+    
+    subgraph PTOAS["PTO-AS"]
+        PA[ptoas CLI]
+        P2[Backend Passes]
+        PA --> P2
+    end
+    
+    subgraph CPP["Output"]
+        C[.cpp file]
+        O[.o binary]
+    end
+    
+    subgraph ISA["PTO-ISA"]
+        LIB[C++ Library]
+    end
+    
+    P1 --> PTO
+    PTO --> PA
+    P2 --> C
+    C --> O
+    C -.->|calls| LIB

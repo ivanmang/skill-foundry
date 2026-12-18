@@ -1,0 +1,45 @@
+# Pass 8: LayoutInference
+============================================================
+
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(X_handle: T.handle, Y_handle: T.handle):
+        T.func_attr({"global_symbol": "softmax_kernel", "target": T.target({"arch": "sm_80", "host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "", "tag": ""}, "keys": ["cuda", "gpu"], "kind": "cuda", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32})})
+        X = T.match_buffer(X_handle, (128, 1024), "float16", strides=(1024, 1))
+        Y = T.match_buffer(Y_handle, (128, 1024), "float16", strides=(1024, 1))
+        with T.block("root"):
+            T.reads()
+            T.writes()
+            max_x = T.Buffer((1,), "float16", scope="local.fragment")
+            sum_exp_x = T.Buffer((1,), scope="local.fragment")
+            x = T.Buffer((1024,), "float16", scope="local.fragment")
+            exp_x = T.Buffer((1024,), scope="local.fragment")
+            y = T.Buffer((1024,), "float16", scope="local.fragment")
+            T.block_attr({"layout_map": {max_x: metadata["tl.Fragment"][0], sum_exp_x: metadata["tl.Fragment"][1], x: metadata["tl.Fragment"][2], exp_x: metadata["tl.Fragment"][3], y: metadata["tl.Fragment"][4]}})
+            bx = T.launch_thread("blockIdx.x", 128)
+            tx = T.launch_thread("threadIdx.x", 128)
+            ty = T.launch_thread("threadIdx.y", 1)
+            tz = T.launch_thread("threadIdx.z", 1)
+            with T.block("tilelang_root"):
+                T.reads(X[bx, 0], Y[bx, 0])
+                T.writes()
+                T.block_attr({"layout_map": {max_x: metadata["tl.Fragment"][0], sum_exp_x: metadata["tl.Fragment"][1], x: metadata["tl.Fragment"][2], exp_x: metadata["tl.Fragment"][3], y: metadata["tl.Fragment"][4]}})
+                x = T.alloc_buffer((1024,), "float16", data=x.data, scope="local.fragment")
+                y = T.alloc_buffer((1024,), "float16", data=y.data, scope="local.fragment")
+                max_x = T.alloc_buffer((1,), "float16", data=max_x.data, scope="local.fragment")
+                exp_x = T.alloc_buffer((1024,), data=exp_x.data, scope="local.fragment")
+                sum_exp_x = T.alloc_buffer((1,), data=sum_exp_x.data, scope="local.fragment")
+                T.copy(T.region(X[bx, 0], 1, 1, 1024), T.region(x[0], 2, 1024))
+                T.reduce(x[0:1024], max_x[0], "max", 0, T.bool(True))
+                for j in T.parallel(1024, annotations={"parallel_loop_layout": metadata["tl.Fragment"][2]}):
+                    exp_x[j] = T.exp2(T.Cast("float32", x[j]) * T.float32(1.44269504) - T.Cast("float32", max_x[0]) * T.float32(1.44269504))
+                T.reduce(exp_x[0:1024], sum_exp_x[0], "sum", 0, T.bool(True))
+                for j in T.parallel(1024, annotations={"parallel_loop_layout": metadata["tl.Fragment"][3]}):
+                    y[j] = T.Cast("float16", exp_x[j] / sum_exp_x[0])
+                T.copy(T.region(y[0], 1, 1024), T.region(Y[bx, 0], 2, 1, 1024))
+
+# Metadata omitted. Use show_meta=True in script() method to show it.

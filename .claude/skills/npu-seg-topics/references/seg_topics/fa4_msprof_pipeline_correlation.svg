@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="680" viewBox="0 0 1920 680">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#333"/></marker><marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c1121f"/></marker><marker id="arrData" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1d4ed8"/></marker></defs>
+<text x="20" y="30" font-family="Arial" font-size="18" font-weight="bold">FA4 A5 qkPreload=2: QK data and skip-control latency</text>
+<text x="20" y="52" font-family="Arial" font-size="12" fill="#555">Blue arrows are QK data dependencies from AIC FIX to AIV V softmax (no GU on skipped tiles). Red arrows are forward-only skip-control dependencies. PV1/PV2 are shown skipped: no FIX and no vector GU compute.</text>
+<line x1="195.0" y1="62" x2="195.0" y2="500" stroke="#eee"/>
+<text x="197.0" y="70" font-family="Arial" font-size="10" fill="#777">1us</text>
+<line x1="311.0" y1="62" x2="311.0" y2="500" stroke="#eee"/>
+<text x="313.0" y="70" font-family="Arial" font-size="10" fill="#777">2us</text>
+<line x1="426.9" y1="62" x2="426.9" y2="500" stroke="#eee"/>
+<text x="428.9" y="70" font-family="Arial" font-size="10" fill="#777">3us</text>
+<line x1="542.9" y1="62" x2="542.9" y2="500" stroke="#eee"/>
+<text x="544.9" y="70" font-family="Arial" font-size="10" fill="#777">4us</text>
+<line x1="658.9" y1="62" x2="658.9" y2="500" stroke="#eee"/>
+<text x="660.9" y="70" font-family="Arial" font-size="10" fill="#777">5us</text>
+<line x1="774.9" y1="62" x2="774.9" y2="500" stroke="#eee"/>
+<text x="776.9" y="70" font-family="Arial" font-size="10" fill="#777">6us</text>
+<line x1="890.8" y1="62" x2="890.8" y2="500" stroke="#eee"/>
+<text x="892.8" y="70" font-family="Arial" font-size="10" fill="#777">7us</text>
+<line x1="1006.8" y1="62" x2="1006.8" y2="500" stroke="#eee"/>
+<text x="1008.8" y="70" font-family="Arial" font-size="10" fill="#777">8us</text>
+<line x1="1122.8" y1="62" x2="1122.8" y2="500" stroke="#eee"/>
+<text x="1124.8" y="70" font-family="Arial" font-size="10" fill="#777">9us</text>
+<line x1="1238.8" y1="62" x2="1238.8" y2="500" stroke="#eee"/>
+<text x="1240.8" y="70" font-family="Arial" font-size="10" fill="#777">10us</text>
+<line x1="1354.7" y1="62" x2="1354.7" y2="500" stroke="#eee"/>
+<text x="1356.7" y="70" font-family="Arial" font-size="10" fill="#777">11us</text>
+<line x1="1470.7" y1="62" x2="1470.7" y2="500" stroke="#eee"/>
+<text x="1472.7" y="70" font-family="Arial" font-size="10" fill="#777">12us</text>
+<line x1="1586.7" y1="62" x2="1586.7" y2="500" stroke="#eee"/>
+<text x="1588.7" y="70" font-family="Arial" font-size="10" fill="#777">13us</text>
+<line x1="1702.6" y1="62" x2="1702.6" y2="500" stroke="#eee"/>
+<text x="1704.6" y="70" font-family="Arial" font-size="10" fill="#777">14us</text>
+<line x1="1818.6" y1="62" x2="1818.6" y2="500" stroke="#eee"/>
+<text x="1820.6" y="70" font-family="Arial" font-size="10" fill="#777">15us</text>
+<text x="20" y="99" font-family="Arial" font-size="13" fill="#222">AIC SU ctrl</text>
+<line x1="195" y1="104" x2="1875" y2="104" stroke="#f4f4f4"/>
+<text x="20" y="147" font-family="Arial" font-size="13" fill="#222">AIC MTE2</text>
+<line x1="195" y1="152" x2="1875" y2="152" stroke="#f4f4f4"/>
+<text x="20" y="195" font-family="Arial" font-size="13" fill="#222">AIC M (CUBE)</text>
+<line x1="195" y1="200" x2="1875" y2="200" stroke="#f4f4f4"/>
+<text x="20" y="243" font-family="Arial" font-size="13" fill="#222">AIC FIX / L0C2UB</text>
+<line x1="195" y1="248" x2="1875" y2="248" stroke="#f4f4f4"/>
+<text x="20" y="291" font-family="Arial" font-size="13" fill="#222">AIV SU/TPOP</text>
+<line x1="195" y1="296" x2="1875" y2="296" stroke="#f4f4f4"/>
+<text x="20" y="339" font-family="Arial" font-size="13" fill="#222">AIV V softmax (no GU on skipped tiles)</text>
+<line x1="195" y1="344" x2="1875" y2="344" stroke="#f4f4f4"/>
+<text x="20" y="387" font-family="Arial" font-size="13" fill="#222">AIV MTE3</text>
+<line x1="195" y1="392" x2="1875" y2="392" stroke="#f4f4f4"/>
+<rect x="229.8" y="138.0" width="69.6" height="20" fill="#219ebc" opacity="0.88" rx="4"><title>QK0 ld</title></rect>
+<text x="233.8" y="152.0" font-family="Arial" font-size="10" fill="white">QK0 ld</text>
+<rect x="299.4" y="186.0" width="324.7" height="20" fill="#ffb703" opacity="0.88" rx="4"><title>QK0 M</title></rect>
+<text x="303.4" y="200.0" font-family="Arial" font-size="10" fill="white">QK0 M</text>
+<rect x="624.1" y="234.0" width="40.6" height="20" fill="#fb8500" opacity="0.88" rx="4"><title>QK0 FIX: data for P0</title></rect>
+<rect x="658.9" y="282.0" width="13.9" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP QK0</title></rect>
+<rect x="672.8" y="330.0" width="84.7" height="20" fill="#90be6d" opacity="0.88" rx="4"><title>P0 softmax</title></rect>
+<text x="676.8" y="344.0" font-family="Arial" font-size="10" fill="white">P0 softmax</text>
+<rect x="757.5" y="378.0" width="23.2" height="20" fill="#577590" opacity="0.88" rx="4"><title>push P0/P0ctrl</title></rect>
+<rect x="322.6" y="138.0" width="69.6" height="20" fill="#219ebc" opacity="0.88" rx="4"><title>QK1 ld</title></rect>
+<text x="326.6" y="152.0" font-family="Arial" font-size="10" fill="white">QK1 ld</text>
+<rect x="392.2" y="186.0" width="371.1" height="20" fill="#ffb703" opacity="0.88" rx="4"><title>QK1 M</title></rect>
+<text x="396.2" y="200.0" font-family="Arial" font-size="10" fill="white">QK1 M</text>
+<rect x="763.3" y="234.0" width="32.5" height="20" fill="#fb8500" opacity="0.88" rx="4"><title>QK1 FIX: data for P1</title></rect>
+<rect x="786.5" y="282.0" width="13.9" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP QK1</title></rect>
+<rect x="800.4" y="330.0" width="84.7" height="20" fill="#90be6d" opacity="0.88" rx="4"><title>P1 softmax</title></rect>
+<text x="804.4" y="344.0" font-family="Arial" font-size="10" fill="white">P1 softmax</text>
+<rect x="885.0" y="378.0" width="23.2" height="20" fill="#577590" opacity="0.88" rx="4"><title>push P1/P1ctrl</title></rect>
+<rect x="426.9" y="138.0" width="92.8" height="20" fill="#219ebc" opacity="0.88" rx="4"><title>QK2 ld</title></rect>
+<text x="430.9" y="152.0" font-family="Arial" font-size="10" fill="white">QK2 ld</text>
+<rect x="519.7" y="186.0" width="324.7" height="20" fill="#ffb703" opacity="0.88" rx="4"><title>QK2 M</title></rect>
+<text x="523.7" y="200.0" font-family="Arial" font-size="10" fill="white">QK2 M</text>
+<rect x="844.4" y="234.0" width="30.2" height="20" fill="#fb8500" opacity="0.88" rx="4"><title>QK2 FIX: data for P2</title></rect>
+<rect x="865.3" y="282.0" width="16.2" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP QK2</title></rect>
+<rect x="881.6" y="330.0" width="84.7" height="20" fill="#90be6d" opacity="0.88" rx="4"><title>P2 softmax</title></rect>
+<text x="885.6" y="344.0" font-family="Arial" font-size="10" fill="white">P2 softmax</text>
+<rect x="966.2" y="378.0" width="23.2" height="20" fill="#577590" opacity="0.88" rx="4"><title>push P2/P2ctrl</title></rect>
+<rect x="682.1" y="138.0" width="162.4" height="20" fill="#219ebc" opacity="0.88" rx="4"><title>QK3 ld</title></rect>
+<text x="686.1" y="152.0" font-family="Arial" font-size="10" fill="white">QK3 ld</text>
+<rect x="844.4" y="186.0" width="174.0" height="20" fill="#ffb703" opacity="0.88" rx="4"><title>QK3 M</title></rect>
+<text x="848.4" y="200.0" font-family="Arial" font-size="10" fill="white">QK3 M</text>
+<rect x="1018.4" y="234.0" width="30.2" height="20" fill="#fb8500" opacity="0.88" rx="4"><title>QK3 FIX: data for P3</title></rect>
+<rect x="1039.3" y="282.0" width="16.2" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP QK3</title></rect>
+<rect x="1055.5" y="330.0" width="84.7" height="20" fill="#90be6d" opacity="0.88" rx="4"><title>P3 softmax</title></rect>
+<text x="1059.5" y="344.0" font-family="Arial" font-size="10" fill="white">P3 softmax</text>
+<rect x="1140.2" y="378.0" width="23.2" height="20" fill="#577590" opacity="0.88" rx="4"><title>push P3/P3ctrl</title></rect>
+<rect x="867.6" y="138.0" width="150.8" height="20" fill="#219ebc" opacity="0.88" rx="4"><title>QK4 ld</title></rect>
+<text x="871.6" y="152.0" font-family="Arial" font-size="10" fill="white">QK4 ld</text>
+<rect x="1018.4" y="186.0" width="174.0" height="20" fill="#ffb703" opacity="0.88" rx="4"><title>QK4 M</title></rect>
+<text x="1022.4" y="200.0" font-family="Arial" font-size="10" fill="white">QK4 M</text>
+<rect x="1192.4" y="234.0" width="30.2" height="20" fill="#fb8500" opacity="0.88" rx="4"><title>QK4 FIX: data for P4</title></rect>
+<rect x="1213.2" y="282.0" width="16.2" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP QK4</title></rect>
+<rect x="1229.5" y="330.0" width="84.7" height="20" fill="#90be6d" opacity="0.88" rx="4"><title>P4 softmax</title></rect>
+<text x="1233.5" y="344.0" font-family="Arial" font-size="10" fill="white">P4 softmax</text>
+<rect x="1314.1" y="378.0" width="23.2" height="20" fill="#577590" opacity="0.88" rx="4"><title>push P4/P4ctrl</title></rect>
+<rect x="1041.6" y="138.0" width="150.8" height="20" fill="#219ebc" opacity="0.88" rx="4"><title>QK5 ld</title></rect>
+<text x="1045.6" y="152.0" font-family="Arial" font-size="10" fill="white">QK5 ld</text>
+<rect x="1192.4" y="186.0" width="174.0" height="20" fill="#ffb703" opacity="0.88" rx="4"><title>QK5 M</title></rect>
+<text x="1196.4" y="200.0" font-family="Arial" font-size="10" fill="white">QK5 M</text>
+<rect x="1366.3" y="234.0" width="30.2" height="20" fill="#fb8500" opacity="0.88" rx="4"><title>QK5 FIX: data for P5</title></rect>
+<rect x="1387.2" y="282.0" width="16.2" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP QK5</title></rect>
+<rect x="1403.4" y="330.0" width="84.7" height="20" fill="#90be6d" opacity="0.88" rx="4"><title>P5 softmax</title></rect>
+<text x="1407.4" y="344.0" font-family="Arial" font-size="10" fill="white">P5 softmax</text>
+<rect x="1488.1" y="378.0" width="23.2" height="20" fill="#577590" opacity="0.88" rx="4"><title>push P5/P5ctrl</title></rect>
+<rect x="664.7" y="90.0" width="15.1" height="20" fill="#c77dff" opacity="0.88" rx="4"><title>PV0 fixed ctrl</title></rect>
+<rect x="676.3" y="138.0" width="69.6" height="20" fill="#8ecae6" opacity="0.88" rx="4"><title>V0 ld</title></rect>
+<text x="680.3" y="152.0" font-family="Arial" font-size="10" fill="white">V0 ld</text>
+<rect x="745.9" y="186.0" width="92.8" height="20" fill="#f77f00" opacity="0.88" rx="4"><title>PV0 fixed Init</title></rect>
+<text x="749.9" y="200.0" font-family="Arial" font-size="10" fill="white">PV0 fixed Init</text>
+<rect x="838.6" y="234.0" width="34.8" height="20" fill="#d62828" opacity="0.88" rx="4"><title>PV0 FIX -> runningO</title></rect>
+<rect x="873.4" y="282.0" width="23.2" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP PV0 sync</title></rect>
+<rect x="908.2" y="90.0" width="23.2" height="20" fill="#c77dff" opacity="0.88" rx="4"><title>P1ctrl skip</title></rect>
+<rect x="931.4" y="138.0" width="69.6" height="20" fill="#8ecae6" opacity="0.88" rx="4"><title>V1 ld</title></rect>
+<text x="935.4" y="152.0" font-family="Arial" font-size="10" fill="white">V1 ld</text>
+<rect x="1001.0" y="186.0" width="92.8" height="20" fill="#9d4edd" opacity="0.88" rx="4"><title>PV1 skip: pend Init</title></rect>
+<text x="1005.0" y="200.0" font-family="Arial" font-size="10" fill="white">PV1 skip: pend Init</text>
+<rect x="1093.8" y="234.0" width="29.0" height="20" fill="#adb5bd" opacity="0.88" rx="4"><title>no FIX / no GU</title></rect>
+<rect x="1122.8" y="282.0" width="17.4" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP PV1 sync only</title></rect>
+<rect x="989.4" y="90.0" width="23.2" height="20" fill="#c77dff" opacity="0.88" rx="4"><title>P2ctrl skip</title></rect>
+<rect x="1244.5" y="138.0" width="69.6" height="20" fill="#8ecae6" opacity="0.88" rx="4"><title>V2 ld</title></rect>
+<text x="1248.5" y="152.0" font-family="Arial" font-size="10" fill="white">V2 ld</text>
+<rect x="1314.1" y="186.0" width="92.8" height="20" fill="#9d4edd" opacity="0.88" rx="4"><title>PV2 skip: pend Acc</title></rect>
+<text x="1318.1" y="200.0" font-family="Arial" font-size="10" fill="white">PV2 skip: pend Acc</text>
+<rect x="1406.9" y="234.0" width="29.0" height="20" fill="#adb5bd" opacity="0.88" rx="4"><title>no FIX / no GU</title></rect>
+<rect x="1435.9" y="282.0" width="17.4" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP PV2 sync only</title></rect>
+<rect x="1163.4" y="90.0" width="23.2" height="20" fill="#c1121f" opacity="0.88" rx="4"><title>P3ctrl non-skip</title></rect>
+<rect x="1430.1" y="138.0" width="69.6" height="20" fill="#8ecae6" opacity="0.88" rx="4"><title>V3 ld</title></rect>
+<text x="1434.1" y="152.0" font-family="Arial" font-size="10" fill="white">V3 ld</text>
+<rect x="1499.7" y="186.0" width="92.8" height="20" fill="#d95d39" opacity="0.88" rx="4"><title>PV3 transition: curr Init</title></rect>
+<text x="1503.7" y="200.0" font-family="Arial" font-size="10" fill="white">PV3 transition: curr Init</text>
+<rect x="1592.5" y="234.0" width="58.0" height="20" fill="#d62828" opacity="0.88" rx="4"><title>PV3 FIX: flush pend+curr</title></rect>
+<text x="1596.5" y="248.0" font-family="Arial" font-size="10" fill="white">PV3 FIX: flush pend+curr</text>
+<rect x="1650.5" y="282.0" width="23.2" height="20" fill="#b56576" opacity="0.88" rx="4"><title>TPOP PV3</title></rect>
+<line x1="661.2" y1="244.0" x2="675.1" y2="340.0" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrData)"/>
+<text x="671.2" y="288.0" font-family="Arial" font-size="10" fill="#1d4ed8">QK0 data</text>
+<line x1="792.3" y1="244.0" x2="802.7" y2="340.0" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrData)"/>
+<text x="800.5" y="288.0" font-family="Arial" font-size="10" fill="#1d4ed8">QK1 data</text>
+<line x1="871.1" y1="244.0" x2="883.9" y2="340.0" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrData)"/>
+<text x="880.5" y="288.0" font-family="Arial" font-size="10" fill="#1d4ed8">QK2 data</text>
+<line x1="1045.1" y1="244.0" x2="1057.8" y2="340.0" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrData)"/>
+<text x="1054.5" y="288.0" font-family="Arial" font-size="10" fill="#1d4ed8">QK3 data</text>
+<line x1="1219.0" y1="244.0" x2="1231.8" y2="340.0" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrData)"/>
+<text x="1228.4" y="288.0" font-family="Arial" font-size="10" fill="#1d4ed8">QK4 data</text>
+<line x1="1393.0" y1="244.0" x2="1405.7" y2="340.0" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrData)"/>
+<text x="1402.4" y="288.0" font-family="Arial" font-size="10" fill="#1d4ed8">QK5 data</text>
+<line x1="904.8" y1="388.0" x2="1001.0" y2="196.0" stroke="#c1121f" stroke-width="1.4" marker-end="url(#arr2)"/>
+<text x="955.9" y="288.0" font-family="Arial" font-size="10" fill="#c1121f">P1ctrl skip -> PV1 pend/no FIX</text>
+<line x1="985.9" y1="388.0" x2="1314.1" y2="196.0" stroke="#c1121f" stroke-width="1.4" marker-end="url(#arr2)"/>
+<text x="1153.0" y="288.0" font-family="Arial" font-size="10" fill="#c1121f">P2ctrl skip -> PV2 Acc/no FIX</text>
+<line x1="1159.9" y1="388.0" x2="1592.5" y2="244.0" stroke="#c1121f" stroke-width="1.4" marker-end="url(#arr2)"/>
+<text x="1379.2" y="312.0" font-family="Arial" font-size="10" fill="#c1121f">P3ctrl non-skip -> PV3 flush</text>
+<line x1="870.0" y1="244.0" x2="881.6" y2="292.0" stroke="#333" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="878.8" y="264.0" font-family="Arial" font-size="10" fill="#333">PV0 ready sync</text>
+<line x1="1117.0" y1="244.0" x2="1128.6" y2="292.0" stroke="#333" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="1125.8" y="264.0" font-family="Arial" font-size="10" fill="#333">PV1 sync only</text>
+<line x1="1430.1" y1="244.0" x2="1445.2" y2="292.0" stroke="#333" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="1440.6" y="264.0" font-family="Arial" font-size="10" fill="#333">PV2 sync only</text>
+<line x1="985.9" y1="515" x2="1435.9" y2="515" stroke="#c1121f" stroke-width="3"/>
+<line x1="985.9" y1="508" x2="985.9" y2="522" stroke="#c1121f" stroke-width="2"/>
+<line x1="1435.9" y1="508" x2="1435.9" y2="522" stroke="#c1121f" stroke-width="2"/>
+<text x="990.9" y="505" font-family="Arial" font-size="12" fill="#c1121f">P2ctrl latency budget: decide PV2 pend-Acc/no-FIX before result handling</text>
+<line x1="1159.9" y1="545" x2="1650.5" y2="545" stroke="#c1121f" stroke-width="3"/>
+<line x1="1159.9" y1="538" x2="1159.9" y2="552" stroke="#c1121f" stroke-width="2"/>
+<line x1="1650.5" y1="538" x2="1650.5" y2="552" stroke="#c1121f" stroke-width="2"/>
+<text x="1164.9" y="535" font-family="Arial" font-size="12" fill="#c1121f">P3ctrl transition budget: non-skip ctrl must arrive before PV3 FIX flushes pending PV1/PV2</text>
+<line x1="1018.4" y1="575" x2="1192.4" y2="575" stroke="#6a4c93" stroke-width="3"/>
+<line x1="1018.4" y1="568" x2="1018.4" y2="582" stroke="#6a4c93" stroke-width="2"/>
+<line x1="1192.4" y1="568" x2="1192.4" y2="582" stroke="#6a4c93" stroke-width="2"/>
+<text x="1023.4" y="565" font-family="Arial" font-size="12" fill="#6a4c93">Practical budget is roughly one QK(i+3) wave in the steady pipeline</text>
+<text x="195" y="610" font-family="Arial" font-size="12" fill="#333">AIC FIX first pushes QK0/QK1/QK2 for P0/P1/P2 softmax; data arrows terminate on AIV V, not TPOP.</text>
+<text x="195" y="628" font-family="Arial" font-size="12" fill="#333">TPOP is shown as handshake only; it is not the compute consumer of QK data.</text>
+<text x="195" y="646" font-family="Arial" font-size="12" fill="#333">In the skip case, PV1/PV2 have no FIX/L0C2UB tpush and no vector GU compute, only sync/credit bookkeeping.</text>
+<text x="195" y="664" font-family="Arial" font-size="12" fill="#333">The transition example is PV3: a non-skip ctrl causes current PV plus pending PV flush to vector for GU.</text>
+</svg>

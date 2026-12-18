@@ -1,0 +1,32 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8eaf6', 'lineColor': '#3f51b5'}}}%%
+flowchart LR
+    subgraph INPUT["User Input"]
+        A["Tensor Operation<br/>C = MatMul(A, B) + D"]
+    end
+    
+    subgraph SCHEDULE["Schedule Hints"]
+        B1["pl.split(M, 128)<br/>Split M dim into tiles"]
+        B2["pl.split(N, 64)<br/>Split N dim into tiles"]
+        B3["pl.parallel(block_idx)<br/>Mark parallel loop"]
+        B4["pl.reorder(m, n, k)<br/>Loop order for locality"]
+    end
+    
+    subgraph TILE_IR["Tile Schedule IR"]
+        C1["TileLoop: M/128 iterations"]
+        C2["TileLoop: N/64 iterations"]
+        C3["TileCompute: 128x64 tile"]
+        C4["Dependency: no cross-tile deps"]
+    end
+    
+    A --> B1
+    A --> B2
+    A --> B3
+    A --> B4
+    B1 --> C1
+    B2 --> C2
+    B3 --> C4
+    B4 --> C3
+    
+    style INPUT fill:#e3f2fd
+    style SCHEDULE fill:#fff3e0
+    style TILE_IR fill:#e8f5e9

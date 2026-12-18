@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-07-28T08:13:18+00:00",
+  "provenance": {
+    "log_root": "$HOME/pto-isa/logs",
+    "repo": "$HOME/pto-isa",
+    "sha": "8766abc0",
+    "suite_glob": "run_*_logs"
+  },
+  "suites": {},
+  "totals": {
+    "fail": 0,
+    "pass": 0,
+    "total": 0,
+    "unknown": 0
+  },
+  "version": 1
+}

@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph Memory["Memory Hierarchy"]
+        DDR[DDR/GM]
+        L1[L1 512KB]
+        UB[UB 192KB]
+        L0[L0A/B/C]
+    end
+    
+    subgraph Units["Execution Units"]
+        Cube[Cube Unit<br/>matmul]
+        Vector[Vector Unit<br/>exp, add...]
+    end
+    
+    DDR -->|TLOAD| L1
+    L1 -->|move| UB
+    L1 -->|move| L0
+    UB -->|TSTORE| DDR
+    
+    L0 --- Cube
+    UB --- Vector
+    
+    Cube -->|TPUSH| Vector
+    Vector -->|TPOP| Cube

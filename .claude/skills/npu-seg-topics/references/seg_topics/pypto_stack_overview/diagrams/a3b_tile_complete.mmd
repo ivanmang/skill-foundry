@@ -1,0 +1,32 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+    subgraph tensor["<b>DDR Tensor A [[256, 256], FP32]</b>"]
+        direction TB
+        subgraph grid["2D Grid View"]
+            direction LR
+            g1["row 0<br/>···"]
+            g2["row 64<br/>cols 0-127 | <b>TILE [64,64]</b> | cols 192-255"]
+            g3["row 128<br/>···"]
+            g4["row 256<br/>···"]
+        end
+    end
+    
+    subgraph load["<b>pl.load(A, [64, 128], [64, 64])</b>"]
+        p1["<b>offset</b> = [64, 128]<br/>Start: row 64, col 128"]
+        p2["<b>size</b> = [64, 64]<br/>64 rows × 64 cols"]
+        p3["<b>target_memory</b><br/>Vec (default) or Mat"]
+    end
+    
+    subgraph stride["<b>Stride Calculation</b>"]
+        s1["Tensor shape [256, 256]<br/>→ row_stride = 256 elements"]
+        s2["Start addr = base + (64×256 + 128) × 4<br/>= base + 66,048 bytes"]
+        s3["Per-row jump = 256 × 4 = 1,024 bytes<br/>(not 64 × 4 = 256 bytes!)"]
+    end
+    
+    tensor --> load
+    load --> stride
+    
+    style g2 fill:#4a90d9,color:#fff
+    style p1 fill:#e8f4fd
+    style p2 fill:#e8f4fd
+    style s3 fill:#fff3cd,stroke:#ffc107

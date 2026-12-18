@@ -1,0 +1,13 @@
+# fast executable
+operator_div             max_ulp=2 mean_ulp=0.297831
+__fdividef               max_ulp=2 mean_ulp=0.297831
+__fdiv_rn                max_ulp=0 mean_ulp=0.000000
+explicit_rcp_mul         max_ulp=2 mean_ulp=0.297831
+refined_rcp              max_ulp=0 mean_ulp=0.000000
+
+# ieee executable
+operator_div             max_ulp=0 mean_ulp=0.000000
+__fdividef               max_ulp=2 mean_ulp=0.297831
+__fdiv_rn                max_ulp=0 mean_ulp=0.000000
+explicit_rcp_mul         max_ulp=2 mean_ulp=0.297831
+refined_rcp              max_ulp=0 mean_ulp=0.000000

@@ -1,0 +1,293 @@
+{
+  "baseline_date": "2026-07-28",
+  "corpus": "ptovmi",
+  "generated_at": "2026-07-28T08:06:39+00:00",
+  "kind": "baseline",
+  "provenance": {
+    "log_root": "$HOME/pto-vmi/logs",
+    "repo": "$HOME/pto-vmi",
+    "sha": "33edae6",
+    "suite_glob": "run_*_logs"
+  },
+  "suites": {
+    "run_cce_part1_logs": {
+      "cases": {
+        "B2ToB1CastKernel.case1_half_Rows_1_Cols_64_int8": {
+          "status": "PASS",
+          "vf_ticks": 54
+        },
+        "B2ToB1CastKernel.case2_half_Rows_2_Cols_32_int8": {
+          "status": "PASS",
+          "vf_ticks": 58
+        },
+        "B2ToB4CastKernel.case3_bf16_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 53
+        },
+        "B4ToB1CastKernel.case1_float_int8_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 119
+        },
+        "B4ToB1CastKernel.case2_float_int8_Rows_2_Cols_32": {
+          "status": "PASS",
+          "vf_ticks": 61
+        },
+        "B4ToB1Uint8CastKernel.case1_float_Rows_1_Cols_64_uint8": {
+          "status": "PASS",
+          "vf_ticks": 119
+        },
+        "B4ToB1Uint8CastKernel.case2_float_Rows_2_Cols_32_uint8": {
+          "status": "PASS",
+          "vf_ticks": 61
+        },
+        "B4ToB2CastKernel.case1_float_half_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 115
+        },
+        "B4ToB2CastKernel.case2_float_half_Rows_2_Cols_48": {
+          "status": "PASS",
+          "vf_ticks": 75
+        },
+        "B4ToB2CastKernel.case3_float_bf16_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 53
+        },
+        "B4ToB2IntCastKernel.case1_float_Rows_1_Cols_64_int32": {
+          "status": "PASS",
+          "vf_ticks": 116
+        },
+        "B4ToB2IntCastKernel.case2_float_Rows_2_Cols_48_int32": {
+          "status": "PASS",
+          "vf_ticks": 76
+        },
+        "B4ToB2IntCastKernel.case3_float_Rows_1_Cols_64_int16": {
+          "status": "PASS",
+          "vf_ticks": 54
+        },
+        "BlkScaleMulKernel.case1_half_Rows_1_Cols_128": {
+          "status": "PASS",
+          "vf_ticks": 54
+        },
+        "BlkScaleMulKernel.case2_half_Rows_2_Cols_128": {
+          "status": "PASS",
+          "vf_ticks": 56
+        },
+        "BlockEpilogueQuantVfKernel.case1_float_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 52
+        },
+        "BlockEpilogueQuantVfKernel.case2_float_Rows_2_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 54
+        },
+        "BlockPrologueCastVfKernel.case1_uint32_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 53
+        },
+        "BrcAddKernel.case1_float_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 53
+        },
+        "BrcAddKernel.case2_float_Rows_2_Cols_48": {
+          "status": "PASS",
+          "vf_ticks": 54
+        },
+        "BroadcastDuplicateKernel.case1_float_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 117
+        },
+        "BroadcastDuplicateKernel.case2_float_Rows_2_Cols_48": {
+          "status": "PASS",
+          "vf_ticks": 77
+        },
+        "BroadcastDuplicateKernel.case3_half_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 61
+        },
+        "BucketizeStoreTensorVfKernel.case1_float_1x64_INTLV_B32": {
+          "status": "PASS",
+          "vf_ticks": 112
+        },
+        "BucketizeStoreTensorVfKernel.case2_half_1x128_INTLV_B16": {
+          "status": "PASS",
+          "vf_ticks": 51
+        },
+        "BucketizeStoreTensorVfKernel.case3_uint8_1x256_INTLV_B8": {
+          "status": "PASS",
+          "vf_ticks": 51
+        },
+        "ConfusionSoftmaxGradArV2Kernel.case1_float_N_64": {
+          "status": "PASS",
+          "vf_ticks": 106
+        },
+        "DropmaskVfKernel.case1_uint32_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 116
+        },
+        "DynamicBlockMxQuantGatherVfKernel.case1_float_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 62
+        },
+        "DynamicMxQuantTailUnalignStoreVfKernel.case1_float_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 118
+        },
+        "DynamicMxQuantTailUnalignStoreVfKernel.case2_float_Rows_2_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 71
+        },
+        "DynamicMxQuantVfKernel.case1_uint32_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 121
+        },
+        "DynamicMxQuantXorVfKernel.case1_float_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 120
+        },
+        "EuclideanNormVfKernel.case1_float_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 156
+        },
+        "FP16ConvertKernel.case1_half_Rows_1": {
+          "status": "PASS",
+          "vf_ticks": 120
+        },
+        "FP16ConvertKernel.case2_half_Rows_2": {
+          "status": "PASS",
+          "vf_ticks": 77
+        },
+        "FlatQuantExpMaxDintlvB16VfKernel.case1_half_1x256_DINTLV_B16": {
+          "status": "PASS",
+          "vf_ticks": 69
+        },
+        "GeluDynamicQuantKernel.case1_float_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 106
+        },
+        "GeluDynamicQuantKernel.case2_float_Rows_1_Cols_32": {
+          "status": "PASS",
+          "vf_ticks": 107
+        },
+        "GeluDynamicQuantWorkspaceKernel.case1_float_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 74
+        },
+        "GeluDynamicQuantWorkspaceKernel.case2_float_Cols_48": {
+          "status": "PASS",
+          "vf_ticks": 75
+        },
+        "GroupNormSwishGradUnalignVfKernel.case1_float_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 118
+        },
+        "GroupNormSwishGradUnalignVfKernel.case2_float_Rows_2_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 73
+        },
+        "IndexStatisticInt32VfKernel.case1_N_64": {
+          "status": "PASS",
+          "vf_ticks": 130
+        },
+        "clippedSwigluKernel.case5_half_interleaved_Rows_1_Cols_64": {
+          "status": "FAIL (exit=1)",
+          "vf_ticks": 108
+        },
+        "clippedSwigluKernel.case6_half_interleaved_Rows_1_Cols_128": {
+          "status": "FAIL (exit=1)",
+          "vf_ticks": 114
+        },
+        "confusionSoftmaxGradArKernel.case1_half_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 91
+        },
+        "confusionSoftmaxGradArKernel.case2_half_Rows_2_Cols_48": {
+          "status": "PASS",
+          "vf_ticks": 93
+        },
+        "confusionSoftmaxGradArKernel.case3_half_Rows_1_Cols_128": {
+          "status": "PASS",
+          "vf_ticks": 99
+        },
+        "confusionSoftmaxGradArKernel.case4_float_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 84
+        },
+        "confusionSoftmaxGradArKernel.case5_float_Rows_2_Cols_48": {
+          "status": "PASS",
+          "vf_ticks": 86
+        },
+        "confusionSoftmaxGradArKernel.case6_float_Rows_1_Cols_128": {
+          "status": "PASS",
+          "vf_ticks": 91
+        },
+        "confusionSoftmaxGradArKernel.case7_float_Rows_2_Cols_96": {
+          "status": "PASS",
+          "vf_ticks": 95
+        }
+      },
+      "totals": {
+        "fail": 2,
+        "pass": 51,
+        "total": 53,
+        "unknown": 0
+      }
+    },
+    "run_cce_part2_logs": {
+      "cases": {
+        "Fa2VsstbNzStoreKernel.case1_float_256x64_nz": {
+          "status": "PASS",
+          "vf_ticks": 1035
+        },
+        "MulsBlkKernel.case1_half_Rows_1_Cols_128": {
+          "status": "PASS",
+          "vf_ticks": 50
+        },
+        "ScatterNdAddUniqueIdVfKernel.case1_float_N_64": {
+          "status": "PASS",
+          "vf_ticks": 117
+        },
+        "SigmoidHalfKernel.case1_half_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 90
+        },
+        "SparseSliceVfKernel.case1_float_N_64": {
+          "status": "PASS",
+          "vf_ticks": 136
+        },
+        "StoreMxFp8ScaleKernel.case1_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 117
+        },
+        "SwiGluGradGatherVfKernel.case1_float_gather_64": {
+          "status": "PASS",
+          "vf_ticks": 73
+        },
+        "SwishHalfKernel.case1_half_Rows_1_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 94
+        },
+        "TGatherB32EqKernel.case1_u32_1x64": {
+          "status": "PASS",
+          "vf_ticks": 576
+        },
+        "VectorUnaryCceKernel.case1_float_Cols_64": {
+          "status": "PASS",
+          "vf_ticks": 125
+        }
+      },
+      "totals": {
+        "fail": 0,
+        "pass": 10,
+        "total": 10,
+        "unknown": 0
+      }
+    }
+  },
+  "totals": {
+    "fail": 2,
+    "pass": 61,
+    "total": 63,
+    "unknown": 0
+  },
+  "version": 1
+}
