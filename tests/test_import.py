@@ -40,6 +40,7 @@ def _candidate(
     category: str = "cat",
     files: list[str] | None = None,
     entry_file: str = "",
+    sc_ack: str = "",
 ) -> importer.Candidate:
     return importer.Candidate(
         name=name,
@@ -48,6 +49,7 @@ def _candidate(
         entry=(name == "entry"),
         files=files or [],
         entry_file=entry_file,
+        sc_ack=sc_ack,
     )
 
 
@@ -122,6 +124,15 @@ class ResolveIncludeTest(unittest.TestCase):
     def test_build_artifacts_are_skipped(self):
         _write(self.root / "a/__pycache__/x.pyc", "")
         _write(self.root / "a/.gitignore", "")
+        rels = importer.resolve_includes(self.root, ["a/"])
+        self.assertEqual(sorted(rels), ["a/a.md", "a/b.md"])
+
+    def test_pi_subagents_session_artifacts_are_skipped(self):
+        _write(
+            self.root / "a/.pi-subagents/artifacts/worker_transcript.jsonl",
+            "/home/x\n" * 5,
+        )
+        _write(self.root / "a/.pi-subagents/artifacts/worker_meta.json", "{}")
         rels = importer.resolve_includes(self.root, ["a/"])
         self.assertEqual(sorted(rels), ["a/a.md", "a/b.md"])
 
@@ -218,6 +229,47 @@ class RelevanceTest(unittest.TestCase):
         verdict, reasons = importer.relevance(c, self.src, [])
         self.assertEqual(verdict, importer.HOLD)
         self.assertTrue(any("/home/" in r for r in reasons))
+
+    def test_machine_path_with_evidence_ack_is_relevant(self):
+        _write(self.tmp / "src" / "x.md", "CSV source: /home/omar/pto-isa/a5.csv\n")
+        c = _candidate(files=["x.md"], sc_ack="evidence")
+        verdict, reasons = importer.relevance(c, self.src, [])
+        self.assertEqual(verdict, importer.RELEVANT)
+        self.assertTrue(any("evidence acknowledged" in r for r in reasons))
+        self.assertTrue(
+            any("/home/" in r for r in reasons)
+        )  # the note is still recorded
+
+    def test_secret_still_holds_with_evidence_ack(self):
+        _write(self.tmp / "src" / "x.md", "token glpat-abcdefgh12345678 /home/alice\n")
+        c = _candidate(files=["x.md"], sc_ack="evidence")
+        verdict, _ = importer.relevance(c, self.src, [])
+        self.assertEqual(verdict, importer.HOLD)
+
+    def test_discover_surfaces_and_validates_self_containment(self):
+        root = _source(Path(tempfile.mkdtemp()), ["x.md"])
+        src = importer.SourceConfig(
+            name="lib", type="knowledge-library", location=str(root)
+        )
+        mapping = {
+            "skills": [
+                {
+                    "name": "a",
+                    "category": "c",
+                    "description": "d",
+                    "entry_file": "x.md",
+                    "include": ["x.md"],
+                    "self_containment": "evidence",
+                }
+            ]
+        }
+        with mock.patch.object(importer, "load_mapping", return_value=mapping):
+            cands = importer.KnowledgeLibraryAdapter().discover(src)
+        self.assertEqual(cands[0].sc_ack, "evidence")
+        mapping["skills"][0]["self_containment"] = "bogus"
+        with mock.patch.object(importer, "load_mapping", return_value=mapping):
+            with self.assertRaises(ValueError):
+                importer.KnowledgeLibraryAdapter().discover(src)
 
     def test_secret_in_content_is_hold(self):
         _write(self.tmp / "src" / "x.md", "token glpat-abcdefgh12345678\n")

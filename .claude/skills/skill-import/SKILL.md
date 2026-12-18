@@ -83,10 +83,12 @@ leaves drafts, skills, and the manifest in place). `--list` prints the registry.
 
 - `knowledge-library` needs a mapping manifest. `--add` writes a stub at
   `config/imports/<name>.json` — edit its `skills` list (`name`, `category`,
-  `entry`, `description`, `include`, `entry_file`) before scanning. `include`
+  `entry`, `description`, `include`, `entry_file`, optional
+  `self_containment: "evidence"` when the snapshot legitimately carries
+  historical machine paths in logs/reports) before scanning. `include`
   entries are directory (trailing `/`) / file / glob (`pathlib.glob` — use
   `**/*` to recurse); resolved files skip
-  `.git`, `.gitignore`, `__pycache__`, `*.pyc`.
+  `.git`, `.gitignore`, `__pycache__`, `.pi-subagents`, `node_modules`.
 - `agent-skills` / `local-dir` need no manifest — discovery is one candidate per
   `<name>/SKILL.md` folder.
 
@@ -106,7 +108,7 @@ configured.
 | `extend` | overlaps an existing skill (dedupe) | merge into it (`./harness teach`), don't fork |
 | `duplicate` | already covered (dedupe) | skip |
 | `irrelevant` | out of scope (`OUT_OF_SCOPE`) | skip |
-| `hold` | self-containment, or the LLM disagreed with a deterministic `relevant` | a human decides |
+| `hold` | self-containment, or the LLM disagreed with a deterministic `relevant` | a human decides (an entry can record that historical machine paths are evidence: `self_containment: "evidence"` in the mapping manifest — issues stay in the notes, no hold) |
 
 The LLM relevance verdict is **advisory** — it escalates a deterministic
 `relevant` to `hold` for human review, never silently overrides the dedupe.
