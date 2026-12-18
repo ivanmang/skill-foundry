@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T07:13:24.727451+00:00",
+  "generated": "2026-12-18T07:28:41.079373+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -789,7 +789,7 @@
     },
     {
       "name": "npu-a5-exu-model",
-      "description": "Use when writing or scheduling A5 (NPU_ARCH 3101) CCE vector kernels: deciding which EXU an instruction issues on, whether ops dual-issue, why slide-heavy loops serialize, or balancing work across EXQ0/EXQ1. A5 facts, sim-validated; A6 deltas marked inline (see npu-a6-migration for the full A6 model).",
+      "description": "Use when writing or scheduling A5 (NPU_ARCH 3101) CCE vector kernels: deciding which EXU an instruction issues on, whether ops dual-issue, why slide-heavy loops serialize, or balancing work across EXQ0/EXQ1. A5 facts, sim-validated; A6 deltas marked inline (see npu-a6-migration for the full A6 model). Not for distribution-mode choice (skill:npu-dist-modes) or the full A6 model (skill:npu-a6-migration).",
       "category": "npu-uarch",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -802,7 +802,7 @@
     },
     {
       "name": "npu-a6-migration",
-      "description": "Use when porting A5 kernels to A6 (NPU_ARCH 9201 / DavidV121 / dav_9201) or writing A6-native kernels: 3-EXU model, v2 instruction split, bank/service-rule deltas, i-cache, sync, and split-arch build flags.",
+      "description": "Use when porting A5 kernels to A6 (NPU_ARCH 9201 / DavidV121 / dav_9201) or writing A6-native kernels: 3-EXU model, v2 instruction split, bank/service-rule deltas, i-cache, sync, and split-arch build flags. Not for A5 baseline facts (skill:npu-a5-exu-model) or cross-platform comparisons (skill:npu-xpu-cross-platform).",
       "category": "npu-uarch",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -867,7 +867,7 @@
     },
     {
       "name": "npu-dist-modes",
-      "description": "Use when choosing vlds/vsts distribution modes (NORM/DINTLV/E2B/BRC/UNPK/BLK loads, NORM/PK/PK4/INTLV stores) or deciding whether a data rearrangement should be an EXU instruction or a load/store mode. LSU-path semantics with a per-mode validation matrix; A5-validated, carries to A6 unless noted.",
+      "description": "Use when choosing vlds/vsts distribution modes (NORM/DINTLV/E2B/BRC/UNPK/BLK loads, NORM/PK/PK4/INTLV stores) or deciding whether a data rearrangement should be an EXU instruction or a load/store mode. LSU-path semantics with a per-mode validation matrix; A5-validated, carries to A6 unless noted. Not for general vector patterns (skill:npu-vf-patterns) or loop structure (skill:npu-loop-patterns).",
       "category": "npu-kernel",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -932,7 +932,7 @@
     },
     {
       "name": "npu-loop-patterns",
-      "description": "Use when structuring hot vector loops on A5/A6 \u2014 unroll width, loop-carried dependencies, tail handling, predicates (plt/POST_UPDATE), pointer addressing, scalar/ASU pressure \u2014 AND when reviewing kernels for known anti-patterns (chained POST_UPDATE, vcmax-per-VL, PK4-store floods, mid-loop predicate construction, plt-counter duplication, VSQZ store-hint deadlocks). Rules R1/R4/R7/R11-13 plus the case-writing anti-pattern catalog with measured costs.",
+      "description": "Use when structuring hot vector loops on A5/A6 \u2014 unroll width, loop-carried dependencies, tail handling, predicates (plt/POST_UPDATE), pointer addressing, scalar/ASU pressure \u2014 AND when reviewing kernels for known anti-patterns (chained POST_UPDATE, vcmax-per-VL, PK4-store floods, mid-loop predicate construction, plt-counter duplication, VSQZ store-hint deadlocks). Rules R1/R4/R7/R11-13 plus the case-writing anti-pattern catalog with measured costs. Not for distribution modes (skill:npu-dist-modes) or measured per-opcode rates (skill:npu-epc-measurement).",
       "category": "npu-kernel",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -997,7 +997,7 @@
     },
     {
       "name": "npu-perf-method",
-      "description": "Use when estimating vector-kernel cycles before measuring, diagnosing which resource bounds a kernel (roofline), or reviewing store patterns: resource budget model, store-cost cliff, LNEXP per-slot vs per-core, i-cache proof pattern. Companion to measurement \u2014 never a substitute.",
+      "description": "Use when estimating vector-kernel cycles before measuring, diagnosing which resource bounds a kernel (roofline), or reviewing store patterns: resource budget model, store-cost cliff, LNEXP per-slot vs per-core, i-cache proof pattern. Companion to measurement \u2014 never a substitute. Not for reading measured logs (skill:npu-sim-log-analysis) or on-device msprof profiling (skill:npu-mixed-kernel-profiling).",
       "category": "npu-perf",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -1049,7 +1049,7 @@
     },
     {
       "name": "npu-reduce-recipes",
-      "description": "Use when writing or optimizing vector reductions (per-group absmax, row reduce, cascade/pack) on A5 or A6: choosing vcmax/vcgmax/vmax-tree recipes, deferring packs, or porting A5 reduce intrinsics to A6 v2 instructions.",
+      "description": "Use when writing or optimizing vector reductions (per-group absmax, row reduce, cascade/pack) on A5 or A6: choosing vcmax/vcgmax/vmax-tree recipes, deferring packs, or porting A5 reduce intrinsics to A6 v2 instructions. Not for general vector patterns (skill:npu-vf-patterns) or EXU scheduling (skill:npu-a5-exu-model).",
       "category": "npu-kernel",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
@@ -1426,7 +1426,7 @@
     },
     {
       "name": "pto-isa",
-      "description": "Run and triage pto-isa regression: CPU simulator ST and NPU simulator ST (A5/A3/A6, incl. the A6 dav_9201 / v200 workflow), plus env/soc handling and known failure patterns. Use when working in the pto-isa repo, running pto-isa tests, or asked for a pto-isa regression run or failure triage.",
+      "description": "Run and triage pto-isa regression: CPU simulator ST and NPU simulator ST (A5/A3/A6, incl. the A6 dav_9201 / v200 workflow), plus env/soc handling and known failure patterns. Use when working in the pto-isa repo, running pto-isa tests, or asked for a pto-isa regression run or failure triage. Not for kernel-authoring knowledge (skill:npu-pto-isa-reference) or the pto-vmi target (skill:pto-vmi).",
       "category": "regression",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,

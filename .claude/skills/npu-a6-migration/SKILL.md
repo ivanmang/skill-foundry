@@ -4,6 +4,8 @@ description: >
   Use when porting A5 kernels to A6 (NPU_ARCH 9201 / DavidV121 / dav_9201) or
   writing A6-native kernels: 3-EXU model, v2 instruction split, bank/service-rule
   deltas, i-cache, sync, and split-arch build flags.
+  Not for A5 baseline facts (skill:npu-a5-exu-model) or cross-platform comparisons
+  (skill:npu-xpu-cross-platform).
 category: npu-uarch
 license: CANN Open Software License Agreement Version 2.0
 origin: native
@@ -12,6 +14,12 @@ owner: skill-foundry
 ---
 
 # A5 → A6 migration deltas
+
+## How to use
+
+1. Read the 3-EXU and v2-split deltas for the op families your kernel uses.
+2. Apply the bank/service rules and the naming cross-map.
+3. Build with the split-arch flags; watch the sync pitfalls.
 
 ## EXU: 2 → 3 (the one fact that changes everything)
 EXQ0+EXQ1 (ADD_CONV/MUL/MOV round-robin) **+ LNQ/EXU2 (SLIDE+LNEXP)**, depth 16/16/13.

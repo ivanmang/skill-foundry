@@ -5,6 +5,8 @@ description: >
   resource bounds a kernel (roofline), or reviewing store patterns: resource
   budget model, store-cost cliff, LNEXP per-slot vs per-core, i-cache proof
   pattern. Companion to measurement — never a substitute.
+  Not for reading measured logs (skill:npu-sim-log-analysis) or on-device msprof
+  profiling (skill:npu-mixed-kernel-profiling).
 category: npu-perf
 license: CANN Open Software License Agreement Version 2.0
 origin: native
@@ -13,6 +15,12 @@ owner: skill-foundry
 ---
 
 # Performance method: roofline first, then the specific cliff
+
+## How to use
+
+1. Build the resource budget (EXU/LSU formulas) before micro-tuning anything.
+2. Check the store-cost cliff and queue depth for store-heavy loops.
+3. Demand arithmetic closure for any i-cache story.
 
 ## Resource budget (A5; A6 adds the LNQ lane)
 kernel time ≈ max(EXU_cyc, LSU_load 512 B/c, LSU_store 256 B/c, MTE2/3).
@@ -45,3 +53,10 @@ data-independent but verdicts are only as real as the golden underneath.
 ## Gotchas
 
 - Drafted hub/inbox/npu-perf-method/SKILL.md: resource budget (A5+A6 EXU formulas), store cliff, LNEXP framing, i-cache proof pattern, discipline. Sources: npu_skills R6/R9, performance/prediction, pto-vmi measured campaigns. (was: Performance work jumps to micro-tuning without a roofline (fixing EXU instructions on an LSU-bound kernel), uses a flat per_iter=max(EXU,LSU) model that misses the store-queue cliff, reads LNEXP per-slot throughput as core capacity, and accepts correlational icache stories without arithmetic closure.) — `dissection of npu_skills + pto-vmi campaigns (2026-11-04)`
+
+## Source references
+
+Upstream docs this skill was dissected from, vendored verbatim from the npu_skills knowledge base:
+
+- [`references/performance/prediction.md`](references/performance/prediction.md) — the roofline/prediction method (~4% mean error)
+- [`references/performance/predictor.py`](references/performance/predictor.py) — the runnable predictor

@@ -10,7 +10,9 @@ Enforced invariants (make every promotion safe):
   - **size cap**: diffs stay small and reviewable. `origin: library` vendor
     snapshots are exempt from the line count only when they are verified
     verbatim: a manifest-backed fingerprint must match the vendored
-    `references/` files (see `library_origin_violations`).
+    `references/` files (see `library_origin_violations`); equally, any
+    `references/` file byte-identical to a registered import source is
+    exempt (see `_vendor_verified`).
   - **Agent Skills spec**: promote-skill validates the new SKILL.md.
   - **SkillsBench style contract** (docs/SKILLSBENCH_PLAN.md Phase 1): a new or
     edited skill must be compact (body ≤ 400 lines, 250 soft), carry an
@@ -29,6 +31,7 @@ import argparse
 import difflib
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -324,21 +327,99 @@ def library_origin_violations() -> list[str]:
     return violations
 
 
-def scoped_added_line_count(diff_text: str) -> int:
-    """Added lines, excluding files under an `origin: library` skill.
+def _local_source_roots() -> list[Path]:
+    """Filesystem roots of registered import sources (never network)."""
+    try:
+        from skill_foundry.lib import importer
 
-    A `knowledge-library` vendor import copies a verbatim reference snapshot
-    (fingerprint-tracked, not hand-reviewed), so those files don't count toward
-    the human-reviewable size cap. Normal promotions keep the full cap.
+        out: list[Path] = []
+        for entry in (importer.load_registry().get("sources") or {}).values():
+            loc = (entry or {}).get("location") or ""
+            if not loc or loc.startswith(("http://", "https://", "git@", "ssh://")):
+                continue  # a git source would clone at gate time
+            p = Path(os.path.expanduser(os.path.expandvars(loc)))
+            if p.is_dir():
+                out.append(p.resolve())
+        return out
+    except Exception:
+        return []
+
+
+def _vendor_snapshot_records() -> dict[str, dict]:
+    """Committed vendor-snapshot records: hub/imports/*/extends.json.
+
+    {repo-relative path: {"sha256": ..., "source_path": ...}} — the
+    CI-verifiable provenance for files vendored into native skills (extend
+    merges). Generated at vendor time; a drifted file no longer matches its
+    sha256 and stops being exempt.
+    """
+    records: dict[str, dict] = {}
+    imports_dir = ROOT / "hub" / "imports"
+    if not imports_dir.is_dir():
+        return records
+    for p in imports_dir.glob("*/extends.json"):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for entry in data.get("files", []):
+            if isinstance(entry, dict) and entry.get("path") and entry.get("sha256"):
+                records[entry["path"]] = entry
+    return records
+
+
+def _vendor_verified(path: str, roots: list[Path] | None = None) -> bool:
+    """True when an added `references/` file is a verbatim vendor snapshot.
+
+    Two verification anchors, same rationale as the `origin: library` size-cap
+    waiver (fingerprint-tracked copies, not hand-review prose):
+      (a) byte-identical to a file of a registered local import source — the
+          dev-machine check (extend merges vendor from ~/npu_skills);
+      (b) a committed hub/imports/<source>/extends.json record whose sha256
+          matches — the CI check, where the source tree is absent.
+    """
+    if "references/" not in path:
+        return False
+    try:
+        blob = (ROOT / path).read_bytes()
+    except OSError:
+        return False
+    if roots is None:
+        roots = _local_source_roots()
+    rel = path.split("references/", 1)[1]
+    if any((r / rel).is_file() and (r / rel).read_bytes() == blob for r in roots):
+        return True
+    rec = _vendor_snapshot_records().get(path)
+    if rec is None:
+        return False
+    return hashlib.sha256(blob).hexdigest() == rec["sha256"]
+
+
+def scoped_added_line_count(diff_text: str) -> int:
+    """Added lines, excluding verbatim vendor snapshots.
+
+    Exempt: files under an `origin: library` skill, and any `references/`
+    file byte-identical to a registered import source (`_vendor_verified`) —
+    both are fingerprint-trackable copies, not hand-reviewed prose. Normal
+    promotions keep the full size cap.
     """
     count = 0
     current_file = ""
     origins: dict[str, str] = {}
+    verified: dict[str, bool] = {}
 
     def origin_of(name: str) -> str:
         if name not in origins:
             origins[name] = _skill_origin_from_tree(name)
         return origins[name]
+
+    def is_exempt(path: str) -> bool:
+        if path not in verified:
+            name = path[len(".claude/skills/") :].split("/", 1)[0]
+            verified[path] = bool(name) and (
+                origin_of(name) == "library" or _vendor_verified(path)
+            )
+        return verified[path]
 
     for line in diff_text.splitlines():
         if line.startswith("+++ "):
@@ -347,10 +428,8 @@ def scoped_added_line_count(diff_text: str) -> int:
             continue
         if not line.startswith("+") or line.startswith("+++"):
             continue
-        if current_file.startswith(".claude/skills/"):
-            name = current_file[len(".claude/skills/") :].split("/", 1)[0]
-            if name and origin_of(name) == "library":
-                continue
+        if current_file.startswith(".claude/skills/") and is_exempt(current_file):
+            continue
         count += 1
     return count
 

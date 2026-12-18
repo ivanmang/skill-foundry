@@ -84,6 +84,94 @@ class CategoryExemptionTest(unittest.TestCase):
         self.assertTrue(any("keep this check" in v for v in violations))
 
 
+class VendorSnapshotSizeTest(unittest.TestCase):
+    """Verbatim references/ snapshots from a registered source don't count
+    toward the size cap; modified copies still do."""
+
+    def _build(self, td: Path, identical: bool):
+        src = td / "src"
+        (src / "case-writing").mkdir(parents=True)
+        body = "# upstream\n" + "measured line\n" * 30
+        (src / "case-writing" / "x.md").write_text(body)
+        repo = td / "repo"
+        skill = repo / ".claude" / "skills" / "native-skill"
+        (skill / "references" / "case-writing").mkdir(parents=True)
+        (skill / "SKILL.md").write_text(
+            "---\nname: native-skill\ndescription: t\ncategory: t\n"
+            "origin: native\n---\n"
+        )
+        (skill / "references" / "case-writing" / "x.md").write_text(
+            body if identical else body + "\n# local edit\n"
+        )
+        diff = (
+            "+++ b/.claude/skills/native-skill/references/case-writing/x.md\n"
+            + "".join("+line\n" for _ in range(30))
+        )
+        return diff, [src]
+
+    def test_verified_snapshot_is_exempt(self):
+        with tempfile.TemporaryDirectory() as td:
+            with (
+                mock.patch.object(gates, "ROOT", Path(td) / "repo"),
+                mock.patch.object(
+                    gates, "_local_source_roots", return_value=[Path(td) / "src"]
+                ),
+            ):
+                diff, roots = self._build(Path(td), identical=True)
+                path = ".claude/skills/native-skill/references/case-writing/x.md"
+                self.assertTrue(gates._vendor_verified(path, roots))
+                self.assertEqual(gates.scoped_added_line_count(diff), 0)
+
+    def test_modified_copy_still_counts(self):
+        with tempfile.TemporaryDirectory() as td:
+            with (
+                mock.patch.object(gates, "ROOT", Path(td) / "repo"),
+                mock.patch.object(
+                    gates, "_local_source_roots", return_value=[Path(td) / "src"]
+                ),
+            ):
+                diff, roots = self._build(Path(td), identical=False)
+                path = ".claude/skills/native-skill/references/case-writing/x.md"
+                self.assertFalse(gates._vendor_verified(path, roots))
+                self.assertEqual(gates.scoped_added_line_count(diff), 30)
+
+    def test_committed_record_verifies_without_local_source(self):
+        """The CI path: hub/imports/<src>/extends.json sha256 records exempt
+        vendored files even when no source tree exists on the machine."""
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            with mock.patch.object(gates, "ROOT", td / "repo"):
+                diff, roots = self._build(td, identical=True)
+                path = ".claude/skills/native-skill/references/case-writing/x.md"
+                import hashlib
+
+                rec_dir = td / "repo" / "hub" / "imports" / "test-src"
+                rec_dir.mkdir(parents=True)
+                rec_dir.joinpath("extends.json").write_text(
+                    json.dumps(
+                        {
+                            "version": 1,
+                            "source": "test-src",
+                            "files": [
+                                {
+                                    "path": path,
+                                    "sha256": hashlib.sha256(
+                                        (td / "repo" / path).read_bytes()
+                                    ).hexdigest(),
+                                    "source_path": "case-writing/x.md",
+                                }
+                            ],
+                        }
+                    )
+                )
+                # no local roots at all — only the committed record
+                self.assertTrue(gates._vendor_verified(path, roots=[]))
+                self.assertEqual(gates.scoped_added_line_count(diff), 0)
+                # a drifted file fails the record and counts again
+                (td / "repo" / path).write_text("# drifted\n")
+                self.assertFalse(gates._vendor_verified(path, roots=[]))
+
+
 class CiBinaryDiffTest(unittest.TestCase):
     """Binary references (PNG charts, decks) must not crash the CI add-only gate."""
 
