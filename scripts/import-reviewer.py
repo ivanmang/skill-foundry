@@ -3,13 +3,21 @@
 print only the assistant's final text. Usable as both IMPORT_REVIEWER and
 SKILL_REVIEWER (the harness parses the verdict tokens from the output).
 
-The optional positional arg is a review instruction prepended to the payload;
-omit it when the payload already carries the instruction (IMPORT_REVIEWER).
+Model resolution — per-role models need different judges, so a leading
+`--model <id>` (or `--model=<id>`) wins; the wrapper is role-agnostic, the
+role's env.sh invocation carries the choice. Fallback: IMPORT_REVIEWER_MODEL
+env var, then the default.
+
+The remaining positional args are the review instruction prepended to the
+payload; omit them when the payload already carries the instruction
+(IMPORT_REVIEWER).
 
 Usage (machine-local; add to env.sh):
-  export IMPORT_REVIEWER='python3 <repo>/scripts/import-reviewer.py'
-  export SKILL_REVIEWER='python3 <repo>/scripts/import-reviewer.py "Strict skill
-    reviewer. Reply exactly one word: APPROVE, HOLD, or REJECT."'
+  export SKILL_REVIEWER='python3 <repo>/scripts/import-reviewer.py \
+    --model cannbot/GLM-5.4 "Strict skill reviewer. Reply exactly one word: \
+    APPROVE, HOLD, or REJECT."'
+  export IMPORT_REVIEWER='python3 <repo>/scripts/import-reviewer.py \
+    --model cannbot/DeepSeek-V4.1-Flash'
 """
 
 from __future__ import annotations
@@ -20,14 +28,24 @@ import subprocess
 import sys
 import time
 
-MODEL = os.environ.get("IMPORT_REVIEWER_MODEL", "cannbot/DeepSeek-V4-Pro")
+DEFAULT_MODEL = "cannbot/DeepSeek-V4-Pro"
 MAX_ATTEMPTS = 4
 
 
-def _judge(message: str) -> str:
+def _parse_model(argv: list[str]) -> tuple[str, list[str]]:
+    """Split (model, instruction_args) — a leading --model flag wins."""
+    for i, a in enumerate(argv):
+        if a == "--model" and i + 1 < len(argv):
+            return argv[i + 1], argv[:i] + argv[i + 2 :]
+        if a.startswith("--model="):
+            return a.split("=", 1)[1], argv[:i] + argv[i + 1 :]
+    return os.environ.get("IMPORT_REVIEWER_MODEL", DEFAULT_MODEL), argv
+
+
+def _judge(message: str, model: str) -> str:
     """One opencode call → the assistant's final text ('' if it emitted none)."""
     r = subprocess.run(
-        ["opencode", "run", "--format", "json", "--model", MODEL, message],
+        ["opencode", "run", "--format", "json", "--model", model, message],
         capture_output=True,
         text=True,
         timeout=300,
@@ -51,7 +69,8 @@ def _judge(message: str) -> str:
 
 
 def main() -> int:
-    instruction = " ".join(sys.argv[1:]).strip()
+    model, instruction_args = _parse_model(sys.argv[1:])
+    instruction = " ".join(instruction_args).strip()
     payload = sys.stdin.read()
     if not payload.strip():
         return 2
@@ -61,7 +80,7 @@ def main() -> int:
         if attempt:
             time.sleep(1)
         try:
-            out = _judge(message)
+            out = _judge(message, model)
         except RuntimeError as exc:
             last_error = str(exc)
             continue
