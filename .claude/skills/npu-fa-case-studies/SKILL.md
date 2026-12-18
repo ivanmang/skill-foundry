@@ -2,6 +2,8 @@
 name: npu-fa-case-studies
 description: >
   FlashAttention and TADD measured case studies on A5: FA pipeline bottleneck, softmax fusion gains, mxfp8/DN layout migration, EXU/FU interaction bench, and the FA4 theory-performance model with its reference doc and scripts. Use when optimizing an FA/softmax-style kernel and prior measured results should anchor the plan. Not for general roofline method (skill:npu-perf-method).
+relations:
+  similar_to: [npu-seg-topics]
 license: See references/LICENSE
 category: npu-perf
 origin: library

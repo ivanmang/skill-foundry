@@ -2,6 +2,8 @@
 name: npu-simt-inline-asm
 description: >
   SIMT inline-asm authoring for A5/A6 CCE kernels: the language and assembly contract for hand-written SIMT inline assembly. Use when a kernel needs inline asm and the exact spelling/constraints are needed. Not for the __simt_vf__ body reference or compile-launch loop (skill:cce-run).
+relations:
+  composes_with: [cce-run]
 license: See references/LICENSE
 category: npu-perf
 origin: library

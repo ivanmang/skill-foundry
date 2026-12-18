@@ -2,6 +2,8 @@
 name: npu-ascendc-micro-api
 description: >
   AscendC micro_api intrinsics reference and overview. Use when a kernel is written at the AscendC micro_api layer and intrinsic semantics or usage is needed. Not for the PTO tile layer (npu-pto-isa-reference) or CCE authoring (skill:cce-run).
+relations:
+  composes_with: [npu-pto-isa-reference]
 license: See references/LICENSE
 category: npu-uarch
 origin: library

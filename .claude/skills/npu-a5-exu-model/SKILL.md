@@ -8,6 +8,9 @@ description: >
   Not for distribution-mode choice (skill:npu-dist-modes) or the full A6 model
   (skill:npu-a6-migration).
 category: npu-uarch
+relations:
+  specializes: [npu-a5-architecture]
+  composes_with: [npu-perf-method]
 license: CANN Open Software License Agreement Version 2.0
 origin: native
 maturity: ready

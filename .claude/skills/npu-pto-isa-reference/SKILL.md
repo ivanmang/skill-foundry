@@ -2,6 +2,8 @@
 name: npu-pto-isa-reference
 description: >
   PTO-ISA reference: documented instructions (TLOAD, TASSIGN, TFILLPAD, TQUANT, TPUSH/TPOP A3+A5 guides, ISA layout), memory model, NZ format and tile slicing, A5 intrinsic IR and the VPTO specs, ST testing guides (cpu-sim, npu-sim, ascendc-st), verification plans, and the ISA-assert analysis. Use when exact instruction semantics, encodings, or lowering behavior is the question. Not for TPUSH/TPOP dataflow design (npu-ptoas-tpush-tpop) or Python bindings (npu-torch-jit).
+relations:
+  composes_with: [npu-a5-architecture, npu-ptoas-tpush-tpop]
 license: See references/LICENSE
 category: npu-uarch
 origin: library

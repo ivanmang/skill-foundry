@@ -2,6 +2,8 @@
 name: npu-seg-topics
 description: >
   Segment-stack deep dives: FA4 computation flow and control, TPipe local-FIFO reuse, TPUSH-FIXP feature analysis, the PTO hardware-design summary, PyPTO stack overviews (incl. the Qwen studies' pass analyses and regression notes), and the HKSeg keynote. Use when the seg-stack internals (FA4/TPipe/TPUSH) are what matters. Not for kernel-writing patterns (npu-vf-patterns). Generated compiler dumps (passes_dump, pto kernels) stay in the source repo.
+relations:
+  composes_with: [npu-ptoas-tpush-tpop, npu-pypto-pipeline]
 license: See references/LICENSE
 category: npu-studies
 origin: library

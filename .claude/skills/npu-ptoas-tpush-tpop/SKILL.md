@@ -2,6 +2,8 @@
 name: npu-ptoas-tpush-tpop
 description: >
   PTO-AS backend and TPUSH/TPOP ring-buffer dataflow: the ISA design plus next-gen BMU and ST variants, cluster-ID/CVID mapping, pass analysis over IR dumps, shape sweeps, the e2e incore regression, and the testcase generator. Use when the compiler backend, dataflow path, or ID mapping is the subject. Not for VMI/CA metrics (npu-vmi-performance, npu-ca-instruction-breakdown).
+relations:
+  composes_with: [npu-pypto-pipeline]
 license: See references/LICENSE
 category: npu-uarch
 origin: library

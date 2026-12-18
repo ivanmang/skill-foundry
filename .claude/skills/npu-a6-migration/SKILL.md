@@ -7,6 +7,8 @@ description: >
   Not for A5 baseline facts (skill:npu-a5-exu-model) or cross-platform comparisons
   (skill:npu-xpu-cross-platform).
 category: npu-uarch
+relations:
+  depends_on: [npu-a5-exu-model, npu-a5-architecture]
 license: CANN Open Software License Agreement Version 2.0
 origin: native
 maturity: ready

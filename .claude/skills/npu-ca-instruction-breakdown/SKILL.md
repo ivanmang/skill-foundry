@@ -2,6 +2,8 @@
 name: npu-ca-instruction-breakdown
 description: >
   CA instruction-level breakdown for CCE vs VMI: EX/SU/predicate subcategories, MTE2 wait, dual-issue, stalls, IPC — with the explorer, reports, and the ca_instr_analysis scripts. Use when explaining a DSL-vs-CCE performance gap at instruction level. Not for roofline-level budgeting (skill:npu-perf-method); the pto-vmi regression skill refreshes its CA metrics from this material.
+relations:
+  composes_with: [pto-vmi, npu-vmi-performance]
 license: See references/LICENSE
 category: npu-perf
 origin: library

@@ -2,6 +2,8 @@
 name: npu-mixed-kernel-profiling
 description: >
   Profile mixed Cube/Vector kernels on device: mark_stamp instrumentation, msprof op collection, trace.json schema notes, trace-to-swimlane SVG and stage-CSV conversion, FlashAttention stage maps, and msprof-on-simulator profiling. Use when correlating pipeline stages to code on real hardware. Not for simulator dump/PMU analysis (npu-sim-log-analysis).
+relations:
+  composes_with: [npu-sim-log-analysis]
 license: See references/LICENSE
 category: npu-perf
 origin: library

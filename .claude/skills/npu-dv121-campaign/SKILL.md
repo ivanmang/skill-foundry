@@ -2,6 +2,8 @@
 name: npu-dv121-campaign
 description: >
   DavidV121 (A6, NPU 9201) campaign record: a1-a6 performance, b1-b4 golden/timing/CV-sync/SO-hook verification, c1-c3 coverage/regression/VMI-vector, business ops, the e1 standardized pi-agent workflow, dead-loop and audit findings, plus bench, chains, and scripts. Use when prior A6 results should anchor new A6 work. Not for A5-to-A6 porting rules (skill:npu-a6-migration).
+relations:
+  composes_with: [npu-a6-migration]
 license: See references/LICENSE
 category: npu-studies
 origin: library

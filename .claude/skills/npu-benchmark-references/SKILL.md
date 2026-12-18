@@ -2,6 +2,8 @@
 name: npu-benchmark-references
 description: >
   Measured EPC reference data: the A2A3 183-case / 22-instruction table, the A5 EPC reference, long-context and ops-transformer benchmark catalogs, and the bulk collection scripts. Use when citing a measured reference instead of re-running it. Not for running pto-isa regressions (skill:run-testcase) or choosing benchmark cases (npu-ops-transformer-cases).
+relations:
+  composes_with: [npu-ops-transformer-cases]
 license: See references/LICENSE
 category: npu-perf
 origin: library
