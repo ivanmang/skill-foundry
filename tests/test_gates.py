@@ -67,6 +67,21 @@ class DescriptionExemptionTest(unittest.TestCase):
         self.assertTrue(any("not frontmatter" in v for v in violations))
 
 
+class CategoryExemptionTest(unittest.TestCase):
+    """Frontmatter `category` re-homes are discovery metadata, like description."""
+
+    def test_category_rehome_is_allowed(self):
+        old = "---\nname: demo\ndescription: t\ncategory: run\n---\n- keep this check\n"
+        new = "---\nname: demo\ndescription: t\ncategory: tilelang\n---\n- keep this check\n"
+        self.assertEqual(gates.check_add_only(old, new), [])
+
+    def test_body_removal_still_blocked_alongside_category_edit(self):
+        old = "---\nname: demo\ndescription: t\ncategory: run\n---\n- keep this check\n"
+        new = "---\nname: demo\ndescription: t\ncategory: tilelang\n---\n"
+        violations = gates.check_add_only(old, new)
+        self.assertTrue(any("keep this check" in v for v in violations))
+
+
 class DiffSizeTest(unittest.TestCase):
     def test_size_cap_matches_promote(self):
         under = "\n".join("+" + "x" for _ in range(gates.MAX_DIFF_LINES))
