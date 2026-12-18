@@ -5,6 +5,8 @@ description: >
   which EXU an instruction issues on, whether ops dual-issue, why slide-heavy
   loops serialize, or balancing work across EXQ0/EXQ1. A5 facts, sim-validated;
   A6 deltas marked inline (see npu-a6-migration for the full A6 model).
+  Not for distribution-mode choice (skill:npu-dist-modes) or the full A6 model
+  (skill:npu-a6-migration).
 category: npu-uarch
 license: CANN Open Software License Agreement Version 2.0
 origin: native
@@ -13,6 +15,12 @@ owner: skill-foundry
 ---
 
 # A5 EXU issue model (validated on Ascend950PR_9599 sim)
+
+## How to use
+
+1. Identify the instruction's FU home and dual-issue behavior in the working rules.
+2. When scheduling, apply the EXQ service model and the measured anchors (slide lane vs the two arith lanes).
+3. For A6-only behavior, switch to skill:npu-a6-migration.
 
 ## Structure
 - **2 EXUs**: EXQ0 + EXQ1, depth 13 each, dual dispatch (`max_exq_disp_num=2`).
@@ -47,3 +55,10 @@ serialized on one FU while EXU1 idled; demux-heavy kernels show EXUs 70–80% id
 ## Gotchas
 
 - Drafted hub/inbox/npu-a5-exu-model/SKILL.md: routing table, working rules (R2/R5), measured anchor (exq0_fu_slide=320/exq1=0; demux kernels 70-80% EXU idle). Source: npu_skills kernel-writing-rules + instruction-families. (was: Agents writing A5 vector kernels have no scoped skill stating the 2-EXU issue model (SLIDE pinned to EXQ0 stealing its dispatch slot; ADD/MUL/MOV/LNEXP round-robin both EXQs; effective service = 2 arith lanes + 1 contended slide lane) and schedule slide-heavy loops as if ops dual-issue.) — `dissection of ChanKaLok/npu_skills case-writing (2026-11-04)`
+
+## Source references
+
+Upstream docs this skill was dissected from, vendored verbatim from the npu_skills knowledge base:
+
+- [`references/case-writing/instruction-families.md`](references/case-writing/instruction-families.md) — 60+ instruction families with FU/throughput/latency
+- [`references/case-writing/kernel-writing-rules.md`](references/case-writing/kernel-writing-rules.md) — the R1-R13 sim-proven rules this skill distills
