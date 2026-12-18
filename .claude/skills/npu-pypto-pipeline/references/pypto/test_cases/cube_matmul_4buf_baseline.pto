@@ -1,0 +1,155 @@
+// Cube Matmul with 4-Buffer Right Tile Preload (Baseline)
+// 
+// This test demonstrates event ID allocation for cube matmul with K-loop
+// tiling and 4-buffer software pipelining on B (right) tiles.
+//
+// Pattern: A[32,1024] @ B[1024,256] = C[32,256]
+// K-loop: 64 iterations with K_tile=16
+// B tiles: 16×256 f16 = 8KB each (small tiles to stress latency hiding)
+//
+// Expected sync edges (cube kernel):
+// - MTE2→MTE1: GM→L1 load (B tiles, 4-buffer)
+// - MTE1→M: L1→L0B move completion
+// - M→MTE3: Matmul→Store (for accumulator result)
+//
+// With 4 buffers and eventIdNum=2:
+// - 4 buffers × 2 IDs = 8 IDs per pipeline pair
+// - Should EXACTLY FIT in the 8-ID budget!
+//
+module attributes {pto.target_arch = "a5"} {
+  func.func @cube_matmul_4buf(
+      %A_gm: memref<32x1024xf16, #pto.address_space<gm>>,
+      %B_gm: memref<1024x256xf16, #pto.address_space<gm>>,
+      %C_gm: memref<32x256xf32, #pto.address_space<gm>>
+  ) attributes {pto.kernel_kind = #pto.kernel_kind<cube>} {
+    
+    // ===== Allocate L1 buffers for B (4-buffer) =====
+    // Each B tile: 16×256 f16 = 8KB
+    %b_l1_0 = memref.alloc() : memref<16x256xf16, #pto.address_space<mat>>
+    %b_l1_1 = memref.alloc() : memref<16x256xf16, #pto.address_space<mat>>
+    %b_l1_2 = memref.alloc() : memref<16x256xf16, #pto.address_space<mat>>
+    %b_l1_3 = memref.alloc() : memref<16x256xf16, #pto.address_space<mat>>
+    
+    // ===== Allocate L0B buffers for B (4-buffer) =====
+    %b_l0b_0 = memref.alloc() : memref<16x256xf16, #pto.address_space<right>>
+    %b_l0b_1 = memref.alloc() : memref<16x256xf16, #pto.address_space<right>>
+    %b_l0b_2 = memref.alloc() : memref<16x256xf16, #pto.address_space<right>>
+    %b_l0b_3 = memref.alloc() : memref<16x256xf16, #pto.address_space<right>>
+    
+    // ===== Allocate A tile buffers (single buffer, reused) =====
+    %a_l1 = memref.alloc() : memref<32x16xf16, #pto.address_space<mat>>
+    %a_l0a = memref.alloc() : memref<32x16xf16, #pto.address_space<left>>
+    
+    // ===== Allocate accumulator =====
+    %c_l0c = memref.alloc() : memref<32x256xf32, #pto.address_space<acc>>
+    
+    // ===== K-loop: 64 iterations =====
+    %c0 = arith.constant 0 : index
+    %c1 = arith.constant 1 : index
+    %c16 = arith.constant 16 : index
+    %c64 = arith.constant 64 : index
+    
+    scf.for %k = %c0 to %c64 step %c1 {
+      // K offset for this iteration
+      %k_offset = arith.muli %k, %c16 : index
+      
+      // Buffer index: k mod 4
+      %c4 = arith.constant 4 : index
+      %buf_idx = arith.remui %k, %c4 : index
+      
+      // ===== Create subviews for current K tile =====
+      // A tile: A[0:32, k*16:(k+1)*16]
+      %A_tile = memref.subview %A_gm[0, %k_offset][32, 16][1, 1] 
+          : memref<32x1024xf16, #pto.address_space<gm>> to memref<32x16xf16, strided<[1024, 1], offset: ?>, #pto.address_space<gm>>
+      
+      // B tile: B[k*16:(k+1)*16, 0:256]
+      %B_tile = memref.subview %B_gm[%k_offset, 0][16, 256][1, 1]
+          : memref<1024x256xf16, #pto.address_space<gm>> to memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>
+      
+      // ===== Stage 1: Load B tile to L1 (4-buffer rotation) =====
+      // Creates MTE2→MTE1 dependency
+      %c0_idx = arith.constant 0 : index
+      %c1_idx = arith.constant 1 : index
+      %c2_idx = arith.constant 2 : index
+      
+      %is_buf0 = arith.cmpi eq, %buf_idx, %c0_idx : index
+      %is_buf1 = arith.cmpi eq, %buf_idx, %c1_idx : index
+      %is_buf2 = arith.cmpi eq, %buf_idx, %c2_idx : index
+      
+      scf.if %is_buf0 {
+        pto.tload ins(%B_tile : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>)
+            outs(%b_l1_0 : memref<16x256xf16, #pto.address_space<mat>>)
+      } else {
+        scf.if %is_buf1 {
+          pto.tload ins(%B_tile : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>)
+              outs(%b_l1_1 : memref<16x256xf16, #pto.address_space<mat>>)
+        } else {
+          scf.if %is_buf2 {
+            pto.tload ins(%B_tile : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>)
+                outs(%b_l1_2 : memref<16x256xf16, #pto.address_space<mat>>)
+          } else {
+            pto.tload ins(%B_tile : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>)
+                outs(%b_l1_3 : memref<16x256xf16, #pto.address_space<mat>>)
+          }
+        }
+      }
+      
+      // ===== Stage 2: Move B from L1 to L0B =====
+      // Creates MTE1→M dependency
+      scf.if %is_buf0 {
+        pto.tmov ins(%b_l1_0 : memref<16x256xf16, #pto.address_space<mat>>)
+            outs(%b_l0b_0 : memref<16x256xf16, #pto.address_space<right>>)
+      } else {
+        scf.if %is_buf1 {
+          pto.tmov ins(%b_l1_1 : memref<16x256xf16, #pto.address_space<mat>>)
+              outs(%b_l0b_1 : memref<16x256xf16, #pto.address_space<right>>)
+        } else {
+          scf.if %is_buf2 {
+            pto.tmov ins(%b_l1_2 : memref<16x256xf16, #pto.address_space<mat>>)
+                outs(%b_l0b_2 : memref<16x256xf16, #pto.address_space<right>>)
+          } else {
+            pto.tmov ins(%b_l1_3 : memref<16x256xf16, #pto.address_space<mat>>)
+                outs(%b_l0b_3 : memref<16x256xf16, #pto.address_space<right>>)
+          }
+        }
+      }
+      
+      // ===== Stage 3: Load A tile to L1 =====
+      pto.tload ins(%A_tile : memref<32x16xf16, strided<[1024, 1], offset: ?>, #pto.address_space<gm>>)
+          outs(%a_l1 : memref<32x16xf16, #pto.address_space<mat>>)
+      
+      // ===== Stage 4: Move A from L1 to L0A =====
+      pto.tmov ins(%a_l1 : memref<32x16xf16, #pto.address_space<mat>>)
+          outs(%a_l0a : memref<32x16xf16, #pto.address_space<left>>)
+      
+      // ===== Stage 5: Matmul (accumulate) =====
+      scf.if %is_buf0 {
+        pto.tmatmul ins(%a_l0a, %b_l0b_0 : memref<32x16xf16, #pto.address_space<left>>,
+                                           memref<16x256xf16, #pto.address_space<right>>)
+            outs(%c_l0c : memref<32x256xf32, #pto.address_space<acc>>)
+      } else {
+        scf.if %is_buf1 {
+          pto.tmatmul ins(%a_l0a, %b_l0b_1 : memref<32x16xf16, #pto.address_space<left>>,
+                                             memref<16x256xf16, #pto.address_space<right>>)
+              outs(%c_l0c : memref<32x256xf32, #pto.address_space<acc>>)
+        } else {
+          scf.if %is_buf2 {
+            pto.tmatmul ins(%a_l0a, %b_l0b_2 : memref<32x16xf16, #pto.address_space<left>>,
+                                               memref<16x256xf16, #pto.address_space<right>>)
+                outs(%c_l0c : memref<32x256xf32, #pto.address_space<acc>>)
+          } else {
+            pto.tmatmul ins(%a_l0a, %b_l0b_3 : memref<32x16xf16, #pto.address_space<left>>,
+                                               memref<16x256xf16, #pto.address_space<right>>)
+                outs(%c_l0c : memref<32x256xf32, #pto.address_space<acc>>)
+          }
+        }
+      }
+    }
+    
+    // ===== Store result to GM =====
+    pto.tstore ins(%c_l0c : memref<32x256xf32, #pto.address_space<acc>>)
+        outs(%C_gm : memref<32x256xf32, #pto.address_space<gm>>)
+    
+    return
+  }
+}

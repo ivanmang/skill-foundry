@@ -1,0 +1,36 @@
+#include "pto/pto-inst.hpp"
+using namespace pto;
+extern "C" __global__ AICORE void run_partition(__gm__ float* v1, __gm__ float* v2, int32_t v3, int32_t v4, int32_t v5, int32_t v6, int32_t v7) {
+  unsigned v8 = 1024;
+  unsigned v9 = 1048576;
+  unsigned v10 = 1;
+  unsigned v11 = 0;
+  int64_t v12 = 0;
+  int32_t v13 = 1048576;
+  int32_t v14 = 1024;
+  int32_t v15 = 16;
+  int32_t v16 = 1;
+  using T = float;
+  unsigned v17 = (unsigned) v3;
+  unsigned v18 = (unsigned) v4;
+  unsigned v19 = (unsigned) v5;
+  unsigned v20 = (unsigned) v6;
+  unsigned v21 = (unsigned) v7;
+  pto::Shape<-1, -1, -1, -1, -1> v22 = pto::Shape<-1, -1, -1, -1, -1>(v3, v4, v5, v6, v7);
+  pto::Stride<1048576, 1048576, 1048576, 1024, 1> v23 = pto::Stride<1048576, 1048576, 1048576, 1024, 1>();
+  GlobalTensor<float, pto::Shape<-1, -1, -1, -1, -1>, pto::Stride<1048576, 1048576, 1048576, 1024, 1>, pto::Layout::ND> v24 = GlobalTensor<float, pto::Shape<-1, -1, -1, -1, -1>, pto::Stride<1048576, 1048576, 1048576, 1024, 1>, pto::Layout::ND>(v1 + (((v11 + v11 * (unsigned) v13) + v11 * (unsigned) v13 + v11 * (unsigned) v13) + v11 * (unsigned) v14 + v11 * (unsigned) v16), v22, v23);
+  Tile<TileType::Vec, float, 256, 16, BLayout::RowMajor, -1, -1, SLayout::NoneBox, 512, PadValue::Null> v25 = Tile<TileType::Vec, float, 256, 16, BLayout::RowMajor, -1, -1, SLayout::NoneBox, 512, PadValue::Null>((int32_t) ((uint32_t) ((int32_t) (uint32_t) ((int32_t) (uint32_t) v3 * (uint32_t) v4) * (uint32_t) v5) * (uint32_t) v6), v7);
+  TASSIGN(v25, v12);
+  TLOAD(v25, v24);
+  unsigned v26 = (unsigned) v3;
+  unsigned v27 = (unsigned) v4;
+  unsigned v28 = (unsigned) v5;
+  unsigned v29 = (unsigned) v6;
+  unsigned v30 = (unsigned) v7;
+  pto::Shape<-1, -1, -1, -1, -1> v31 = pto::Shape<-1, -1, -1, -1, -1>(v3, v4, v5, v6, v7);
+  pto::Stride<1048576, 1048576, 1048576, 1024, 1> v32 = pto::Stride<1048576, 1048576, 1048576, 1024, 1>();
+  GlobalTensor<float, pto::Shape<-1, -1, -1, -1, -1>, pto::Stride<1048576, 1048576, 1048576, 1024, 1>, pto::Layout::ND> v33 = GlobalTensor<float, pto::Shape<-1, -1, -1, -1, -1>, pto::Stride<1048576, 1048576, 1048576, 1024, 1>, pto::Layout::ND>(v2 + (((v11 + v11 * (unsigned) v13) + v11 * (unsigned) v13 + v11 * (unsigned) v13) + v11 * (unsigned) v14 + v11 * (unsigned) v16), v31, v32);
+  TSTORE(v33, v25);
+  return;
+}
+

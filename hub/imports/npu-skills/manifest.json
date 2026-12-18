@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "npu-skills",
-  "scanned_at": "2026-12-18T04:00:40.870309+00:00",
+  "scanned_at": "2026-12-18T06:08:54.958955+00:00",
   "candidates": [
     {
       "name": "npu-a5-architecture",
@@ -32,7 +32,8 @@
         "ascend_docs/npu_arch_220_a2a3.md",
         "ascend_docs/npu_arch_300_a5.md"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-vf-patterns",
@@ -63,7 +64,8 @@
         "case-writing/vf-fusion-guide.md",
         "case-writing/vf-kernel-guide.md"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-sim-log-analysis",
@@ -89,7 +91,8 @@
         "performance/gen_pipeline_svg.py",
         "performance/scripts/vf_pto_isa_ipc_ub_mapping.py"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-lowering-search",
@@ -125,7 +128,8 @@
         "performance/lowering-search/weights.csv",
         "performance/lowering-search/weights.md"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-fa-case-studies",
@@ -157,7 +161,8 @@
         "performance/fa4_theory_performance/reference.md",
         "performance/fa4_theory_performance/scripts/theory_estimate.py"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-mixed-kernel-profiling",
@@ -176,7 +181,8 @@
         "profiling/trace_schema_notes.md",
         "performance/msprof-simulator-profiling.md"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-epc-measurement",
@@ -201,7 +207,8 @@
         "measurement/throughput-sweep.md",
         "performance/validated-results.md"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-benchmark-references",
@@ -224,7 +231,8 @@
         "benchmarks/ops-transformer-benchmark.md",
         "benchmarks/ops-transformer-linear-recurrent.md"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-testcase-debugging",
@@ -279,7 +287,8 @@
         "pto-isa/journeys/tfillpad-custom-padvalue.md",
         "pto-isa/journeys/tpush_tpop_design.md"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-pto-isa-reference",
@@ -346,7 +355,8 @@
         "pto-isa/verification/static-and-runtime-checks-report.md",
         "isa_assert_analysis/README.md"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-torch-jit",
@@ -360,7 +370,8 @@
         "pto-isa/torch_jit/INDEX.md",
         "pto-isa/torch_jit/scripts/jit_profile.py"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-ptoas-tpush-tpop",
@@ -418,7 +429,8 @@
         "pto-as/shape-sweep/theory_predict.py",
         "pto-as/shape-sweep/update_skills.py"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-ca-instruction-breakdown",
@@ -771,7 +783,8 @@
         "pto-as/ca-instruction-breakdown/scripts/version_delete_ecs.sh",
         "pto-as/ca-instruction-breakdown/scripts/vmi_sim_env.sh"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-vmi-performance",
@@ -787,7 +800,8 @@
         "pto-as/vmi-performance-analysis/regression-skill.md",
         "pto-as/vmi-performance-analysis/vmi-performance-final-report.md"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-pypto-pipeline",
@@ -819,7 +833,8 @@
         "pypto/test_cases/st_reference/main.cpp",
         "pypto/tpu_llo_vs_pypto_cv_pipeline.md"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-ascendc-micro-api",
@@ -836,7 +851,8 @@
         "ascendc/micro_api/INDEX.md",
         "ascendc/micro_api/overview.md"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-xpu-cross-platform",
@@ -1020,7 +1036,8 @@
         "xpu_analysis/xla_gpu/fusion_scheduling_comparison.md",
         "xpu_analysis/xla_gpu/npu_compiler_fusion_summary.md"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-ops-transformer-cases",
@@ -1066,7 +1083,8 @@
         "ffn-moe-cases/ops/moe_permute.md",
         "ffn-moe-cases/ops/moe_router.md"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-dv121-campaign",
@@ -1107,7 +1125,8 @@
         "dv121/scripts/generate.py",
         "dv121/scripts/run_ptoisa.py"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-seg-topics",
@@ -1208,7 +1227,8 @@
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_skill.md",
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_2026-05-10/README.md"
       ],
-      "self_containment": "evidence"
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-tile-model",
@@ -1232,7 +1252,8 @@
         "tile_programming_model_analysis/05_case_studies/tile_dsls.md",
         "tile_programming_model_analysis/INDEX.md"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     },
     {
       "name": "npu-simt-inline-asm",
@@ -1245,7 +1266,8 @@
       "files": [
         "simt/simt-inline-asm/SKILL.md"
       ],
-      "self_containment": ""
+      "rejected": false,
+      "action": "promoted"
     }
   ]
 }

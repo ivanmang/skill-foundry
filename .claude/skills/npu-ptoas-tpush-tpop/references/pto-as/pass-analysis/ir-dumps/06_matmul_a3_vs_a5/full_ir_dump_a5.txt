@@ -1,0 +1,46 @@
+#include "pto/pto-inst.hpp"
+using namespace pto;
+extern "C" __global__ AICORE void matmul_simple(__gm__ half* v1, __gm__ half* v2, __gm__ float* v3) {
+  int64_t v4 = 0;
+  int64_t v5 = 2048;
+  using T = float;
+  Tile<TileType::Mat, half, 32, 32, BLayout::RowMajor, 32, 32> v6;
+  TASSIGN(v6, v4);
+  Tile<TileType::Mat, half, 32, 32, BLayout::RowMajor, 32, 32> v7;
+  TASSIGN(v7, v5);
+  Tile<TileType::Left, half, 32, 32, BLayout::RowMajor, 32, 32> v8;
+  TASSIGN(v8, v4);
+  Tile<TileType::Right, half, 32, 32, BLayout::RowMajor, 32, 32> v9;
+  TASSIGN(v9, v4);
+  Tile<TileType::Acc, float, 32, 32, BLayout::RowMajor, 32, 32> v10;
+  TASSIGN(v10, v4);
+  using GTShape_195203204977872 = pto::Shape<1, 1, 1, 32, 32>;
+  using GTStride_195203204977872 = pto::Stride<1024, 1024, 1024, 32, 1>;
+  constexpr pto::Layout GT_195203204977872_layout = pto::Layout::ND;
+  GTShape_195203204977872 v11 = GTShape_195203204977872();
+  GTStride_195203204977872 v12 = GTStride_195203204977872();
+  using GT_195203204977872 = GlobalTensor<half, GTShape_195203204977872, GTStride_195203204977872, GT_195203204977872_layout>;
+  GT_195203204977872 v13 = GT_195203204977872(v1, v11, v12);
+  TLOAD(v6, v13);
+  using GTShape_195203204934304 = pto::Shape<1, 1, 1, 32, 32>;
+  using GTStride_195203204934304 = pto::Stride<1024, 1024, 1024, 32, 1>;
+  constexpr pto::Layout GT_195203204934304_layout = pto::Layout::ND;
+  GTShape_195203204934304 v14 = GTShape_195203204934304();
+  GTStride_195203204934304 v15 = GTStride_195203204934304();
+  using GT_195203204934304 = GlobalTensor<half, GTShape_195203204934304, GTStride_195203204934304, GT_195203204934304_layout>;
+  GT_195203204934304 v16 = GT_195203204934304(v2, v14, v15);
+  TLOAD(v7, v16);
+  TMOV(v8, v6);
+  TMOV(v9, v7);
+  TMATMUL(v10, v8, v9);
+  using GTShape_195203204979168 = pto::Shape<1, 1, 1, 32, 32>;
+  using GTStride_195203204979168 = pto::Stride<1024, 1024, 1024, 32, 1>;
+  constexpr pto::Layout GT_195203204979168_layout = pto::Layout::ND;
+  GTShape_195203204979168 v17 = GTShape_195203204979168();
+  GTStride_195203204979168 v18 = GTStride_195203204979168();
+  using GT_195203204979168 = GlobalTensor<float, GTShape_195203204979168, GTStride_195203204979168, GT_195203204979168_layout>;
+  GT_195203204979168 v19 = GT_195203204979168(v3, v17, v18);
+  TSTORE(v19, v10);
+  return;
+}
+

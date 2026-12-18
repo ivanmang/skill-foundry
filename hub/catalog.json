@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T03:23:16.126318+00:00",
+  "generated": "2026-12-18T06:08:54.980129+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -775,6 +775,19 @@
       "status": "published"
     },
     {
+      "name": "npu-a5-architecture",
+      "description": "A5/A6 AI Core and vector/SIMT pipeline reference (incl. the ascend_docs arch notes): AIC/AIV structure, memory hierarchy, IFU-IDU-OOO-ISU-EXU pipeline, SIMT latency/scheduling/dcache model, ISA log mnemonics, A5-vs-A6 and A2A3-vs-A5 comparisons. Use when a kernel question is really a hardware question (issue model, bank behavior, cache, cross-arch deltas) and the answer must come from the architecture docs. Not for EXU scheduling rules (skill:npu-a5-exu-model) or kernel-writing patterns (npu-vf-patterns).",
+      "category": "npu-uarch",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "npu-a5-exu-model",
       "description": "Use when writing or scheduling A5 (NPU_ARCH 3101) CCE vector kernels: deciding which EXU an instruction issues on, whether ops dual-issue, why slide-heavy loops serialize, or balancing work across EXQ0/EXQ1. A5 facts, sim-validated; A6 deltas marked inline (see npu-a6-migration for the full A6 model).",
       "category": "npu-uarch",
@@ -797,6 +810,19 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-ascendc-micro-api",
+      "description": "AscendC micro_api intrinsics reference and overview. Use when a kernel is written at the AscendC micro_api layer and intrinsic semantics or usage is needed. Not for the PTO tile layer (npu-pto-isa-reference) or CCE authoring (skill:cce-run).",
+      "category": "npu-uarch",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
       "maturity": "ready",
       "status": "published"
     },
@@ -875,6 +901,45 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-pto-isa-reference",
+      "description": "PTO-ISA reference: documented instructions (TLOAD, TASSIGN, TFILLPAD, TQUANT, TPUSH/TPOP A3+A5 guides, ISA layout), memory model, NZ format and tile slicing, A5 intrinsic IR and the VPTO specs, ST testing guides (cpu-sim, npu-sim, ascendc-st), verification plans, and the ISA-assert analysis. Use when exact instruction semantics, encodings, or lowering behavior is the question. Not for TPUSH/TPOP dataflow design (npu-ptoas-tpush-tpop) or Python bindings (npu-torch-jit).",
+      "category": "npu-uarch",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-ptoas-tpush-tpop",
+      "description": "PTO-AS backend and TPUSH/TPOP ring-buffer dataflow: the ISA design plus next-gen BMU and ST variants, cluster-ID/CVID mapping, pass analysis over IR dumps, shape sweeps, the e2e incore regression, and the testcase generator. Use when the compiler backend, dataflow path, or ID mapping is the subject. Not for VMI/CA metrics (npu-vmi-performance, npu-ca-instruction-breakdown).",
+      "category": "npu-uarch",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-pypto-pipeline",
+      "description": "PyPTO-to-PTOAS compiler pipeline: the E2E stage flow, ExpandMixedKernel AIV coloring, PA4 paged-attention passes, bufid/cube sync analysis, pass dump examples, loop pipelining, memory-model comparison, and the TPU-LLO vs PyPTO CV pipeline comparison. Use when the compiler's transformations (not the kernel) are under analysis. Not for PyPTO operator development workflows (skill:pypto-op-orchestrator).",
+      "category": "npu-uarch",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
       "maturity": "ready",
       "status": "published"
     },
