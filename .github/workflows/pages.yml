@@ -6,6 +6,10 @@ on:
     paths:
       - "index.html"
       - "site/**"
+      - ".claude/skills/**"
+      - "hub/catalog.json"
+      - "scripts/build_skills_graph.py"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +33,12 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
+      # Regenerate the skills graph from the catalog + skill relations — the
+      # graph JSON is generated, never committed, so the page can never go
+      # stale relative to the corpus.
+      - name: Regenerate the skills graph
+        run: python3 scripts/build_skills_graph.py
 
       # Stage the self-contained site plus the skills graph.
       - name: Stage site
