@@ -2,6 +2,9 @@
 name: npu-epc-measurement
 description: >
   Elements-per-cycle measurement on the A5/A2A3 simulators: per-instruction throughput, tile-shape sweeps to CSV, camodel ISA verification, and the validated-results table (VLD=9, VADD=7, VGATHER2=28 cycles). Use when a rate or latency number is needed for a roofline or stage model. Not for dav-3510 per-opcode busy-cycle measurement (skill:single-opcode-rate).
+relations:
+  composes_with: [npu-benchmark-references]
+  similar_to: [single-opcode-rate]
 license: See references/LICENSE
 category: npu-perf
 origin: library

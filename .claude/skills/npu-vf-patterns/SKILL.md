@@ -2,6 +2,8 @@
 name: npu-vf-patterns
 description: >
   Vector-kernel pattern recipes for A5/A6: sort, index-generation, compare-select, strided/unaligned access, intlv/dintlv, broadcast/duplicate, convert, ND-to-NZ, squeeze/TopK, intermediate working-layout search, and the vf-kernel + vf-fusion authoring guides (PTO tile level to handwritten VF). Use when writing or reviewing a CCE kernel and the question is which instruction pattern spells a rearrangement or computation. Not for distribution modes (skill:npu-dist-modes), loop structure (skill:npu-loop-patterns), or reductions (skill:npu-reduce-recipes).
+relations:
+  composes_with: [npu-a5-exu-model, npu-dist-modes, npu-loop-patterns, npu-reduce-recipes]
 license: See references/LICENSE
 category: npu-kernel
 origin: library

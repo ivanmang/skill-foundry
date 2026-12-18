@@ -2,6 +2,8 @@
 name: npu-ops-transformer-cases
 description: >
   ops-transformer case corpus: the unified cases.yaml catalog for attention, FFN, MoE, and GMM ops (single-node, no mc2) plus per-op documentation from both the attention and ffn-moe case sets. Use when picking, extending, or reviewing benchmark cases for those op families. Not for EPC reference data (npu-benchmark-references).
+relations:
+  composes_with: [npu-fa-case-studies]
 license: See references/LICENSE
 category: npu-studies
 origin: library

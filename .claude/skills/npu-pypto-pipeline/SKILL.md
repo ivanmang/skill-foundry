@@ -2,6 +2,8 @@
 name: npu-pypto-pipeline
 description: >
   PyPTO-to-PTOAS compiler pipeline: the E2E stage flow, ExpandMixedKernel AIV coloring, PA4 paged-attention passes, bufid/cube sync analysis, pass dump examples, loop pipelining, memory-model comparison, and the TPU-LLO vs PyPTO CV pipeline comparison. Use when the compiler's transformations (not the kernel) are under analysis. Not for PyPTO operator development workflows (skill:pypto-op-orchestrator).
+relations:
+  composes_with: [pypto-op-orchestrator]
 license: See references/LICENSE
 category: npu-uarch
 origin: library

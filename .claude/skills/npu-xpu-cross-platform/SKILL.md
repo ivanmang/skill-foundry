@@ -2,6 +2,8 @@
 name: npu-xpu-cross-platform
 description: >
   Cross-platform compiler and accelerator analysis: XLA GPU, TPU, Habana, Hexagon, TileLang, CuTeDSL, and AscendNPU-IR stack comparisons, plus the GPU atomic-add and PTX-div studies. Use when an Ascend design decision should be informed by how other accelerator stacks solved the same problem. Not for Ascend kernel authoring or measurement.
+relations:
+  similar_to: [npu-tile-model]
 license: See references/LICENSE
 category: npu-studies
 origin: library

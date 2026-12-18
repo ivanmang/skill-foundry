@@ -2,6 +2,8 @@
 name: npu-torch-jit
 description: >
   Run PTO kernels from Python: port a kernel to a Python callable, the ctypes FFI bridge (call_kernel), bisheng JIT compilation, and profiling with msprof or torch_npu.profiler (jit_profile.py). Use when a testcase needs a Python harness or JIT-side profiling. Not for C++ ST runs (skill:run-testcase) or the ISA itself (npu-pto-isa-reference).
+relations:
+  composes_with: [npu-pto-isa-reference, run-testcase]
 license: See references/LICENSE
 category: npu-kernel
 origin: library

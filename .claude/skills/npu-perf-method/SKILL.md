@@ -8,6 +8,9 @@ description: >
   Not for reading measured logs (skill:npu-sim-log-analysis) or on-device msprof
   profiling (skill:npu-mixed-kernel-profiling).
 category: npu-perf
+relations:
+  composes_with: [npu-epc-measurement, npu-benchmark-references]
+  similar_to: [stage-model]
 license: CANN Open Software License Agreement Version 2.0
 origin: native
 maturity: ready

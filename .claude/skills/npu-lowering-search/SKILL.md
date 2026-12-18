@@ -2,6 +2,8 @@
 name: npu-lowering-search
 description: >
   Measured lowering/unroll/layout candidate search for A5/A6: per-arch weights, merge-mode cells, shortlists within 33%, arch-paths for the next arch, and the measure-and-update loop. Use when deciding which lowering, unroll width, or register layout to build before writing code. Not for the pattern spelling once the candidate is chosen (skill:npu-dist-modes, npu-vf-patterns).
+relations:
+  composes_with: [npu-vf-patterns, npu-epc-measurement]
 license: See references/LICENSE
 category: npu-perf
 origin: library

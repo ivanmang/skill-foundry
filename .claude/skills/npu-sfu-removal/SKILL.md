@@ -2,6 +2,8 @@
 name: npu-sfu-removal
 description: >
   Design SIMT_VF alternatives to SFU vbitsort (TSort32): build the ST testcases, measure A5/A6 camodel rvec and kernel ticks, and write the performance-comparison report (report style bundled). Use when exploring DV300 VBS removal, TSort32_simtvf_rank vs TSort32.hpp, or regenerating the tsort32 perf tables. Not for general kernel patterns (skill:npu-vf-patterns) or the EXU issue model (skill:npu-a5-exu-model).
+relations:
+  composes_with: [npu-epc-measurement]
 license: See references/LICENSE
 category: npu-kernel
 origin: library

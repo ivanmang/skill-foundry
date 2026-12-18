@@ -2,6 +2,9 @@
 name: npu-vselrv2-broadcast
 description: >
   Replace repeated UB broadcast loads with VSELRV2 register-table lookups in A6 (DAV_9201/9202) __cce_simd VF kernels: diagnosing E2B_B16 / c_cycle_ldq_stall / VST-VLD waits, VBR overhead, register pressure, and odd/even-lane errors, with a packed FP4-to-BF16 NZ grouped-dequant example (source doc in Chinese). Use when a small coefficient table is re-loaded and broadcast each iteration and the loads or barriers stall consumers, and the lookup LNQ (EXU2) has idle slots in the loop. Not for high-level AscendC broadcast-op selection or A5 kernels — VSELRV2 is A6-only.
+relations:
+  depends_on: [npu-a6-migration]
+  similar_to: [npu-dist-modes]
 license: See references/LICENSE
 category: npu-kernel
 origin: library

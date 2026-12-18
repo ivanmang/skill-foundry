@@ -2,6 +2,8 @@
 name: npu-sim-log-analysis
 description: >
   Read A5 simulator and PMU evidence: log analysis over 200+ counters, pipeline timeline reconstruction, VF latency extraction, EXU/IPC analysis, UB grant analysis, VGATHER2 latency model, and the vf-to-pto-isa IPC/UB mapping tooling. Use when a kernel's measured behavior must be explained from dumps and counters instead of guessed. Not for on-device msprof profiling (npu-mixed-kernel-profiling) or roofline budgeting (skill:npu-perf-method).
+relations:
+  composes_with: [npu-perf-method, npu-fa-case-studies]
 license: See references/LICENSE
 category: npu-perf
 origin: library

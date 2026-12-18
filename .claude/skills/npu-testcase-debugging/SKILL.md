@@ -2,6 +2,8 @@
 name: npu-testcase-debugging
 description: >
   Debug wrong kernel output and simulation failures: the testcase-debugger flow, UB overlap and predicate bugs, SSBUF cross-core hangs, A2A3 mask-controlled op overlap, cube bufid mismatch, FA4 conditional-rescaling mismatch, board-only failures, plus the real pto-isa debug journeys and lessons. Use when a gold mismatch, sim failure, or hang needs triage. Not for performance diagnosis (npu-sim-log-analysis).
+relations:
+  composes_with: [pto-isa, npu-pto-isa-reference, npu-sim-log-analysis]
 license: See references/LICENSE
 category: npu-kernel
 origin: library
