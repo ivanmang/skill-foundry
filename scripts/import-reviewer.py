@@ -76,6 +76,9 @@ def main() -> int:
     if not payload.strip():
         return 2
     message = (instruction + "\n\n" + payload) if instruction else payload
+    # execve forbids NUL bytes in argv; a stray NUL in a payload never carries
+    # review meaning — drop it rather than crash the judge call.
+    message = message.replace("\x00", "")
     last_error = ""
     for attempt in range(MAX_ATTEMPTS):
         if attempt:
