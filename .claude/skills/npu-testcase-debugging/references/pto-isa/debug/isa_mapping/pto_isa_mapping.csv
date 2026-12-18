@@ -1,0 +1,142 @@
+PTO-ISA,A3 ISA Instruction,A3 CCE Intrinsic,A5 ISA Instruction,A5 CCE Intrinsic,Pipe
+TLOAD (GM→UB),MOV_SRC_TO_DST_ALIGN,copy_gm_to_ubuf_align_b8/b16/b32,MOV_SRC_TO_DST_ALIGNv2,copy_gm_to_ubuf_align_v2,MTE2
+TLOAD (GM→L1),MOV_SRC_TO_DST_ALIGN,"copy_gm_to_cbuf_multi_nd2nz_b8/b16/b32s, copy_gm_to_cbuf",,,MTE2
+TSTORE (UB→GM),MOV_SRC_TO_DST_ALIGN,copy_ubuf_to_gm_align_b8/b16/b32,MOV_SRC_TO_DST_ALIGNv2,copy_ubuf_to_gm_align_v2,MTE3
+TSTORE (L1→GM),MOV_SRC_TO_DST_ALIGN,"copy_cbuf_to_gm, copy_matrix_cc_to_gm",,,MTE3
+TCOPY,COPY_UB_TO_UB,copy_ubuf_to_ubuf,,,VEC
+TPREFETCH,MOV_SRC_TO_DST_ALIGN,copy_gm_to_ubuf_align_b8/b16/b32 (via TLoad),MOV_SRC_TO_DST_ALIGNv2,copy_gm_to_ubuf_align_v2 (via TLoad),MTE2
+"Event\<src,dst\>",SET_FLAG / WAIT_FLAG,set_flag / wait_flag,SET_FLAG / WAIT_FLAG,set_flag / wait_flag,MTE2/VEC/MTE3
+"TPUSH (C2V, Acc→GM)",WAIT_FLAG_DEV + COPY_CC_TO_CBUF + MOV_SRC_TO_DST_ALIGN + FFTS_CROSS_CORE_SYNC,"wait_flag_dev (allocate), copy_matrix_cc_to_gm (TSTORE Acc→GM), ffts_cross_core_sync (record)",,,FIXP/MTE3
+"TPUSH (V2C, UB→GM)",WAIT_FLAG_DEV + MOV_SRC_TO_DST_ALIGN + FFTS_CROSS_CORE_SYNC,"wait_flag_dev (allocate), copy_ubuf_to_gm_align (TSTORE UB→GM), ffts_cross_core_sync (record)",,,MTE3
+"TPOP (C2V, GM→UB)",WAIT_FLAG_DEV + MOV_SRC_TO_DST_ALIGN + FFTS_CROSS_CORE_SYNC,"wait_flag_dev (wait), copy_gm_to_ubuf_align (TLOAD GM→UB), ffts_cross_core_sync (free)",,,MTE2
+"TPOP (V2C, GM→L1)",WAIT_FLAG_DEV + MOV_SRC_TO_DST_ALIGN + FFTS_CROSS_CORE_SYNC,"wait_flag_dev (wait), copy_gm_to_cbuf (TLOAD GM→L1), ffts_cross_core_sync (free)",,,MTE2
+pipe_barrier,BAR,pipe_barrier,BAR,pipe_barrier,ALL
+TASSIGN,(no ISA — address binding only),(compile-time address assignment),(no ISA — address binding only),(compile-time address assignment),—
+TADD,VADD,vadd,RV_VADD,vadd,VEC
+TSUB,VSUB,vsub,RV_VSUB,vsub,VEC
+TMUL,VMUL,vmul,RV_VMUL,vmul,VEC
+TDIV,VDIV,vdiv,RV_VDIV,vdiv,VEC
+TMAX,VMAX,vmax,RV_VMAX,vmax,VEC
+TMIN,VMIN,vmin,RV_VMIN,vmin,VEC
+TAND,VAND,vand,RV_VAND,vand,VEC
+TOR,VOR,vor,RV_VOR,vor,VEC
+TXOR,VOR + VAND + VNOT,"vor, vand, vnot",RV_VOR + RV_VAND + RV_VNOT,"vor, vand, vnot",VEC
+TADDS,VADDS,vadds,RV_VADDS,vadds,VEC
+TSUBS,VADDS,vadds (negated scalar),RV_VADDS,vadds (negated scalar),VEC
+TMULS,VMULS,vmuls,RV_VMULS,vmuls,VEC
+TDIVS,VDIV + VCONV + VECTOR_DUP,"vector_dup, vdiv, vmuls, vconv_s322f32, vconv_f322s32z, vconv_s162f16, vconv_f162s16z",RV_VDIV + RV_VBR + RV_VCVT,"vbr, vdiv, vmuls, vcvt",VEC
+TMAXS,VMAXS,vmaxs,RV_VMAXS,vmaxs,VEC
+TMINS,VMINS,vmins,RV_VMINS,vmins,VEC
+TANDS,VECTOR_DUP + VAND,"vector_dup, vand",RV_VBR + RV_VAND,"vbr, vand",VEC
+TORS,VECTOR_DUP + VOR,"vector_dup, vor",RV_VBR + RV_VOR,"vbr, vor",VEC
+TXORS,VECTOR_DUP + VOR + VAND + VNOT,"vector_dup, vor, vand, vnot",RV_VBR + RV_VOR + RV_VAND + RV_VNOT,"vbr, vor, vand, vnot",VEC
+TABS,VABS,vabs,RV_VABS,vabs,VEC
+TRELU,VRELU,vrelu,RV_VRELU,vrelu,VEC
+TEXP,VEXP,vexp,RV_VEXP,vexp,VEC
+TSQRT,VSQRT,vsqrt,RV_VSQRT,vsqrt,VEC
+TRSQRT,VRSQRT,"vrsqrt (fast); vector_dup, vsqrt, vdiv (high-precision)",RV_VDIV + RV_VBR,"vbr, vsqrt, vdiv (high-precision)",VEC
+TLOG,VLN,vln,RV_VLN,vln,VEC
+TNEG,VMULS,vmuls (scalar=-1),RV_VMULS,vmuls (scalar=-1),VEC
+TNOT,VNOT,vnot,RV_VNOT,vnot,VEC
+TRECIP,VDIV,"vector_dup, vdiv (1/src via TDIVS)",RV_VDIV + RV_VBR,"vbr, vdiv (1/src via TDIVS)",VEC
+TCMP,VCMPV_*,"vcmpv_eq, vcmpv_ne, vcmpv_lt, vcmpv_gt, vcmpv_ge, vcmpv_le",RV_VCMP_*,"vcmp_eq, vcmp_ne, vcmp_lt, vcmp_gt, vcmp_ge, vcmp_le",VEC
+TCMPS,VCMPVS_*,"vcmpvs_eq, vcmpvs_ne, vcmpvs_lt, vcmpvs_gt, vcmpvs_ge, vcmpvs_le",RV_VCMPS_*,"vcmps_eq, vcmps_ne, vcmps_lt, vcmps_gt, vcmps_ge, vcmps_le",VEC
+TSEL,VSEL,vsel,RV_VSEL,"vsel, plds, pintlv_b16, punpack",VEC
+TSELS,VSEL + VECTOR_DUP,"vector_dup, vsel",RV_VSEL + RV_VBR,"vbr, vsel, plds",VEC
+TCI,VECTOR_DUP + VCONV + VADDS (multi-row); Scalar loop (single-row),"vector_dup, vconv_f322s32r, vconv_f322f16r, vconv_f162s16r, vadds",RV_VCI + RV_VMULS + RV_VADDS,"vci, vmuls, vadds",VEC
+TAXPY,VAXPY,vaxpy,RV_VAXPY,vaxpy,VEC
+TLRELU,VLRELU,vlrelu,RV_VLRELU,vlrelu,VEC
+TEXPANDS (Vec),VECTOR_DUP,vector_dup,RV_VBR,vbr,VEC
+TEXPANDS (Mat),CREATE_CBUF_MATRIX,"create_cbuf_matrix, create_cbuf_matrix_bf16",CREATE_CBUF_MATRIX,"create_cbuf_matrix, create_cbuf_matrix_bf16",CUBE
+TCVT,VCONV_*,"vconv_f322f16{a,c,f,o,r,z}, vconv_f162f32, vconv_s322f32, vconv_f322s32{a,c,f,r,z}, vconv_s162f16, vconv_f162s16{a,c,f,r,z}, vconv_bf162f32, vconv_f322bf16{a,c,f,r,z}, vconv_s82f16, vconv_u82f16, vconv_f162s8{a,c,f,r,z}, vconv_f162u8{a,c,f,r,z}, vconv_deq, ...",RV_VCVT_*,"vcvt (unified API: handles F2F, I2I, I2F, F2I conversions)",VEC
+TSHLS,VSHL,vshl,RV_VSHL,vshl,VEC
+TSHRS,VSHR,vshr,RV_VSHR,vshr,VEC
+TFILLPAD,VECTOR_DUP + VCOPY,"vector_dup, vcopy",RV_VBR + RV_VMOV,"vbr, vmov",VEC
+TSHL (tile op tile),Scalar loop (<<),scalar shift (no dedicated VEC instruction),,,SCALAR
+TSHR (tile op tile),Scalar loop (>>),scalar shift (no dedicated VEC instruction),,,SCALAR
+TGATHER,VGATHER,"vmuls, vgather, vreducev2",RV_VGATHER2,vgather2,VEC
+TGATHERB,VGATHERB,vgatherb,RV_VGATHER2_BC,vgather2_bc,VEC
+TSCATTER,VECTOR_DUP + Scalar store,"vector_dup (init), scalar indexed store",RV_VSCAT,vscat,VEC
+TSORT32,VBS32 + MOV_UB_TO_UB + MOVEV,"vbitsort, copy_ubuf_to_ubuf",VBS32 + MOV_UB_TO_UB,"vbitsort, copy_ubuf_to_ubuf",PUSHQ/VEC
+TMRGSORT,VMS4V2 + MOV_UB_TO_UB,"vmrgsort4, copy_ubuf_to_ubuf",VMS4V2 + MOV_UB_TO_UB,"vmrgsort4, copy_ubuf_to_ubuf",PUSHQ/VEC
+TROWSUM,VADD + VCADD + VCGADD,"vadd, vcadd, vcgadd",RV_VADD + RV_VCADD,"vadd, vcadd",VEC
+TROWMAX,VMAX + VCMAX + VCGMAX,"vmax, vcmax, vcgmax",RV_VMAX + RV_VCMAX,"vmax, vcmax",VEC
+TROWMIN,VMIN + VCMIN + VCGMIN,"vmin, vcmin, vcgmin",RV_VMIN + RV_VCMIN,"vmin, vcmin",VEC
+TROWPROD,VMUL,vmul,RV_VMUL,vmul,VEC
+TROWARGMAX,VCMAX + VREDUCEV2,"vcmax (index mode), vreducev2",RV_VCMAX + RV_VCMP_*,"vcmax (index mode), vcmp_*",VEC
+TROWARGMIN,VCMIN + VREDUCEV2,"vcmin (index mode), vreducev2",RV_VCMIN + RV_VCMP_*,"vcmin (index mode), vcmp_*",VEC
+TCOLSUM,VADD,"vadd, copy_ubuf_to_ubuf",RV_VADD,vadd,VEC
+TCOLMAX,VMAX,"vmax, copy_ubuf_to_ubuf",RV_VMAX,vmax,VEC
+TCOLMIN,VMIN,"vmin, copy_ubuf_to_ubuf",RV_VMIN,vmin,VEC
+TCOLPROD,VMUL,"vmul, copy_ubuf_to_ubuf",RV_VMUL,vmul,VEC
+TCOLARGMAX,VADDS + VCMPV + VSEL + VMAX,"vadds, vmax, copy_ubuf_to_ubuf",RV_VADDS + RV_VCMP_* + RV_VSEL + RV_VMAX,"vadds, vcmp_*, vsel, vmax",VEC
+TCOLARGMIN,VADDS + VCMPV + VSEL + VMIN,"vadds, vmin, copy_ubuf_to_ubuf",RV_VADDS + RV_VCMP_* + RV_VSEL + RV_VMIN,"vadds, vcmp_*, vsel, vmin",VEC
+TROWEXPANDADD,VBRCB + VADD,"vbrcb, vadd",RV_VDUP + RV_VADD,"vldas, vldus, vdup, vadd",VEC
+TROWEXPANDSUB,VBRCB + VSUB,"vbrcb, vsub",RV_VDUP + RV_VSUB,"vldas, vldus, vdup, vsub",VEC
+TROWEXPANDMUL,VBRCB + VMUL,"vbrcb, vmul",RV_VDUP + RV_VMUL,"vldas, vldus, vdup, vmul",VEC
+TROWEXPANDDIV,VBRCB + VDIV,"vbrcb, vdiv",RV_VDUP + RV_VDIV,"vldas, vldus, vdup, vdiv",VEC
+TROWEXPANDMAX,VBRCB + VMAX,"vbrcb, vmax",RV_VDUP + RV_VMAX,"vldas, vldus, vdup, vmax",VEC
+TROWEXPANDMIN,VBRCB + VMIN,"vbrcb, vmin",RV_VDUP + RV_VMIN,"vldas, vldus, vdup, vmin",VEC
+TROWEXPANDEXPDIF,VBRCB + VSUB + VEXP,"vbrcb, vsub, vexp (via TROWEXPANDSUB + TEXP)",RV_VEXPDIF / RV_VSUB + RV_VEXP,"vexpdif (f32), vsub + vexp (f16)",VEC
+TCOLEXPANDADD,VADD,vadd,RV_VADD,vadd,VEC
+TCOLEXPANDSUB,VSUB,vsub,RV_VSUB,vsub,VEC
+TCOLEXPANDMUL,VMUL,vmul,RV_VMUL,vmul,VEC
+TCOLEXPANDDIV,VDIV,vdiv,RV_VDIV,vdiv,VEC
+TCOLEXPANDMAX,VMAX,vmax,RV_VMAX,vmax,VEC
+TCOLEXPANDMIN,VMIN,vmin,RV_VMIN,vmin,VEC
+TCOLEXPANDEXPDIF,VSUB + VEXP,"vsub, vexp (via ColExpandExpdifOp)",RV_VEXPDIF / RV_VSUB + RV_VEXP,"vexpdif (f32), vsub + vexp (f16)",VEC
+TPARTADD,VADD,"vadd, copy_ubuf_to_ubuf",RV_VADD,vadd,VEC
+TPARTMUL,VMUL,"vmul, copy_ubuf_to_ubuf",RV_VMUL,vmul,VEC
+TPARTMAX,VMAX,"vmax, copy_ubuf_to_ubuf",RV_VMAX,vmax,VEC
+TPARTMIN,VMIN,"vmin, copy_ubuf_to_ubuf",RV_VMIN,vmin,VEC
+TPRELU,VMUL + VCMPVS + VSEL,"vmul, vcmpvs_*, vsel",RV_VMUL + RV_VCMPS_* + RV_VSEL,"vmul, vcmps_*, vsel",VEC
+TREM,VDIV + VSUB + VMUL + VCMPVS + VSEL + VCONV,"vdiv, vconv_f322f32f, vmul, vsub, vcmpvs_lt, vadd, vsel (int: +vconv_s322f32, vconv_f322s32r)",RV_VDIV + RV_VSUB + RV_VMUL + RV_VCMPS_* + RV_VSEL + RV_VCVT,"vdiv, vcvt, vmul, vsub, vcmps_*, vadd, vsel",VEC
+TREMS,VDIV + VSUB + VMULS + VCMPVS + VSEL + VCONV,"vector_dup, vdiv, vconv_f322f32f, vmuls, vsub, vcmpvs_lt, vadds, vsel (int: +vconv_s322f32, vconv_f322s32r)",RV_VDIV + RV_VSUB + RV_VMULS + RV_VCMPS_* + RV_VSEL + RV_VCVT,"vbr, vdiv, vcvt, vmuls, vsub, vcmps_*, vadds, vsel",VEC
+TFMOD,VDIV + VCONV + VMUL + VSUB,"vdiv, vconv_f322f32z, vmul, vsub",RV_VDIV + RV_VCVT + RV_VMUL + RV_VSUB,"vdiv, vcvt, vmul, vsub",VEC
+TFMODS,VDIV + VCONV + VMULS + VSUB,"vector_dup, vdiv, vconv_f322f32z, vmuls, vsub",RV_VDIV + RV_VCVT + RV_VMULS + RV_VSUB,"vbr, vdiv, vcvt, vmuls, vsub",VEC
+TDEQUANT,VCONV + VADDS + VMULS,"vconv_s162f32, vconv_s82f16, vconv_f162f32, vadds, vmuls",RV_VCVT + RV_VADDS + RV_VMULS,"vcvt, vadds, vmuls",VEC
+TQUANT,VMUL + VBRCB + VADD + VCONV_*,"vmul, vbrcb, vadd, vconv_f322f16, vconv_f322s32r, vconv_s82f16 (via TROWEXPANDMUL + TROWEXPANDADD + TCVT)",RV_VCVT + RV_VMUL + ...,"vcvt, vmul, vadd, vbr (via VEC composite)",VEC
+TTRI,VECTOR_DUP + SET_VECTOR_MASK,"vector_dup, set_vector_mask, pipe_barrier",RV_VBR + RV_VCMP_* + RV_VSEL,"vbr, vcmp_*, vsel",VEC
+TMATMUL,MMAD,mad,MMAD,mad,CUBE
+TGEMV,MMAD,mad (via TMATMUL),MMAD,mad (via TMATMUL),CUBE
+TEXTRACT (L1→L0A),LOAD_L1_TO_DST_3DV2 (Dst:L0A),"load_cbuf_to_ca, img2colv2_cbuf_to_ca",LOAD_2Dv2 (Dst:L0A),"load_cbuf_to_ca, load_cbuf_to_ca_mx, img2colv2_cbuf_to_ca",MTE1
+TEXTRACT (L1→L0B),"LOAD_L1_TO_DST_3DV2 (Dst:L0B), LOAD_L1_TO_DST_2D_TRANSPOSE (Dst:L0B)","load_cbuf_to_cb, load_cbuf_to_cb_transpose, img2colv2_cbuf_to_cb",LOAD_2Dv2 (Dst:L0B),"load_cbuf_to_cb, load_cbuf_to_cb_mx",MTE1
+TINSERT (Acc→L1),COPY_CC_TO_CBUF,copy_matrix_cc_to_cbuf,COPY_CC_TO_CBUF,copy_matrix_cc_to_cbuf,MTE1
+TIMG2COL,LOAD_L1_TO_DST_3DV2 (Dst:L0A),"img2colv2_cbuf_to_ca, set_fmatrix, set_fmatrix_b",LOAD_2Dv2 (Dst:L0A),"img2colv2_cbuf_to_ca, set_fmatrix, set_fmatrix_b",MTE1
+TSETFMATRIX,MOV_SPR_XN (SPR:FMATRIX / FMATRIX_B),"set_fmatrix, set_fmatrix_b",MOV_SPR_XN (SPR:FMATRIX),"set_fmatrix, set_fmatrix_b",MTE1 (config)
+TSETIMG2COLPADDING,SET_PADDING,set_padding,SET_PADDING,"set_padding, set_padding_b",MTE1 (config)
+TSETIMG2COLRPT,SET_L3D_RPT,set_l3d_rpt,SET_L3D_RPT,"set_l3d_rpt, set_l3d_rpt_b",MTE1 (config)
+TMOV (L1→Bt/Fbuf),"MOV_SRC_TO_FB (Src:L1, Dst:FB)","copy_cbuf_to_bt, copy_cbuf_to_fbuf",MOV_SRC_TO_FB,"copy_cbuf_to_bt, copy_cbuf_to_fbuf",FIXP
+TMOV (Acc→L1),COPY_CC_TO_CBUF,copy_matrix_cc_to_cbuf,COPY_CC_TO_CBUF,copy_matrix_cc_to_cbuf,MTE1
+TSTORE (Acc→GM),"FIX_L0C_TO_DST (Src:L0C32, Dst:OUT)","set_fpc, copy_matrix_cc_to_gm",FIX_L0C_TO_DST,copy_matrix_cc_to_gm,FIXP
+"TSTORE (Acc→GM, config)",MOV_SPR_XN (SPR:FPC / ND_PARA),"set_fpc, set_nd_para",,,FIXP (config)
+TCONCAT,COPY_UB_TO_UB + Scalar store,"copy_ubuf_to_ubuf, scalar element copy",RV_VLDS + RV_VSTS + RV_VGATHER2,"vlds, vsts, vgather2",VEC
+TTRANS,SCATTER_VNCHWCONV_B8/B16/B32 + VCOPY,"scatter_vnchwconv_b8/b16/b32, vcopy",RV_VGATHER2 + RV_VLDS + RV_VSTS,"vgather2, vlds, vsts, vci, vmuls, vadds",VEC
+"TLOAD (GM→L1, ND2NZ)",,,MOV_OUT_TO_L1_MULTI_ND2NZ,"copy_gm_to_cbuf_multi_nd2nz, copy_gm_to_cbuf_align_v2",MTE2
+"TLOAD (GM→L1, DN2NZ)",,,MOV_OUT_TO_L1_MULTI_DN2NZ,copy_gm_to_cbuf_multi_dn2nz,MTE2
+"TPUSH (C2V, Acc→UB local)",,,WAIT_INTRA_BLOCK + COPY_CC_TO_UB + SET_INTRA_BLOCK,"wait_intra_block (allocate), copy_matrix_cc_to_ub (TMOV Acc→UB), set_intra_block (record)",FIXP/MTE1
+"TPUSH (V2C, UB→L1 local)",,,WAIT_INTRA_BLOCK + COPY_UB_TO_CBUF + SET_INTRA_BLOCK,"wait_intra_block (allocate), copy_ubuf_to_cbuf (TINSERT UB→L1, NZ format), set_intra_block (record)",MTE1/MTE3
+"TPUSH (C2V_GM, Acc→GM)",,,WAIT_INTRA_BLOCK + FIX_L0C_TO_DST + SET_INTRA_BLOCK,"wait_intra_block (allocate), copy_matrix_cc_to_gm (TSTORE Acc→GM), set_intra_block (record)",FIXP
+"TPUSH (V2C_GM, UB→GM)",,,WAIT_INTRA_BLOCK + MOV_SRC_TO_DST_ALIGNv2 + SET_INTRA_BLOCK,"wait_intra_block (allocate), copy_ubuf_to_gm_align_v2 (TSTORE UB→GM), set_intra_block (record)",MTE3
+"TPOP (C2V, UB local)",,,"WAIT_INTRA_BLOCK + (TASSIGN only, zero-copy)","wait_intra_block (wait), TASSIGN to UB FIFO slot (no data copy, needs explicit TFREE)",—
+"TPOP (V2C, L1 local)",,,"WAIT_INTRA_BLOCK + (TASSIGN only, zero-copy)","wait_intra_block (wait), TASSIGN to L1 FIFO slot (no data copy, needs explicit TFREE)",—
+"TPOP (C2V_GM, GM→UB)",,,WAIT_INTRA_BLOCK + MOV_SRC_TO_DST_ALIGNv2 + SET_INTRA_BLOCK,"wait_intra_block (wait), copy_gm_to_ubuf_align_v2 (TLOAD GM→UB), set_intra_block (free)",MTE2
+"TPOP (V2C_GM, GM→L1)",,,WAIT_INTRA_BLOCK + MOV_OUT_TO_L1_MULTI_ND2NZ + SET_INTRA_BLOCK,"wait_intra_block (wait), copy_gm_to_cbuf_multi_nd2nz (TLOAD GM→L1), set_intra_block (free)",MTE2
+TFREE,,,SET_INTRA_BLOCK,set_intra_block,Multiple
+TSHL,,,RV_VSHL,vshl,VEC
+TSHR,,,RV_VSHR,vshr,VEC
+THISTOGRAM,,,RV_CHISTv2 + RV_VCVT_I2I + RV_VADD,"chistv2, vcvt, vadd, vbr",VEC
+TMATMUL_MX,,,MMAD_MX,mad_mx,CUBE
+TEXTRACT (Acc→L1),,,COPY_CC_TO_CBUF,copy_matrix_cc_to_cbuf,MTE1
+TEXTRACT (UB→UB),,,MOV_UB_TO_UB / RV_VLDS + RV_VSTS,"copy_ubuf_to_ubuf, vlds, vsts, vldas, vldus",VEC
+TINSERT (UB→L1),,,COPY_UB_TO_CBUF,copy_ubuf_to_cbuf,MTE1
+TINSERT (UB→UB),,,MOV_UB_TO_UB / RV_VLDS + RV_VSTS,"copy_ubuf_to_ubuf, vlds, vsts, vstas, vstus",VEC
+TGETSCALEADDR,,,(compiler intrinsic),__cce_pto_get_mx_scale_tile,— (compile-time)
+TMOV (Acc→UB),,,COPY_CC_TO_UB,copy_matrix_cc_to_ub,MTE1
+"TMOV (UB→UB, ND→ND)",,,RV_VLD + RV_VST,"vlds, vsts (via TMovVecToVec)",VEC
+"TMOV (UB→UB, ND→NZ)",,,RV_VLD + RV_VSTB,"vlds, vsstb (via TMovToVecNd2Nz)",VEC
+"TMOV (UB→UB, ND→NZ RowPlusOne)",,,RV_VLD + RV_VSTB,"vlds, vsstb (via TMovToVecNd2Nz, +1 row stride for bank conflict avoidance)",VEC
+TPACK,,,RV_VLDS + RV_VSTS,"vlds, vsts (with PK_B32/PK_B16 dist)",VEC
+MGATHER,,,SIMT VF kernel (GM→UB indexed gather),__simt_vf__ kernel (scalar GM load per thread),PUSHQ (VF mode)
+MSCATTER,,,SIMT VF kernel (UB→GM indexed scatter),__simt_vf__ kernel (scalar GM store per thread),PUSHQ (VF mode)
+TRANDOM,,,RV_VCI + RV_VBR + RV_VMULL + RV_VXOR + RV_VADDC + RV_VADDCS + RV_VINTLV,"vci, vbr, vmull, vxor, vaddc, vaddcs, vadds, vintlv (Philox PRNG)",VEC
