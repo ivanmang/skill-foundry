@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T06:08:54.980129+00:00",
+  "generated": "2026-12-18T06:56:58.394842+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -980,6 +980,45 @@
       "origin": "native",
       "owner": "skill-foundry",
       "maturity": "deprecated",
+      "status": "published"
+    },
+    {
+      "name": "npu-testcase-debugging",
+      "description": "Debug wrong kernel output and simulation failures: the testcase-debugger flow, UB overlap and predicate bugs, SSBUF cross-core hangs, A2A3 mask-controlled op overlap, cube bufid mismatch, FA4 conditional-rescaling mismatch, board-only failures, plus the real pto-isa debug journeys and lessons. Use when a gold mismatch, sim failure, or hang needs triage. Not for performance diagnosis (npu-sim-log-analysis).",
+      "category": "npu-kernel",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-torch-jit",
+      "description": "Run PTO kernels from Python: port a kernel to a Python callable, the ctypes FFI bridge (call_kernel), bisheng JIT compilation, and profiling with msprof or torch_npu.profiler (jit_profile.py). Use when a testcase needs a Python harness or JIT-side profiling. Not for C++ ST runs (skill:run-testcase) or the ISA itself (npu-pto-isa-reference).",
+      "category": "npu-kernel",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-vf-patterns",
+      "description": "Vector-kernel pattern recipes for A5/A6: sort, index-generation, compare-select, strided/unaligned access, intlv/dintlv, broadcast/duplicate, convert, ND-to-NZ, squeeze/TopK, intermediate working-layout search, and the vf-kernel + vf-fusion authoring guides (PTO tile level to handwritten VF). Use when writing or reviewing a CCE kernel and the question is which instruction pattern spells a rearrangement or computation. Not for distribution modes (skill:npu-dist-modes), loop structure (skill:npu-loop-patterns), or reductions (skill:npu-reduce-recipes).",
+      "category": "npu-kernel",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
       "status": "published"
     },
     {
