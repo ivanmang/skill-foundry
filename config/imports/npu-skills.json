@@ -288,6 +288,27 @@
       "include": [
         "simt/"
       ]
+    },
+    {
+      "name": "npu-vselrv2-broadcast",
+      "category": "npu-kernel",
+      "entry": false,
+      "description": "Replace repeated UB broadcast loads with VSELRV2 register-table lookups in A6 (DAV_9201/9202) __cce_simd VF kernels: diagnosing E2B_B16 / c_cycle_ldq_stall / VST-VLD waits, VBR overhead, register pressure, and odd/even-lane errors, with a packed FP4-to-BF16 NZ grouped-dequant example (source doc in Chinese). Use when a small coefficient table is re-loaded and broadcast each iteration and the loads or barriers stall consumers, and the lookup LNQ (EXU2) has idle slots in the loop. Not for high-level AscendC broadcast-op selection or A5 kernels \u2014 VSELRV2 is A6-only.",
+      "entry_file": "exploration/vselrv2-broadcast/SKILL.md",
+      "include": [
+        "exploration/vselrv2-broadcast/"
+      ]
+    },
+    {
+      "name": "npu-sfu-removal",
+      "category": "npu-kernel",
+      "entry": false,
+      "description": "Design SIMT_VF alternatives to SFU vbitsort (TSort32): build the ST testcases, measure A5/A6 camodel rvec and kernel ticks, and write the performance-comparison report (report style bundled). Use when exploring DV300 VBS removal, TSort32_simtvf_rank vs TSort32.hpp, or regenerating the tsort32 perf tables. Not for general kernel patterns (skill:npu-vf-patterns) or the EXU issue model (skill:npu-a5-exu-model).",
+      "entry_file": "exploration/sfu_removal_explore/SKILL.md",
+      "include": [
+        "exploration/sfu_removal_explore/",
+        "exploration/ai_for_ai_hwsw_codesign.md"
+      ]
     }
   ]
 }
