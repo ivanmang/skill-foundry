@@ -48,8 +48,14 @@ CLOSEST_HINT_THRESHOLD = 0.40
 KNOWN_TYPES = ("knowledge-library", "agent-skills", "local-dir")
 KNOWN_MODES = ("vendor", "reference", "passthrough")
 
-# Files always skipped when resolving an include (build artifacts / VCS noise).
-SKIP_NAMES = {".git", ".gitignore", "__pycache__", "node_modules"}
+# Reviewed per-entry acknowledgments that historical machine paths in a vendored
+# snapshot are evidence, not broken procedure — recorded in the mapping manifest
+# (`"self_containment": "evidence"`). Add-only list.
+SELF_CONTAINMENT_ACKS = ("evidence",)
+
+# Files always skipped when resolving an include (build artifacts / VCS noise /
+# agent-session transcripts — never knowledge).
+SKIP_NAMES = {".git", ".gitignore", "__pycache__", "node_modules", ".pi-subagents"}
 SKIP_SUFFIXES = (".pyc",)
 
 # Machine-specific home paths — a self-containment violation (the source
@@ -129,6 +135,7 @@ class Candidate:
     entry_file: str = ""  # primary source-relative file
     files: list[str] = field(default_factory=list)  # resolved source-relative files
     fingerprint: str = ""  # stable hash over (relpath, content)
+    sc_ack: str = ""  # self-containment acknowledgment from the mapping manifest ("" | "evidence")
 
 
 class Adapter(Protocol):
@@ -285,7 +292,7 @@ def _keep(path: Path) -> bool:
         return False
     if not path.is_file():
         return False
-    if path.name in SKIP_NAMES or "__pycache__" in path.parts:
+    if any(p in SKIP_NAMES for p in path.parts):
         return False
     return not path.name.endswith(SKIP_SUFFIXES)
 
@@ -417,6 +424,13 @@ class KnowledgeLibraryAdapter:
                 continue
             include = [i for i in entry.get("include", []) if isinstance(i, str)]
             files = resolve_includes(root, include)
+            sc_ack = entry.get("self_containment", "")
+            if sc_ack and sc_ack not in SELF_CONTAINMENT_ACKS:
+                raise ValueError(
+                    f"unknown self_containment '{sc_ack}' for entry "
+                    f"'{entry.get('name', '?')}' — known: "
+                    + ", ".join(SELF_CONTAINMENT_ACKS)
+                )
             cand = Candidate(
                 name=entry.get("name", ""),
                 description=entry.get("description", ""),
@@ -425,6 +439,7 @@ class KnowledgeLibraryAdapter:
                 include=include,
                 entry_file=entry.get("entry_file", ""),
                 files=files,
+                sc_ack=sc_ack,
             )
             cand.fingerprint = fingerprint_files(root, cand.files)
             out.append(cand)
@@ -914,6 +929,12 @@ def relevance(
     sc_issues, secret_issues = _content_issues(c, src)
     reasons.extend(sc_issues)
     reasons.extend(secret_issues)
+    evidence_ack = c.sc_ack == "evidence"
+    if sc_issues and evidence_ack:
+        reasons.append(
+            "self-containment: evidence acknowledged — historical machine paths "
+            "allowed for this entry (recorded in the mapping manifest)"
+        )
 
     # dedupe
     best, score = closest_existing(c, existing)
@@ -929,7 +950,7 @@ def relevance(
     elif best and score >= CLOSEST_HINT_THRESHOLD:
         reasons.append(f"closest existing: '{best}' (score {score:.2f})")
 
-    if sc_issues or secret_issues:
+    if (sc_issues and not evidence_ack) or secret_issues:
         verdict = combine_verdicts(verdict, HOLD)
 
     return verdict, reasons

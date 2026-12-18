@@ -127,6 +127,7 @@ def _assess(src, adapter):
                     "llm_verdict": rel_llm,
                     "fingerprint": c.fingerprint,
                     "files": c.files,
+                    "self_containment": c.sc_ack,
                 }
             )
     return candidates, results, any_llm

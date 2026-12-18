@@ -34,7 +34,8 @@
         "case-writing/strided-unaligned-access.md",
         "case-writing/vf-fusion-guide.md",
         "case-writing/vf-kernel-guide.md"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-sim-log-analysis",
@@ -54,7 +55,8 @@
         "performance/vf-pto-isa-ipc-ub-mapping.md",
         "performance/gen_pipeline_svg.py",
         "performance/scripts/"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-lowering-search",
@@ -64,7 +66,8 @@
       "entry_file": "performance/lowering-search/SKILL.md",
       "include": [
         "performance/lowering-search/"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-fa-case-studies",
@@ -75,7 +78,8 @@
       "include": [
         "performance/case-studies/",
         "performance/fa4_theory_performance/"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-mixed-kernel-profiling",
@@ -97,7 +101,8 @@
       "include": [
         "measurement/",
         "performance/validated-results.md"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-benchmark-references",
@@ -107,7 +112,8 @@
       "entry_file": "benchmarks/a2a3_epc_reference.md",
       "include": [
         "benchmarks/"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-testcase-debugging",
@@ -119,7 +125,8 @@
         "debugging/",
         "pto-isa/debug/",
         "pto-isa/journeys/"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-pto-isa-reference",
@@ -174,7 +181,8 @@
       "entry_file": "pto-as/ca-instruction-breakdown/SKILL.md",
       "include": [
         "pto-as/ca-instruction-breakdown/"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-vmi-performance",
@@ -214,7 +222,8 @@
       "entry_file": "xpu_analysis/INDEX.md",
       "include": [
         "xpu_analysis/"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-ops-transformer-cases",
@@ -257,7 +266,8 @@
         "seg_topics/pypto_stack_overview_qwen_study/regression_2026-05-10/README.md",
         "seg_topics/pypto_stack_overview_qwen_study_0511/*.md",
         "seg_topics/pypto_stack_overview_qwen_study_0511/regression_2026-05-10/README.md"
-      ]
+      ],
+      "self_containment": "evidence"
     },
     {
       "name": "npu-tile-model",
