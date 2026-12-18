@@ -66,7 +66,10 @@ const REPO = "https://github.com/ivanmang/skill-foundry/blob/main/.claude/skills
 const KIND = { depends_on:"#fbbf24", composes_with:"#67e8f9", specializes:"#c4b5fd", similar_to:"#f9a8d4", stage:"#2dd4bf" };
 
 async function main() {
-  const RAW = await fetch("skills-graph.json").then(r => r.json());
+  // "no-cache" revalidates via ETag on every load: a ~304 round-trip when
+  // unchanged, and fresh data on the first visit after a deploy — Pages
+  // max-age=600 would otherwise serve a stale graph for up to 10 minutes.
+  const RAW = await fetch("skills-graph.json", { cache: "no-cache" }).then(r => r.json());
   const byId = Object.fromEntries(RAW.nodes.map(n => [n.id, n]));
   const typed = RAW.edges.filter(e => KIND[e.kind]);
   const entries = RAW.nodes.filter(n => n.entry);
