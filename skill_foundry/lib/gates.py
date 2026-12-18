@@ -390,7 +390,9 @@ def _vendor_verified(path: str, roots: list[Path] | None = None) -> bool:
     if any((r / rel).is_file() and (r / rel).read_bytes() == blob for r in roots):
         return True
     rec = _vendor_snapshot_records().get(path)
-    return bool(rec) and hashlib.sha256(blob).hexdigest() == rec["sha256"]
+    if rec is None:
+        return False
+    return hashlib.sha256(blob).hexdigest() == rec["sha256"]
 
 
 def scoped_added_line_count(diff_text: str) -> int:
