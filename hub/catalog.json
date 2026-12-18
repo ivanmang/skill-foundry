@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T07:42:46.657792+00:00",
+  "generated": "2026-12-18T10:07:10.267363+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -1465,7 +1465,7 @@
     },
     {
       "name": "pto-vmi",
-      "description": "Run and triage pto-vmi regression: DSL ST and CCE ST on the A5 simulator (ptoas-vmi msprof / bisheng + camodel), plus the CCE-vs-VMI CA metrics workflow (EX / IPC / vf_real / dual-issue / stalls). Use when working in the pto-vmi repo, running pto-vmi kernels, or asked for a CCE/DSL regression run or triage.",
+      "description": "Run and triage pto-vmi regression: DSL ST and CCE ST on the A5 simulator (ptoas-vmi msprof / bisheng + camodel), plus the CCE-vs-VMI CA metrics workflow (EX / IPC / vf_real / dual-issue / stalls). Use when working in the pto-vmi repo, running pto-vmi kernels, or asked for a CCE/DSL regression run or triage. Not for pto-isa regression runs (skill:pto-isa) or kernel-authoring knowledge (skill:npu-vf-patterns).",
       "category": "regression",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,

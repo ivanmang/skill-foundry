@@ -5,6 +5,8 @@ description: >
   (ptoas-vmi msprof / bisheng + camodel), plus the CCE-vs-VMI CA metrics workflow
   (EX / IPC / vf_real / dual-issue / stalls). Use when working in the pto-vmi
   repo, running pto-vmi kernels, or asked for a CCE/DSL regression run or triage.
+  Not for pto-isa regression runs (skill:pto-isa) or kernel-authoring knowledge
+  (skill:npu-vf-patterns).
 license: CANN Open Software License Agreement Version 2.0
 compatibility: Requires python3 and git. Needs ASCEND_HOME_PATH + the ptoas-vmi venv (.venv-ptoas312) and the A5 simulator (Ascend950PR_9599); full runs run on ecs.
 category: regression
@@ -50,6 +52,9 @@ python3 -m skill_foundry.workflow.run --target pto-vmi --all-suites --parallel
 - The DSL runner needs the **ptoas-vmi** venv (`.venv-ptoas312` on ecs); set
   `PYTHON_BIN` or run from that venv.
 - Full CCE+DSL refresh lives in `npu_skills/pto-as/ca-instruction-breakdown/`.
+- The vendored copy lives in the corpus: skill:npu-ca-instruction-breakdown
+  (`references/pto-as/ca-instruction-breakdown/`) — use it instead of a
+  npu_skills checkout.
 
 ## CA metrics (CCE vs VMI)
 
