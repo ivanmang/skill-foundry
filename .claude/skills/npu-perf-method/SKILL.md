@@ -5,7 +5,7 @@ description: >
   resource bounds a kernel (roofline), or reviewing store patterns: resource
   budget model, store-cost cliff, LNEXP per-slot vs per-core, i-cache proof
   pattern. Companion to measurement — never a substitute.
-category: perf-optimize
+category: npu-perf
 license: CANN Open Software License Agreement Version 2.0
 origin: native
 maturity: ready

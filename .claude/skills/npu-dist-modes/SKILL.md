@@ -5,7 +5,7 @@ description: >
   loads, NORM/PK/PK4/INTLV stores) or deciding whether a data rearrangement
   should be an EXU instruction or a load/store mode. LSU-path semantics with a
   per-mode validation matrix; A5-validated, carries to A6 unless noted.
-category: ascendc-dev
+category: npu-kernel
 license: CANN Open Software License Agreement Version 2.0
 origin: native
 maturity: ready

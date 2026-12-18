@@ -7,7 +7,7 @@ description: >
   (chained POST_UPDATE, vcmax-per-VL, PK4-store floods, mid-loop predicate
   construction, plt-counter duplication, VSQZ store-hint deadlocks). Rules
   R1/R4/R7/R11-13 plus the case-writing anti-pattern catalog with measured costs.
-category: ascendc-dev
+category: npu-kernel
 license: CANN Open Software License Agreement Version 2.0
 origin: native
 maturity: ready

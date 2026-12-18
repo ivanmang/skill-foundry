@@ -10,7 +10,7 @@ license: CANN Open Software License Agreement Version 2.0
 compatibility: >
   Requires the recorded trace and the plot tool from
   skill:npu-single-opcode-rate (instr-ipc-plot.py --warps / --vf N).
-category: perf-analysis
+category: npu-perf
 origin: native
 maturity: deprecated
 owner: skill-foundry

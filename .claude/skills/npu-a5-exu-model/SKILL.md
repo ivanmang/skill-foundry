@@ -5,7 +5,7 @@ description: >
   which EXU an instruction issues on, whether ops dual-issue, why slide-heavy
   loops serialize, or balancing work across EXQ0/EXQ1. A5 facts, sim-validated;
   A6 deltas marked inline (see npu-a6-migration for the full A6 model).
-category: ascendc-dev
+category: npu-uarch
 license: CANN Open Software License Agreement Version 2.0
 origin: native
 maturity: ready

@@ -11,7 +11,7 @@ compatibility: >
   Requires python3 and the TileLang Ascend backend. Lines come from the
   single-opcode burst playbooks (skill:npu-op-burst); charts from
   skill:npu-single-opcode-rate.
-category: perf-analysis
+category: npu-perf
 origin: native
 maturity: deprecated
 owner: skill-foundry

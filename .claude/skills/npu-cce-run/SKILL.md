@@ -12,7 +12,7 @@ compatibility: >
   Requires the CANN toolkit (bisheng + set_env.sh), the TileLang tl_templates
   headers, the camodel runtime, and npusim. A launch.py + decode.py harness is
   required (contract below); it is case-local, not bundled here.
-category: ascendc-dev
+category: npu-perf
 origin: native
 maturity: deprecated
 owner: skill-foundry

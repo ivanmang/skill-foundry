@@ -4,7 +4,7 @@ description: >
   Use when writing or optimizing vector reductions (per-group absmax, row
   reduce, cascade/pack) on A5 or A6: choosing vcmax/vcgmax/vmax-tree recipes,
   deferring packs, or porting A5 reduce intrinsics to A6 v2 instructions.
-category: ascendc-dev
+category: npu-kernel
 license: CANN Open Software License Agreement Version 2.0
 origin: native
 maturity: ready
