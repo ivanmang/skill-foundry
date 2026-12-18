@@ -4,7 +4,8 @@ Enforced invariants (make every promotion safe):
   - **add-only**: a promotion only *adds* to the shared corpus; it never removes
     or modifies an existing check. Two exceptions: (1) retirement — replacing
     `maturity` with `deprecated` and no other removed line; (2) the frontmatter
-    `description` field, which is discovery metadata rather than a check.
+    `description` and `category` fields, which are discovery metadata (hub
+    index, --category install filters) rather than checks or knowledge bodies.
   - **no secrets**: token / private-key patterns are rejected.
   - **size cap**: diffs stay small and reviewable. `origin: library` vendor
     snapshots are exempt from the line count only when they are verified
@@ -77,17 +78,19 @@ def _is_retirement(removed: list[str], added: list[str]) -> bool:
     return True
 
 
-def _description_field_lines(text: str) -> set[int]:
-    """1-based line numbers of the frontmatter `description` field.
+def _discovery_field_lines(text: str) -> set[int]:
+    """1-based line numbers of the frontmatter `description`/`category` fields.
 
-    `description` is discovery metadata, not a check or knowledge body, so
-    rewriting it (including its block-scalar continuation lines) is exempt from
-    add-only. Only the frontmatter between the first two `---` fences is
-    considered, so body prose can never be mistaken for the field.
+    Both are discovery metadata (hub index, --category install filters), not a
+    check or knowledge body, so rewriting them (including block-scalar
+    continuation lines) is exempt from add-only. Precedent: description
+    (023ec66), category re-homes (PR #35/#36). Only the frontmatter between
+    the first two `---` fences is considered, so body prose can never be
+    mistaken for a field.
     """
     result: set[int] = set()
     in_frontmatter = False
-    in_description = False
+    in_field = False
     for idx, line in enumerate(text.splitlines(), start=1):
         if line.strip() == "---":
             if not in_frontmatter:
@@ -97,14 +100,14 @@ def _description_field_lines(text: str) -> set[int]:
             continue
         if not in_frontmatter:
             continue
-        if in_description:
+        if in_field:
             if line[:1] in (" ", "\t") or not line.strip():
                 result.add(idx)
                 continue
-            in_description = False
-        if line.startswith("description:"):
+            in_field = False
+        if line.startswith("description:") or line.startswith("category:"):
             result.add(idx)
-            in_description = True
+            in_field = True
     return result
 
 
@@ -112,7 +115,7 @@ def _removed_lines(old: str, new: str) -> tuple[list[str], list[str], list[int]]
     """(removed_bodies, added_bodies, removed_line_numbers) for old→new.
 
     Uses SequenceMatcher so each removed line carries its 1-based line number
-    in `old`, letting callers exempt description-field lines precisely.
+    in `old`, letting callers exempt discovery-field lines precisely.
     """
     old_lines = old.splitlines()
     new_lines = new.splitlines()
@@ -161,9 +164,9 @@ def add_only_violations(diff_text: str) -> list[str]:
 
 
 def check_add_only(old: str, new: str) -> list[str]:
-    """Removed lines old→new, exempting description fields and retirement."""
+    """Removed lines old→new, exempting discovery fields and retirement."""
     removed, added, removed_nos = _removed_lines(old, new)
-    exempt = _description_field_lines(old)
+    exempt = _discovery_field_lines(old)
     kept = [body for body, n in zip(removed, removed_nos) if n not in exempt]
     if _is_retirement(kept, added):
         return []
@@ -404,7 +407,7 @@ def _moved_bodies(removed: list[str], other_files_new: list[str]) -> set[str]:
 
 
 def _ci_add_only_violations(base: str) -> list[str]:
-    """Add-only across base...HEAD, per file, with description fields exempt.
+    """Add-only across base...HEAD, per file, with discovery fields exempt.
 
     Resolving the frontmatter `description` line range needs the *old* file
     content, so each changed file's old/new blobs are compared directly instead
@@ -437,7 +440,7 @@ def _ci_add_only_violations(base: str) -> list[str]:
         is_skill_md = path.endswith("/SKILL.md")
         if skill and is_skill_md:
             removed, added, removed_nos = _removed_lines(old, new)
-            exempt = _description_field_lines(old)
+            exempt = _discovery_field_lines(old)
             kept = [body for body, n in zip(removed, removed_nos) if n not in exempt]
             # Other files in the same skill (exclude this SKILL.md itself).
             others = []

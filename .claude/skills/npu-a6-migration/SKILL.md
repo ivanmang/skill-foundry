@@ -4,7 +4,7 @@ description: >
   Use when porting A5 kernels to A6 (NPU_ARCH 9201 / DavidV121 / dav_9201) or
   writing A6-native kernels: 3-EXU model, v2 instruction split, bank/service-rule
   deltas, i-cache, sync, and split-arch build flags.
-category: ascendc-dev
+category: npu-uarch
 license: CANN Open Software License Agreement Version 2.0
 origin: native
 maturity: ready
