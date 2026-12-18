@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T07:28:41.079373+00:00",
+  "generated": "2026-12-18T07:42:46.657792+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -1074,6 +1074,19 @@
       "status": "published"
     },
     {
+      "name": "npu-sfu-removal",
+      "description": "Design SIMT_VF alternatives to SFU vbitsort (TSort32): build the ST testcases, measure A5/A6 camodel rvec and kernel ticks, and write the performance-comparison report (report style bundled). Use when exploring DV300 VBS removal, TSort32_simtvf_rank vs TSort32.hpp, or regenerating the tsort32 perf tables. Not for general kernel patterns (skill:npu-vf-patterns) or the EXU issue model (skill:npu-a5-exu-model).",
+      "category": "npu-kernel",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "npu-sim-log-analysis",
       "description": "Read A5 simulator and PMU evidence: log analysis over 200+ counters, pipeline timeline reconstruction, VF latency extraction, EXU/IPC analysis, UB grant analysis, VGATHER2 latency model, and the vf-to-pto-isa IPC/UB mapping tooling. Use when a kernel's measured behavior must be explained from dumps and counters instead of guessed. Not for on-device msprof profiling (npu-mixed-kernel-profiling) or roofline budgeting (skill:npu-perf-method).",
       "category": "npu-perf",
@@ -1181,6 +1194,19 @@
       "name": "npu-vmi-performance",
       "description": "VMI (DSL) performance analysis versus CCE: the measured gap, roofline and MTE2 decomposition, regression-skill notes, and the final report. Use when diagnosing why a DSL vector kernel is slower than its CCE counterpart. Not for the instruction-level view (npu-ca-instruction-breakdown).",
       "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-vselrv2-broadcast",
+      "description": "Replace repeated UB broadcast loads with VSELRV2 register-table lookups in A6 (DAV_9201/9202) __cce_simd VF kernels: diagnosing E2B_B16 / c_cycle_ldq_stall / VST-VLD waits, VBR overhead, register pressure, and odd/even-lane errors, with a packed FP4-to-BF16 NZ grouped-dequant example (source doc in Chinese). Use when a small coefficient table is re-loaded and broadcast each iteration and the loads or barriers stall consumers, and the lookup LNQ (EXU2) has idle slots in the loop. Not for high-level AscendC broadcast-op selection or A5 kernels \u2014 VSELRV2 is A6-only.",
+      "category": "npu-kernel",
       "license": "See references/LICENSE",
       "entry": false,
       "stages": [],
