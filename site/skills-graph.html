@@ -85,51 +85,77 @@ async function main() {
   document.getElementById("stats").textContent =
     entries.length + " workflows · " + RAW.stats.nodes + " skills · " + typed.length + " edges";
 
-  // tree: categories collapsed, entries open
+  // tree: every category, every active skill. Entry categories nest their
+  // workflow kids under each entry; remaining members (and whole entry-less
+  // categories — knowledge clusters like npu-*, no workflow anchor) are
+  // listed flat so nothing is invisible on the canvas.
   const tree = document.getElementById("tree");
+  const active = RAW.nodes.filter(n => n.maturity !== "deprecated");
   const byCat = {};
   entries.forEach(e => (byCat[e.category] = byCat[e.category] || []).push(e));
-  Object.keys(byCat).sort().forEach(cat => {
+  const actives = {};
+  active.forEach(n => (actives[n.category] = actives[n.category] || []).push(n));
+  const CATS = [...new Set([...Object.keys(byCat), ...Object.keys(actives)])].sort();
+
+  const row = (id, cls) => {
+    const r = document.createElement("div");
+    r.className = cls;
+    r.textContent = id;
+    r.onclick = () => select(id);
+    return r;
+  };
+  CATS.forEach(cat => {
+    const members = byCat[cat] || [];
+    const listed = new Set(members.map(m => m.id));
     const d = document.createElement("details");
     d.open = true;
-    d.innerHTML = "<summary>" + cat + " (" + byCat[cat].length + ")</summary>";
-    byCat[cat].forEach(e => {
-      const row = document.createElement("div");
-      row.className = "entry";
-      row.textContent = e.id;
-      row.onclick = () => select(e.id);
-      d.appendChild(row);
+    d.appendChild(document.createElement("summary"));
+    members.forEach(e => {
+      d.appendChild(row(e.id, "entry"));
       kids(e.id).forEach(c => {
-        const ch = document.createElement("div");
-        ch.className = "child";
-        ch.textContent = c.node.id;
-        ch.onclick = () => select(c.node.id);
-        d.appendChild(ch);
+        listed.add(c.node.id);
+        d.appendChild(row(c.node.id, "child"));
       });
     });
+    (actives[cat] || []).forEach(n => {
+      if (!listed.has(n.id) && !n.entry) { listed.add(n.id); d.appendChild(row(n.id, "child")); }
+    });
+    d.querySelector("summary").textContent = cat + " (" + listed.size + ")";
     tree.appendChild(d);
   });
 
-  // layout: one box per category, entries in a row, kids stacked
+  // layout: one box per category. Entries in a grid with their kids stacked
+  // beside; every remaining active member appends to the grid; box height
+  // grows with the roster.
   const BOX_W = 260, BOX_H = 420, GAP = 30, COLS = 4;
   const placed = new Set();
   const nodes = [];
   const boxes = [];
-  Object.keys(byCat).sort().forEach((cat, gi) => {
-    const col = gi % COLS, row = Math.floor(gi / COLS);
-    const bx = 40 + col * (BOX_W + GAP), by = 40 + row * (BOX_H + GAP);
-    boxes.push({ cat, x: bx, y: by, w: BOX_W, h: BOX_H, n: byCat[cat].length });
-    byCat[cat].forEach((e, ei) => {
+  CATS.forEach((cat, gi) => {
+    const members = byCat[cat] || [];
+    const extra = (actives[cat] || []).filter(n => !n.entry);
+    const total = new Set([...members.map(m => m.id), ...extra.map(n => n.id)]).size;
+    const h = Math.max(BOX_H, 50 + Math.ceil(total / 2) * 28);
+    const col = gi % COLS, rowI = Math.floor(gi / COLS);
+    const bx = 40 + col * (BOX_W + GAP), by = 40 + rowI * (h + GAP);
+    let ei = 0, boxNodes = 0;
+    const slot = n => {
       const x = bx + 30 + (ei % 2) * 120;
       const y = by + 50 + Math.floor(ei / 2) * 28;
-      nodes.push(Object.assign({}, e, { x, y }));
-      placed.add(e.id);
+      nodes.push(Object.assign({}, n, { x, y }));
+      placed.add(n.id); ei++; boxNodes++;
+      return { x, y };
+    };
+    members.forEach(e => {
+      const p = slot(e);
       kids(e.id).forEach((c, ci) => {
         if (placed.has(c.node.id)) return;
-        nodes.push(Object.assign({}, c.node, { x: x + 16, y: y + 18 + ci * 16 }));
-        placed.add(c.node.id);
+        nodes.push(Object.assign({}, c.node, { x: p.x + 16, y: p.y + 18 + ci * 16 }));
+        placed.add(c.node.id); boxNodes++;
       });
     });
+    extra.forEach(n => { if (!placed.has(n.id)) slot(n); });
+    boxes.push({ cat, x: bx, y: by, w: BOX_W, h, n: boxNodes });
   });
 
   const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
