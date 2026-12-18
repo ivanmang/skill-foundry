@@ -1,0 +1,17 @@
+kernel,arch,decision,family,W,context,metric,current_strategy,current_U,elements,note
+QuantBf16toMXFp8Kernel,a5,stage3_pack,convert_pack,0,,,s1,1,16384,DINTLV_B16 + P0..P3 + 3 vor + NORM_B8 (the grid's s1); front-end identical to the synthetic -> W=0
+QuantBf16toMXFp8CeilKernel,a5,stage3_pack,convert_pack,0,,,s1,1,16384,s1 spelling with an f32 scale bridge; s2 variant not built in this pass
+QuantBf16toMXFp4Kernel,a5,stage3_pack,convert_pack,3,,,s2,1,16384,even/odd PAIR orientation + P0/P1 + vor + one PK_B32; per-group NaN (vcmps + 2 vdup) sits before the narrow
+QuantBf16toNVFp4Kernel,a5,stage3_pack,convert_pack,3,,,s2,1,16384,same pair orientation as MXFp4
+QuantFP32toMXFp8Kernel,a5,stage3_pack,convert_pack,1,,,s2,1,16384,P0+P1 + vor + PK_B32 per 128 B = the grid's A5 pick
+QuantFP32toMXFp8CeilKernel,a5,stage3_pack,convert_pack,1,,,s2,1,16384,same spelling
+QuantFP32toMXFp4Kernel,a5,stage3_pack,convert_pack,1,,,pk4_bridge,1,16384,f32->bf16 bridge + P0 + 2x PK4_B32; the PK_B32 pair form needs 2 vdintlv here and measured slower (kernel comment)
+QuantFP32toNVFp4Kernel,a5,stage3_pack,convert_pack,1,,,pk4_bridge,1,16384,same
+QuantFP32toMXFp8Kernel,a6,stage3_pack,convert_pack,1,,,s3,1,16384,P0 ZEROING + P1 MERGING per 128 B + PK_B32 at U=1 (un-unrolled merge = slowest A6 form); unroll x2/x4 variant built + compile-checked
+QuantFP32toMXFp8CeilKernel,a6,stage3_pack,convert_pack,1,,,s3,1,16384,same spelling as the non-Ceil twin (by the token scan)
+QuantBf16toMXFp8Kernel,a6,stage3_pack,convert_pack,0,,,s1,1,16384,P0..P3 ZEROING + 3 vor + NORM_B8 at U=1 - the spelling that never wins on A6
+QuantBf16toMXFp8CeilKernel,a6,stage3_pack,convert_pack,0,,,s1,1,16384,same
+QuantBf16toMXFp4Kernel,a6,stage3_pack,convert_pack,4,,,s3,2,16384,P0 ZEROING + P1 MERGING pair + PK_B32 with 2 windows per iteration; per-lane NaN vand x4 before the narrow
+QuantBf16toNVFp4Kernel,a6,stage3_pack,convert_pack,4,,,s3,2,16384,same
+QuantFP32toMXFp4Kernel,a6,stage3_pack,convert_pack,1,,,pk4_bridge,1,16384,f32->bf16 bridge (EVEN/ODD + vor) + NaN vand + P0 + 2x PK4_B32 - the same form as the a5 twin; not a grid spelling
+QuantFP32toNVFp4Kernel,a6,stage3_pack,convert_pack,1,,,pk4_bridge,1,16384,same form as the a6 MXFp4 twin

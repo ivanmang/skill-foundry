@@ -1,0 +1,1916 @@
+{
+  "bundles": [
+    {
+      "kernel": "AmaxPerBlockKernel",
+      "case_id": "AmaxPerBlockKernel.case0_bf16_fp32_32_128",
+      "file": "AmaxPerBlockKernel.AmaxPerBlockKernel.case0_bf16_fp32_32_128.json",
+      "stats": {
+        "disasm_count": 187,
+        "rv_instr_count": 166,
+        "correlated_to_cce": 133,
+        "correlated_to_dsl": 99,
+        "correlated_to_mlir": 99,
+        "stall_count": 11
+      },
+      "tags": {
+        "dtypes": [
+          "bf16",
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [
+          "full-vector"
+        ],
+        "reduce_group_size": 128,
+        "reduce_dim": "block",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "load_store_dist",
+          "unified_vcvt",
+          "group_reduce"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "256\u00d7fp16 \u2192 vcmax(group=8) \u2192 densify \u2192 vcvt \u2192 8\u00d7f32",
+          "load_store_dist": "vload(dist_mode=dintlv); vstore(group=8, stride=1)",
+          "unified_vcvt": "vcmax on fp16 then densify+vcvt \u2192 f32",
+          "group_reduce": "vcmax(group=8) + UB densify + vcvt \u2192 f32"
+        }
+      }
+    },
+    {
+      "kernel": "AntiMxQuantDequantKernel",
+      "case_id": "AntiMxQuantDequantKernel.case0_fp8_fp32_32_256",
+      "file": "AntiMxQuantDequantKernel.AntiMxQuantDequantKernel.case0_fp8_fp32_32_256.json",
+      "stats": {
+        "disasm_count": 1398,
+        "rv_instr_count": 1363,
+        "correlated_to_cce": 777,
+        "correlated_to_dsl": 1291,
+        "correlated_to_mlir": 1291,
+        "stall_count": 34
+      },
+      "tags": {
+        "dtypes": [
+          "fp8",
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 256
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "load_store_dist",
+          "unified_vcvt",
+          "mask_predication"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "compact 64\u00d7fp8 load + widen",
+          "load_store_dist": "vload(dist_mode=brc) per-block scale",
+          "unified_vcvt": "vcvt fp8\u2192f32, ui8\u2192ui32; vinterpret_cast ui32\u2192f32",
+          "mask_predication": "create_mask(32, size=64) \u2014 MX block=32 first-N / partial store mask"
+        }
+      }
+    },
+    {
+      "kernel": "AntiQuantComputeNKMxNz",
+      "case_id": "AntiQuantComputeNKMxNz.case0_u8_u8_32_512",
+      "file": "AntiQuantComputeNKMxNz.AntiQuantComputeNKMxNz.case0_u8_u8_32_512.json",
+      "stats": {
+        "disasm_count": 444,
+        "rv_instr_count": 427,
+        "correlated_to_cce": 227,
+        "correlated_to_dsl": 225,
+        "correlated_to_mlir": 225,
+        "stall_count": 22
+      },
+      "tags": {
+        "dtypes": [
+          "uint8"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 512
+          }
+        ],
+        "compute_pattern": [
+          "broadcast",
+          "elementwise",
+          "select/mask",
+          "rearrange"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [
+          "broadcast",
+          "dintlv"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "load_store_dist",
+          "intent_ops"
+        ],
+        "vmi_evidence": {
+          "load_store_dist": "vstore(block_stride=...) NZ fractal store",
+          "intent_ops": "vintlv (bit-twiddle odd/even merge)"
+        }
+      }
+    },
+    {
+      "kernel": "AntiQuantPerChannelKernel",
+      "case_id": "AntiQuantPerChannelKernel.case0_fp32_fp16_32_64",
+      "file": "AntiQuantPerChannelKernel.AntiQuantPerChannelKernel.case0_fp32_fp16_32_64.json",
+      "stats": {
+        "disasm_count": 191,
+        "rv_instr_count": 166,
+        "correlated_to_cce": 133,
+        "correlated_to_dsl": 161,
+        "correlated_to_mlir": 161,
+        "stall_count": 1
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f32\u2192f16"
+        }
+      }
+    },
+    {
+      "kernel": "AntiquantVFImplW8D64Kernel",
+      "case_id": "AntiquantVFImplW8D64Kernel.case0_i8_bf16_64_256",
+      "file": "AntiquantVFImplW8D64Kernel.AntiquantVFImplW8D64Kernel.case0_i8_bf16_64_256.json",
+      "stats": {
+        "disasm_count": 611,
+        "rv_instr_count": 586,
+        "correlated_to_cce": 393,
+        "correlated_to_dsl": 451,
+        "correlated_to_mlir": 451,
+        "stall_count": 37
+      },
+      "tags": {
+        "dtypes": [
+          "int8",
+          "bf16"
+        ],
+        "shapes": [
+          {
+            "rows": 64,
+            "cols": 256
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "compact 64\u00d7si8 + multi-stage vcvt",
+          "unified_vcvt": "vcvt si8\u2192si32\u2192f32\u2192f16\u2192bf16 (no part=)"
+        }
+      }
+    },
+    {
+      "kernel": "B2ToB1CastKernel",
+      "case_id": "B2ToB1CastKernel.case0_fp16_i8_64_64",
+      "file": "B2ToB1CastKernel.B2ToB1CastKernel.case0_fp16_i8_64_64.json",
+      "stats": {
+        "disasm_count": 668,
+        "rv_instr_count": 647,
+        "correlated_to_cce": 325,
+        "correlated_to_dsl": 387,
+        "correlated_to_mlir": 387,
+        "stall_count": 15
+      },
+      "tags": {
+        "dtypes": [
+          "fp16",
+          "int8"
+        ],
+        "shapes": [
+          {
+            "rows": 64,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f16\u2192f32\u2192si32\u2192si8"
+        }
+      }
+    },
+    {
+      "kernel": "B4ToB1CastKernel",
+      "case_id": "B4ToB1CastKernel.case0_fp32_i8_32_64",
+      "file": "B4ToB1CastKernel.B4ToB1CastKernel.case0_fp32_i8_32_64.json",
+      "stats": {
+        "disasm_count": 185,
+        "rv_instr_count": 164,
+        "correlated_to_cce": 99,
+        "correlated_to_dsl": 129,
+        "correlated_to_mlir": 129,
+        "stall_count": 1
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "int8"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f32\u2192si32\u2192si8"
+        }
+      }
+    },
+    {
+      "kernel": "B4ToB2CastKernel",
+      "case_id": "B4ToB2CastKernel.case0_fp32_fp16_32_128",
+      "file": "B4ToB2CastKernel.B4ToB2CastKernel.case0_fp32_fp16_32_128.json",
+      "stats": {
+        "disasm_count": 317,
+        "rv_instr_count": 292,
+        "correlated_to_cce": 195,
+        "correlated_to_dsl": 289,
+        "correlated_to_mlir": 289,
+        "stall_count": 2
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "load_store_dist",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "load_store_dist": "vload(dist_mode=brc) per-row expSum",
+          "unified_vcvt": "vcvt f32\u2192f16"
+        }
+      }
+    },
+    {
+      "kernel": "Bf16ToF32Cast128In",
+      "case_id": "Bf16ToF32Cast128In.case0_bf16_fp32_64_128",
+      "file": "Bf16ToF32Cast128In.Bf16ToF32Cast128In.case0_bf16_fp32_64_128.json",
+      "stats": {
+        "disasm_count": 410,
+        "rv_instr_count": 389,
+        "correlated_to_cce": 324,
+        "correlated_to_dsl": 322,
+        "correlated_to_mlir": 322,
+        "stall_count": 6
+      },
+      "tags": {
+        "dtypes": [
+          "bf16",
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 64,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "128\u00d7bf16 \u2192 128\u00d7f32",
+          "unified_vcvt": "vcvt bf16\u2192f32 (FpWiden)"
+        }
+      }
+    },
+    {
+      "kernel": "Bf16ToFp32Cast64In",
+      "case_id": "Bf16ToFp32Cast64In.case0_bf16_fp32_64_64",
+      "file": "Bf16ToFp32Cast64In.Bf16ToFp32Cast64In.case0_bf16_fp32_64_64.json",
+      "stats": {
+        "disasm_count": 218,
+        "rv_instr_count": 197,
+        "correlated_to_cce": 132,
+        "correlated_to_dsl": 194,
+        "correlated_to_mlir": 194,
+        "stall_count": 1
+      },
+      "tags": {
+        "dtypes": [
+          "bf16",
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 64,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "64\u00d7bf16 \u2192 64\u00d7f32 (compact)",
+          "unified_vcvt": "vcvt bf16\u2192f32 (compact)"
+        }
+      }
+    },
+    {
+      "kernel": "CastNd2nzKernel",
+      "case_id": "CastNd2nzKernel.case0_fp32_fp16_64_128",
+      "file": "CastNd2nzKernel.CastNd2nzKernel.case0_fp32_fp16_64_128.json",
+      "stats": {
+        "disasm_count": 456,
+        "rv_instr_count": 419,
+        "correlated_to_cce": 204,
+        "correlated_to_dsl": 130,
+        "correlated_to_mlir": 130,
+        "stall_count": 64
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 64,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "load_store_dist",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "vload/vcvt 128\u00d7f32 \u2192 128\u00d7f16/bf16",
+          "load_store_dist": "vsstb(block_stride=M) NZ fractal store",
+          "unified_vcvt": "vcvt 128\u00d7f32\u2192128\u00d7f16/bf16"
+        }
+      }
+    },
+    {
+      "kernel": "ComputeGeluTanhKernel",
+      "case_id": "ComputeGeluTanhKernel.case0_fp16_fp32_32_128",
+      "file": "ComputeGeluTanhKernel.ComputeGeluTanhKernel.case0_fp16_fp32_32_128.json",
+      "stats": {
+        "disasm_count": 734,
+        "rv_instr_count": 709,
+        "correlated_to_cce": 644,
+        "correlated_to_dsl": 706,
+        "correlated_to_mlir": 706,
+        "stall_count": 37
+      },
+      "tags": {
+        "dtypes": [
+          "fp16",
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f16\u2192f32 (case0)"
+        }
+      }
+    },
+    {
+      "kernel": "CrossEntropyLossFullLoadKernel",
+      "case_id": "CrossEntropyLossFullLoadKernel.case0_fp32_fp32_32_64",
+      "file": "CrossEntropyLossFullLoadKernel.CrossEntropyLossFullLoadKernel.case0_fp32_fp32_32_64.json",
+      "stats": {
+        "disasm_count": 153,
+        "rv_instr_count": 135,
+        "correlated_to_cce": 102,
+        "correlated_to_dsl": 130,
+        "correlated_to_mlir": 130,
+        "stall_count": 1
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "load_store_dist"
+        ],
+        "vmi_evidence": {
+          "load_store_dist": "vload(dist_mode=brc) for max/sum"
+        }
+      }
+    },
+    {
+      "kernel": "DintlvCmpHistVfKernel",
+      "case_id": "DintlvCmpHistVfKernel.case0_u8_u16_256",
+      "file": "DintlvCmpHistVfKernel.DintlvCmpHistVfKernel.case0_u8_u16_256.json",
+      "stats": {
+        "disasm_count": 310,
+        "rv_instr_count": 240,
+        "correlated_to_cce": 46,
+        "correlated_to_dsl": 35,
+        "correlated_to_mlir": 35,
+        "stall_count": 56
+      },
+      "tags": {
+        "dtypes": [
+          "uint8",
+          "uint16"
+        ],
+        "shapes": [
+          {
+            "rows": 256,
+            "cols": null
+          }
+        ],
+        "compute_pattern": [
+          "broadcast",
+          "cast/pack",
+          "select/mask",
+          "rearrange"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [
+          "broadcast",
+          "dintlv"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "load_store_dist",
+          "unified_vcvt",
+          "intent_ops"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "acc 256\u00d7ui16 / hist 256\u00d7ui32",
+          "load_store_dist": "vload(dintlv) + vload(brc) for idx",
+          "unified_vcvt": "vinterpret_cast ui16\u2192ui8; vcvt ui16\u2192ui32",
+          "intent_ops": "vdintlv + vdhist"
+        }
+      }
+    },
+    {
+      "kernel": "DynamicBlockMxQuantGatherVfKernel",
+      "case_id": "DynamicBlockMxQuantGatherVfKernel.case0_fp16_u8_2",
+      "file": "DynamicBlockMxQuantGatherVfKernel.DynamicBlockMxQuantGatherVfKernel.case0_fp16_u8_2.json",
+      "stats": {
+        "disasm_count": 133,
+        "rv_instr_count": 101,
+        "correlated_to_cce": 62,
+        "correlated_to_dsl": 52,
+        "correlated_to_mlir": 52,
+        "stall_count": 5
+      },
+      "tags": {
+        "dtypes": [
+          "fp16",
+          "uint8"
+        ],
+        "shapes": [
+          {
+            "rows": 2,
+            "cols": null
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [
+          "full-vector"
+        ],
+        "reduce_group_size": 64,
+        "reduce_dim": "block",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "group_reduce",
+          "intent_ops"
+        ],
+        "vmi_evidence": {
+          "group_reduce": "vcmax(group=8) + vbrc(group=8) \u2014 group broadcast (C>1) + vselr",
+          "intent_ops": "vselr \u2014 register-internal gather"
+        }
+      }
+    },
+    {
+      "kernel": "ExpertTokenHistVfKernel",
+      "case_id": "ExpertTokenHistVfKernel.case0_u8_u32_256",
+      "file": "ExpertTokenHistVfKernel.ExpertTokenHistVfKernel.case0_u8_u32_256.json",
+      "stats": {
+        "disasm_count": 45,
+        "rv_instr_count": 28,
+        "correlated_to_cce": 15,
+        "correlated_to_dsl": 8,
+        "correlated_to_mlir": 8,
+        "stall_count": 4
+      },
+      "tags": {
+        "dtypes": [
+          "uint8",
+          "uint32"
+        ],
+        "shapes": [
+          {
+            "rows": 256,
+            "cols": null
+          }
+        ],
+        "compute_pattern": [
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "rearrange"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [
+          "broadcast",
+          "dintlv"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "unified_vcvt",
+          "mask_predication",
+          "intent_ops"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "acc/store 256\u00d7ui16/ui32",
+          "unified_vcvt": "vcvt si32\u2192ui8; ui16\u2192ui32",
+          "mask_predication": "create_mask(remaining, size=VL) \u2014 tail-block vdhist/vchist mask",
+          "intent_ops": "vdhist (freq) / vchist (cumulative)"
+        }
+      }
+    },
+    {
+      "kernel": "Fa4VsstbNzStoreKernel",
+      "case_id": "Fa4VsstbNzStoreKernel.case0_fp32_fp16_128_64",
+      "file": "Fa4VsstbNzStoreKernel.Fa4VsstbNzStoreKernel.case0_fp32_fp16_128_64.json",
+      "stats": {
+        "disasm_count": 539,
+        "rv_instr_count": 522,
+        "correlated_to_cce": 132,
+        "correlated_to_dsl": 258,
+        "correlated_to_mlir": 258,
+        "stall_count": 3
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "load_store_dist",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "load_store_dist": "vsstb(block_stride=...) \u00d74",
+          "unified_vcvt": "vcvt f32\u2192f16"
+        }
+      }
+    },
+    {
+      "kernel": "FaNdSoftmaxNotInitKernel",
+      "case_id": "FaNdSoftmaxNotInitKernel.case0_fp32_fp16_64_128",
+      "file": "FaNdSoftmaxNotInitKernel.FaNdSoftmaxNotInitKernel.case0_fp32_fp16_64_128.json",
+      "stats": {
+        "disasm_count": 1730,
+        "rv_instr_count": 1688,
+        "correlated_to_cce": 1358,
+        "correlated_to_dsl": 1543,
+        "correlated_to_mlir": 1543,
+        "stall_count": 45
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 64,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [
+          "full-vector"
+        ],
+        "reduce_group_size": 128,
+        "reduce_dim": "row",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt",
+          "intent_ops"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f32\u2192f16 (FA softmax)",
+          "intent_ops": "vexp + vdiv (FA softmax fusion pattern)"
+        }
+      }
+    },
+    {
+      "kernel": "FakeQuantMinMaxArgsKernel",
+      "case_id": "FakeQuantMinMaxArgsKernel.case0_fp32_fp32_32_64",
+      "file": "FakeQuantMinMaxArgsKernel.FakeQuantMinMaxArgsKernel.case0_fp32_fp32_32_64.json",
+      "stats": {
+        "disasm_count": 474,
+        "rv_instr_count": 454,
+        "correlated_to_cce": 259,
+        "correlated_to_dsl": 289,
+        "correlated_to_mlir": 289,
+        "stall_count": 24
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f32\u2194si32 (rounding=Z)"
+        }
+      }
+    },
+    {
+      "kernel": "Fp32ToFp16Cast128In",
+      "case_id": "Fp32ToFp16Cast128In.case0_fp32_fp16_64_128",
+      "file": "Fp32ToFp16Cast128In.Fp32ToFp16Cast128In.case0_fp32_fp16_64_128.json",
+      "stats": {
+        "disasm_count": 408,
+        "rv_instr_count": 388,
+        "correlated_to_cce": 259,
+        "correlated_to_dsl": 385,
+        "correlated_to_mlir": 385,
+        "stall_count": 10
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 64,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "128\u00d7f32 \u2192 128\u00d7f16",
+          "unified_vcvt": "vcvt f32\u2192f16 (FpNarrow)"
+        }
+      }
+    },
+    {
+      "kernel": "Fp32ToFp8Cast256In",
+      "case_id": "Fp32ToFp8Cast256In.case0_fp32_fp8_32_256",
+      "file": "Fp32ToFp8Cast256In.Fp32ToFp8Cast256In.case0_fp32_fp8_32_256.json",
+      "stats": {
+        "disasm_count": 417,
+        "rv_instr_count": 388,
+        "correlated_to_cce": 259,
+        "correlated_to_dsl": 385,
+        "correlated_to_mlir": 385,
+        "stall_count": 45
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "fp8"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 256
+          }
+        ],
+        "compute_pattern": [
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "256\u00d7f32 \u2192 256\u00d7fp8 (auto PK4 fan-out)",
+          "unified_vcvt": "vcvt f32\u2192fp8 (FpToUi, PART_P0)"
+        }
+      }
+    },
+    {
+      "kernel": "GeluDynamicQuantWorkspaceKernel",
+      "case_id": "GeluDynamicQuantWorkspaceKernel.case0_fp32_fp32_32_64",
+      "file": "GeluDynamicQuantWorkspaceKernel.GeluDynamicQuantWorkspaceKernel.case0_fp32_fp32_32_64.json",
+      "stats": {
+        "disasm_count": 228,
+        "rv_instr_count": 202,
+        "correlated_to_cce": 103,
+        "correlated_to_dsl": 163,
+        "correlated_to_mlir": 163,
+        "stall_count": 4
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "broadcast",
+          "elementwise",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [
+          "full-vector"
+        ],
+        "reduce_group_size": 64,
+        "reduce_dim": "row",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "group_reduce"
+        ],
+        "vmi_evidence": {
+          "group_reduce": "vcmax(group=1) + vbrc \u2014 cross-row max accumulate + broadcast"
+        }
+      }
+    },
+    {
+      "kernel": "GroupNormSwishGradUnalignVfKernel",
+      "case_id": "GroupNormSwishGradUnalignVfKernel.case0_fp32_fp32_128",
+      "file": "GroupNormSwishGradUnalignVfKernel.GroupNormSwishGradUnalignVfKernel.case0_fp32_fp32_128.json",
+      "stats": {
+        "disasm_count": 74,
+        "rv_instr_count": 48,
+        "correlated_to_cce": 44,
+        "correlated_to_dsl": 33,
+        "correlated_to_mlir": 33,
+        "stall_count": 4
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": null
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "load_store_dist"
+        ],
+        "vmi_evidence": {
+          "load_store_dist": "multiple vload(dist_mode=brc) (\u03b3/\u03b2/c1/c2/rstd)"
+        }
+      }
+    },
+    {
+      "kernel": "KFanoutVaddKernel",
+      "case_id": "KFanoutVaddKernel.case0_fp32_fp32_64_128",
+      "file": "KFanoutVaddKernel.KFanoutVaddKernel.case0_fp32_fp32_64_128.json",
+      "stats": {
+        "disasm_count": 539,
+        "rv_instr_count": 516,
+        "correlated_to_cce": 259,
+        "correlated_to_dsl": 513,
+        "correlated_to_mlir": 513,
+        "stall_count": 16
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 64,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "intent_ops"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "K-way fan-out vector add",
+          "intent_ops": "K-way fan-out add (logical multi-reg intent)"
+        }
+      }
+    },
+    {
+      "kernel": "MergeModeKernel",
+      "case_id": "MergeModeKernel.case0_fp32_fp32_15_1020",
+      "file": "MergeModeKernel.MergeModeKernel.case0_fp32_fp32_15_1020.json",
+      "stats": {
+        "disasm_count": 1492,
+        "rv_instr_count": 1461,
+        "correlated_to_cce": 483,
+        "correlated_to_dsl": 1441,
+        "correlated_to_mlir": 1441,
+        "stall_count": 2
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 15,
+            "cols": 1020
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [
+          "dist_mode=unpack",
+          "pmode=merge",
+          "rounding=A"
+        ],
+        "vmi_features": [
+          "mask_predication"
+        ],
+        "vmi_evidence": {
+          "mask_predication": "pmode=merge \u2014 MODE_MERGING inactive lane preservation"
+        }
+      }
+    },
+    {
+      "kernel": "QuantBf16toMXFp4Kernel",
+      "case_id": "QuantBf16toMXFp4Kernel.case0_bf16_fp4_128_128",
+      "file": "QuantBf16toMXFp4Kernel.QuantBf16toMXFp4Kernel.case0_bf16_fp4_128_128.json",
+      "stats": {
+        "disasm_count": 1534,
+        "rv_instr_count": 1437,
+        "correlated_to_cce": 876,
+        "correlated_to_dsl": 935,
+        "correlated_to_mlir": 935,
+        "stall_count": 44
+      },
+      "tags": {
+        "dtypes": [
+          "bf16",
+          "fp4"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "gather/scatter",
+          "select/mask",
+          "rearrange",
+          "sfu/activation"
+        ],
+        "reduce_kind": [
+          "sub-group",
+          "full-vector"
+        ],
+        "reduce_group_size": 8,
+        "reduce_dim": "row",
+        "data_movement": [
+          "gather",
+          "broadcast",
+          "dintlv"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt bf16\u2192fp4 (MXFP quant pipeline)"
+        }
+      }
+    },
+    {
+      "kernel": "QuantFP32toMXFp4Kernel",
+      "case_id": "QuantFP32toMXFp4Kernel.case0_fp32_fp4_128_128",
+      "file": "QuantFP32toMXFp4Kernel.QuantFP32toMXFp4Kernel.case0_fp32_fp4_128_128.json",
+      "stats": {
+        "disasm_count": 2770,
+        "rv_instr_count": 2669,
+        "correlated_to_cce": 1612,
+        "correlated_to_dsl": 1351,
+        "correlated_to_mlir": 1351,
+        "stall_count": 214
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "fp4"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "gather/scatter",
+          "select/mask",
+          "rearrange",
+          "sfu/activation"
+        ],
+        "reduce_kind": [
+          "full-vector"
+        ],
+        "reduce_group_size": 128,
+        "reduce_dim": "row",
+        "data_movement": [
+          "gather",
+          "broadcast",
+          "dintlv"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f32\u2192fp4 (MXFP quant pipeline)"
+        }
+      }
+    },
+    {
+      "kernel": "QuantMaxVfKernel",
+      "case_id": "QuantMaxVfKernel.case0_fp32_fp8_2048",
+      "file": "QuantMaxVfKernel.QuantMaxVfKernel.case0_fp32_fp8_2048.json",
+      "stats": {
+        "disasm_count": 225,
+        "rv_instr_count": 201,
+        "correlated_to_cce": 134,
+        "correlated_to_dsl": 162,
+        "correlated_to_mlir": 162,
+        "stall_count": 2
+      },
+      "tags": {
+        "dtypes": [
+          "fp32",
+          "fp8"
+        ],
+        "shapes": [
+          {
+            "rows": 2048,
+            "cols": null
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [
+          "full-vector"
+        ],
+        "reduce_group_size": 64,
+        "reduce_dim": "row",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt",
+          "group_reduce"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f32\u2192fp8 (quant + cast)",
+          "group_reduce": "vcmax(group=1) + vbrc \u2014 two-stage max + fp8 quant"
+        }
+      }
+    },
+    {
+      "kernel": "RowExpandMulKernel",
+      "case_id": "RowExpandMulKernel.case0_fp32_fp32_16_64",
+      "file": "RowExpandMulKernel.RowExpandMulKernel.case0_fp32_fp32_16_64.json",
+      "stats": {
+        "disasm_count": 85,
+        "rv_instr_count": 68,
+        "correlated_to_cce": 35,
+        "correlated_to_dsl": 65,
+        "correlated_to_mlir": 65,
+        "stall_count": 1
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "intent_ops"
+        ],
+        "vmi_evidence": {
+          "intent_ops": "vbr broadcast + vmul (row expand pattern)"
+        }
+      }
+    },
+    {
+      "kernel": "RowExpandMulKernel",
+      "case_id": "RowExpandMulKernel.case0_fp32_fp32_32_128",
+      "file": "RowExpandMulKernel.RowExpandMulKernel.case0_fp32_fp32_32_128.json",
+      "stats": {
+        "disasm_count": 248,
+        "rv_instr_count": 228,
+        "correlated_to_cce": 131,
+        "correlated_to_dsl": 225,
+        "correlated_to_mlir": 225,
+        "stall_count": 1
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "intent_ops"
+        ],
+        "vmi_evidence": {
+          "intent_ops": "vbr broadcast + vmul (row expand pattern)"
+        }
+      }
+    },
+    {
+      "kernel": "RowMaxKernel",
+      "case_id": "RowMaxKernel.case0_fp32_fp32_128_64",
+      "file": "RowMaxKernel.RowMaxKernel.case0_fp32_fp32_128_64.json",
+      "stats": {
+        "disasm_count": 532,
+        "rv_instr_count": 516,
+        "correlated_to_cce": 387,
+        "correlated_to_dsl": 385,
+        "correlated_to_mlir": 385,
+        "stall_count": 21
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "broadcast",
+          "select/mask"
+        ],
+        "reduce_kind": [
+          "full-vector"
+        ],
+        "reduce_group_size": 64,
+        "reduce_dim": "row",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "group_reduce"
+        ],
+        "vmi_evidence": {
+          "group_reduce": "vcmax(group=1) + vbrc broadcast back to 64 lanes"
+        }
+      }
+    },
+    {
+      "kernel": "S8ToS32Cast256In",
+      "case_id": "S8ToS32Cast256In.case0_si8_si32_32_256",
+      "file": "S8ToS32Cast256In.S8ToS32Cast256In.case0_si8_si32_32_256.json",
+      "stats": {
+        "disasm_count": 444,
+        "rv_instr_count": 421,
+        "correlated_to_cce": 260,
+        "correlated_to_dsl": 162,
+        "correlated_to_mlir": 162,
+        "stall_count": 37
+      },
+      "tags": {
+        "dtypes": [
+          "si8",
+          "si32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 256
+          }
+        ],
+        "compute_pattern": [
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "256\u00d7si8 \u2192 256\u00d7si32 (auto 4-way fan-out)",
+          "unified_vcvt": "vcvt si8\u2192si32 (IntWiden, auto part_family=None)"
+        }
+      }
+    },
+    {
+      "kernel": "S8ToS32Cast64In",
+      "case_id": "S8ToS32Cast64In.case0_si8_si32_32_64",
+      "file": "S8ToS32Cast64In.S8ToS32Cast64In.case0_si8_si32_32_64.json",
+      "stats": {
+        "disasm_count": 122,
+        "rv_instr_count": 101,
+        "correlated_to_cce": 36,
+        "correlated_to_dsl": 66,
+        "correlated_to_mlir": 66,
+        "stall_count": 1
+      },
+      "tags": {
+        "dtypes": [
+          "si8",
+          "si32"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "logical_vector",
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "logical_vector": "64\u00d7si8 \u2192 64\u00d7si32 (compact)",
+          "unified_vcvt": "vcvt si8\u2192si32 (compact)"
+        }
+      }
+    },
+    {
+      "kernel": "SigmoidGradKernel",
+      "case_id": "SigmoidGradKernel.case0_fp16_fp16_128_64",
+      "file": "SigmoidGradKernel.SigmoidGradKernel.case0_fp16_fp16_128_64.json",
+      "stats": {
+        "disasm_count": 1177,
+        "rv_instr_count": 1158,
+        "correlated_to_cce": 898,
+        "correlated_to_dsl": 1154,
+        "correlated_to_mlir": 1154,
+        "stall_count": 9
+      },
+      "tags": {
+        "dtypes": [
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f16\u2194f32"
+        }
+      }
+    },
+    {
+      "kernel": "SigmoidHalfKernel",
+      "case_id": "SigmoidHalfKernel.case0_fp16_fp16_128_128",
+      "file": "SigmoidHalfKernel.SigmoidHalfKernel.case0_fp16_fp16_128_128.json",
+      "stats": {
+        "disasm_count": 2071,
+        "rv_instr_count": 2054,
+        "correlated_to_cce": 1540,
+        "correlated_to_dsl": 1794,
+        "correlated_to_mlir": 1794,
+        "stall_count": 5
+      },
+      "tags": {
+        "dtypes": [
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [
+          "dist_mode=continuous",
+          "dist_mode=unpack",
+          "rnd=R"
+        ],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f16\u2194f32"
+        }
+      }
+    },
+    {
+      "kernel": "SiluGradKernel",
+      "case_id": "SiluGradKernel.case0_fp16_fp16_128_64",
+      "file": "SiluGradKernel.SiluGradKernel.case0_fp16_fp16_128_64.json",
+      "stats": {
+        "disasm_count": 1689,
+        "rv_instr_count": 1670,
+        "correlated_to_cce": 1284,
+        "correlated_to_dsl": 1538,
+        "correlated_to_mlir": 1538,
+        "stall_count": 72
+      },
+      "tags": {
+        "dtypes": [
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f16\u2194f32"
+        }
+      }
+    },
+    {
+      "kernel": "SoftmaxGradKernel",
+      "case_id": "SoftmaxGradKernel.case0_fp16_fp16_64_128",
+      "file": "SoftmaxGradKernel.SoftmaxGradKernel.case0_fp16_fp16_64_128.json",
+      "stats": {
+        "disasm_count": 1370,
+        "rv_instr_count": 1349,
+        "correlated_to_cce": 1092,
+        "correlated_to_dsl": 1282,
+        "correlated_to_mlir": 1282,
+        "stall_count": 99
+      },
+      "tags": {
+        "dtypes": [
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 64,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [
+          "full-vector"
+        ],
+        "reduce_group_size": 128,
+        "reduce_dim": "row",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt",
+          "group_reduce"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f16\u2194f32 (fp16 case)",
+          "group_reduce": "vcadd(reassoc=True) + vbrc (full-vector reduce\u2192bcast)"
+        }
+      }
+    },
+    {
+      "kernel": "SwishHalfKernel",
+      "case_id": "SwishHalfKernel.case0_fp16_fp16_128_128",
+      "file": "SwishHalfKernel.SwishHalfKernel.case0_fp16_fp16_128_128.json",
+      "stats": {
+        "disasm_count": 2328,
+        "rv_instr_count": 2310,
+        "correlated_to_cce": 2052,
+        "correlated_to_dsl": 2306,
+        "correlated_to_mlir": 2306,
+        "stall_count": 144
+      },
+      "tags": {
+        "dtypes": [
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [
+          "dist_mode=continuous",
+          "dist_mode=unpack"
+        ],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f16\u2194f32"
+        }
+      }
+    },
+    {
+      "kernel": "VFProcessSwigluVfKernel",
+      "case_id": "VFProcessSwigluVfKernel.case0_fp16_fp16_128_64",
+      "file": "VFProcessSwigluVfKernel.VFProcessSwigluVfKernel.case0_fp16_fp16_128_64.json",
+      "stats": {
+        "disasm_count": 1431,
+        "rv_instr_count": 1413,
+        "correlated_to_cce": 1156,
+        "correlated_to_dsl": 1410,
+        "correlated_to_mlir": 1410,
+        "stall_count": 48
+      },
+      "tags": {
+        "dtypes": [
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [],
+        "vmi_evidence": {}
+      }
+    },
+    {
+      "kernel": "VFSwiGluKernel",
+      "case_id": "VFSwiGluKernel.case0_fp32_fp32_128_64",
+      "file": "VFSwiGluKernel.VFSwiGluKernel.case0_fp32_fp32_128_64.json",
+      "stats": {
+        "disasm_count": 1049,
+        "rv_instr_count": 1028,
+        "correlated_to_cce": 771,
+        "correlated_to_dsl": 1025,
+        "correlated_to_mlir": 1025,
+        "stall_count": 6
+      },
+      "tags": {
+        "dtypes": [
+          "fp32"
+        ],
+        "shapes": [
+          {
+            "rows": 128,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "sfu/activation"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f16\u2194f32"
+        }
+      }
+    },
+    {
+      "kernel": "clippedSwigluKernel",
+      "case_id": "clippedSwigluKernel.case0_fp16_fp16_32_128",
+      "file": "clippedSwigluKernel.clippedSwigluKernel.case0_fp16_fp16_32_128.json",
+      "stats": {
+        "disasm_count": 1063,
+        "rv_instr_count": 1029,
+        "correlated_to_cce": 708,
+        "correlated_to_dsl": 834,
+        "correlated_to_mlir": 834,
+        "stall_count": 102
+      },
+      "tags": {
+        "dtypes": [
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 128
+          }
+        ],
+        "compute_pattern": [
+          "elementwise",
+          "cast/pack",
+          "select/mask",
+          "rearrange",
+          "sfu/activation"
+        ],
+        "reduce_kind": [],
+        "reduce_group_size": "N/A",
+        "reduce_dim": "none",
+        "data_movement": [
+          "dintlv"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "unified_vcvt",
+          "intent_ops"
+        ],
+        "vmi_evidence": {
+          "unified_vcvt": "vcvt f16\u2194f32",
+          "intent_ops": "vdintlv gate/up split"
+        }
+      }
+    },
+    {
+      "kernel": "confusionSoftmaxGradArKernel",
+      "case_id": "confusionSoftmaxGradArKernel.case0_fp16_fp16_32_64",
+      "file": "confusionSoftmaxGradArKernel.confusionSoftmaxGradArKernel.case0_fp16_fp16_32_64.json",
+      "stats": {
+        "disasm_count": 343,
+        "rv_instr_count": 325,
+        "correlated_to_cce": 260,
+        "correlated_to_dsl": 322,
+        "correlated_to_mlir": 322,
+        "stall_count": 8
+      },
+      "tags": {
+        "dtypes": [
+          "fp16"
+        ],
+        "shapes": [
+          {
+            "rows": 32,
+            "cols": 64
+          }
+        ],
+        "compute_pattern": [
+          "reduce",
+          "broadcast",
+          "elementwise",
+          "cast/pack",
+          "select/mask"
+        ],
+        "reduce_kind": [
+          "full-vector"
+        ],
+        "reduce_group_size": 64,
+        "reduce_dim": "row",
+        "data_movement": [
+          "broadcast"
+        ],
+        "pack_unpack": [],
+        "isa_modes": [],
+        "vmi_features": [
+          "group_reduce"
+        ],
+        "vmi_evidence": {
+          "group_reduce": "vcadd(reassoc=True) + vbrc \u2014 confusion softmax grad"
+        }
+      }
+    },
+    {
+      "kernel": "?",
+      "case_id": "?",
+      "file": "manifest.json",
+      "stats": {},
+      "tags": {}
+    }
+  ]
+}

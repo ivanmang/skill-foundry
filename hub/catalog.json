@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T06:56:58.394842+00:00",
+  "generated": "2026-12-18T06:59:44.300368+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -827,6 +827,32 @@
       "status": "published"
     },
     {
+      "name": "npu-benchmark-references",
+      "description": "Measured EPC reference data: the A2A3 183-case / 22-instruction table, the A5 EPC reference, long-context and ops-transformer benchmark catalogs, and the bulk collection scripts. Use when citing a measured reference instead of re-running it. Not for running pto-isa regressions (skill:run-testcase) or choosing benchmark cases (npu-ops-transformer-cases).",
+      "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-ca-instruction-breakdown",
+      "description": "CA instruction-level breakdown for CCE vs VMI: EX/SU/predicate subcategories, MTE2 wait, dual-issue, stalls, IPC \u2014 with the explorer, reports, and the ca_instr_analysis scripts. Use when explaining a DSL-vs-CCE performance gap at instruction level. Not for roofline-level budgeting (skill:npu-perf-method); the pto-vmi regression skill refreshes its CA metrics from this material.",
+      "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "npu-cce-run",
       "description": "Compile, launch, record, and decode a hand-written CCE body (`.asc`) on the Ascend simulator. Use when you have a __simt_vf__ / __vector__ body \u2014 a single-op Schedule from skill:npu-op-burst, a hand-written kernel draft, or a formula's CCE spelling \u2014 and need the bisheng compile + npusim record + counter-decode recipe. Documents the launch/decode harness contract and the buffer-staging sync the staged bodies depend on.",
       "category": "ascendc-dev",
@@ -853,6 +879,32 @@
       "status": "published"
     },
     {
+      "name": "npu-epc-measurement",
+      "description": "Elements-per-cycle measurement on the A5/A2A3 simulators: per-instruction throughput, tile-shape sweeps to CSV, camodel ISA verification, and the validated-results table (VLD=9, VADD=7, VGATHER2=28 cycles). Use when a rate or latency number is needed for a roofline or stage model. Not for dav-3510 per-opcode busy-cycle measurement (skill:single-opcode-rate).",
+      "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-fa-case-studies",
+      "description": "FlashAttention and TADD measured case studies on A5: FA pipeline bottleneck, softmax fusion gains, mxfp8/DN layout migration, EXU/FU interaction bench, and the FA4 theory-performance model with its reference doc and scripts. Use when optimizing an FA/softmax-style kernel and prior measured results should anchor the plan. Not for general roofline method (skill:npu-perf-method).",
+      "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "npu-i-cache-stall",
       "description": "Diagnose a long empty strip in a SIMT VF window where every warp issues nothing \u2014 an I-cache / I-stream (or cold first-launch) stall, not warp stagger. Use when a single-op Schedule or case kernel chart shows a long all-warp 0-IPC blank, or when a multi-launch case needs a warm VF[1] for rates and charts. Prefer the \"same body twice, use VF[1]\" fix before publishing a line.",
       "category": "perf-analysis",
@@ -875,6 +927,32 @@
       "keywords": [],
       "origin": "native",
       "owner": "skill-foundry",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-lowering-search",
+      "description": "Measured lowering/unroll/layout candidate search for A5/A6: per-arch weights, merge-mode cells, shortlists within 33%, arch-paths for the next arch, and the measure-and-update loop. Use when deciding which lowering, unroll width, or register layout to build before writing code. Not for the pattern spelling once the candidate is chosen (skill:npu-dist-modes, npu-vf-patterns).",
+      "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-mixed-kernel-profiling",
+      "description": "Profile mixed Cube/Vector kernels on device: mark_stamp instrumentation, msprof op collection, trace.json schema notes, trace-to-swimlane SVG and stage-CSV conversion, FlashAttention stage maps, and msprof-on-simulator profiling. Use when correlating pipeline stages to code on real hardware. Not for simulator dump/PMU analysis (npu-sim-log-analysis).",
+      "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
       "maturity": "ready",
       "status": "published"
     },
@@ -957,6 +1035,32 @@
       "status": "published"
     },
     {
+      "name": "npu-sim-log-analysis",
+      "description": "Read A5 simulator and PMU evidence: log analysis over 200+ counters, pipeline timeline reconstruction, VF latency extraction, EXU/IPC analysis, UB grant analysis, VGATHER2 latency model, and the vf-to-pto-isa IPC/UB mapping tooling. Use when a kernel's measured behavior must be explained from dumps and counters instead of guessed. Not for on-device msprof profiling (npu-mixed-kernel-profiling) or roofline budgeting (skill:npu-perf-method).",
+      "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-simt-inline-asm",
+      "description": "SIMT inline-asm authoring for A5/A6 CCE kernels: the language and assembly contract for hand-written SIMT inline assembly. Use when a kernel needs inline asm and the exact spelling/constraints are needed. Not for the __simt_vf__ body reference or compile-launch loop (skill:cce-run).",
+      "category": "npu-perf",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
       "name": "npu-single-opcode-rate",
       "description": "Measure one instruction (opcode) in isolation on the Ascend NPU simulator to learn its rate, then use that rate to reason about a whole kernel. Use when building a roof or stage model, attributing kernel cost to opcodes, or microbenchmarking SIMT_LDS / F2F / FFMA / STS / RV_* before an ST or SoftLib study. Implements the two-dump trace pairing, busy-union (not span) accounting, and the instruction/IPC figures.",
       "category": "perf-analysis",
@@ -1012,6 +1116,19 @@
       "name": "npu-vf-patterns",
       "description": "Vector-kernel pattern recipes for A5/A6: sort, index-generation, compare-select, strided/unaligned access, intlv/dintlv, broadcast/duplicate, convert, ND-to-NZ, squeeze/TopK, intermediate working-layout search, and the vf-kernel + vf-fusion authoring guides (PTO tile level to handwritten VF). Use when writing or reviewing a CCE kernel and the question is which instruction pattern spells a rearrangement or computation. Not for distribution modes (skill:npu-dist-modes), loop structure (skill:npu-loop-patterns), or reductions (skill:npu-reduce-recipes).",
       "category": "npu-kernel",
+      "license": "See references/LICENSE",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "library",
+      "owner": "npu-skills",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "npu-vmi-performance",
+      "description": "VMI (DSL) performance analysis versus CCE: the measured gap, roofline and MTE2 decomposition, regression-skill notes, and the final report. Use when diagnosing why a DSL vector kernel is slower than its CCE counterpart. Not for the instruction-level view (npu-ca-instruction-breakdown).",
+      "category": "npu-perf",
       "license": "See references/LICENSE",
       "entry": false,
       "stages": [],
