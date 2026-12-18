@@ -1,0 +1,232 @@
+// Cube Matmul with 4-Buffer Right Tile Preload (Baseline)
+// 
+// This test case demonstrates the event ID usage pattern for cube matmul
+// with K-loop tiling and 4-buffer software pipelining on B (right) tiles.
+//
+// Pattern: A[M,K] @ B[K,N] = C[M,N]
+// - A tiles loaded once per M-tile (reused across K iterations)
+// - B tiles preloaded with 4-buffer ping-pong to hide memory latency
+// - Small B tiles (16x256 f16 = 8KB each) to stress event ID allocation
+//
+// Expected sync pattern:
+// - MTE2→MTE1: GM→L1 load completion (B tiles)
+// - MTE1→M: L1→L0B move completion
+// - M→FIX: Matmul completion (for fixup/cast)
+// - Event IDs: 4 buffers × eventIdNum=2 = 8 IDs (exactly fits!)
+//
+module attributes {pto.target_arch = "a5"} {
+  func.func @cube_matmul_4buf_preload(
+      %A: !pto.ptr<f16>,    // A matrix [M, K_total]
+      %B: !pto.ptr<f16>,    // B matrix [K_total, N]
+      %C: !pto.ptr<f32>     // C matrix [M, N] (output)
+  ) attributes {pto.kernel_kind = #pto.kernel_kind<cube>} {
+    
+    // ===== Constants =====
+    %c0 = arith.constant 0 : index
+    %c1 = arith.constant 1 : index
+    %c4 = arith.constant 4 : index      // 4-buffer preload
+    %c16 = arith.constant 16 : index    // K tile size (small for stress test)
+    %c64 = arith.constant 64 : index    // K loop iterations
+    %c256 = arith.constant 256 : index  // N tile size
+    %c32 = arith.constant 32 : index    // M tile size
+    
+    // ===== Global tensor views =====
+    // A: [32, 1024] accessed as 32×16 tiles across K
+    %A_view = pto.make_tensor_view %A, shape = [%c32, %c64], strides = [%c64, %c1]
+        : !pto.tensor_view<?x?xf16>
+    
+    // B: [1024, 256] accessed as 16×256 tiles across K (small tiles!)
+    %B_view = pto.make_tensor_view %B, shape = [%c64, %c256], strides = [%c256, %c1]
+        : !pto.tensor_view<?x?xf16>
+    
+    // C: [32, 256] output
+    %C_view = pto.make_tensor_view %C, shape = [%c32, %c256], strides = [%c256, %c1]
+        : !pto.tensor_view<?x?xf32>
+    
+    // ===== Buffer addresses (explicit for level3) =====
+    // L1 buffers for B tiles (4 × 8KB = 32KB in L1)
+    %b_l1_addr0 = arith.constant 0 : i64
+    %b_l1_addr1 = arith.constant 8192 : i64
+    %b_l1_addr2 = arith.constant 16384 : i64
+    %b_l1_addr3 = arith.constant 24576 : i64
+    
+    // L0B buffers (4 × 8KB = 32KB in L0B)
+    %b_l0b_addr0 = arith.constant 0 : i64
+    %b_l0b_addr1 = arith.constant 8192 : i64
+    %b_l0b_addr2 = arith.constant 16384 : i64
+    %b_l0b_addr3 = arith.constant 24576 : i64
+    
+    // A tile in L1 (32×16 f16 = 1KB, reused)
+    %a_l1_addr = arith.constant 32768 : i64
+    
+    // A tile in L0A
+    %a_l0a_addr = arith.constant 0 : i64
+    
+    // Accumulator in L0C
+    %c_l0c_addr = arith.constant 0 : i64
+    
+    // ===== Allocate L1 buffers for B (4-buffer) =====
+    %b_l1_0 = pto.alloc_tile addr = %b_l1_addr0 
+        : !pto.tile_buf<loc=mat, dtype=f16, rows=16, cols=256, 
+            v_row=16, v_col=256, blayout=row_major, slayout=none_box, fractal=256, pad=0>
+    %b_l1_1 = pto.alloc_tile addr = %b_l1_addr1 
+        : !pto.tile_buf<loc=mat, dtype=f16, rows=16, cols=256, 
+            v_row=16, v_col=256, blayout=row_major, slayout=none_box, fractal=256, pad=0>
+    %b_l1_2 = pto.alloc_tile addr = %b_l1_addr2 
+        : !pto.tile_buf<loc=mat, dtype=f16, rows=16, cols=256, 
+            v_row=16, v_col=256, blayout=row_major, slayout=none_box, fractal=256, pad=0>
+    %b_l1_3 = pto.alloc_tile addr = %b_l1_addr3 
+        : !pto.tile_buf<loc=mat, dtype=f16, rows=16, cols=256, 
+            v_row=16, v_col=256, blayout=row_major, slayout=none_box, fractal=256, pad=0>
+    
+    // ===== Allocate L0B buffers for B (4-buffer) =====
+    %b_l0b_0 = pto.alloc_tile addr = %b_l0b_addr0 
+        : !pto.tile_buf<loc=right, dtype=f16, rows=16, cols=256, 
+            v_row=16, v_col=256, blayout=nz, slayout=none_box, fractal=256, pad=0>
+    %b_l0b_1 = pto.alloc_tile addr = %b_l0b_addr1 
+        : !pto.tile_buf<loc=right, dtype=f16, rows=16, cols=256, 
+            v_row=16, v_col=256, blayout=nz, slayout=none_box, fractal=256, pad=0>
+    %b_l0b_2 = pto.alloc_tile addr = %b_l0b_addr2 
+        : !pto.tile_buf<loc=right, dtype=f16, rows=16, cols=256, 
+            v_row=16, v_col=256, blayout=nz, slayout=none_box, fractal=256, pad=0>
+    %b_l0b_3 = pto.alloc_tile addr = %b_l0b_addr3 
+        : !pto.tile_buf<loc=right, dtype=f16, rows=16, cols=256, 
+            v_row=16, v_col=256, blayout=nz, slayout=none_box, fractal=256, pad=0>
+    
+    // ===== Allocate A tile buffers =====
+    %a_l1 = pto.alloc_tile addr = %a_l1_addr 
+        : !pto.tile_buf<loc=mat, dtype=f16, rows=32, cols=16, 
+            v_row=32, v_col=16, blayout=row_major, slayout=none_box, fractal=256, pad=0>
+    %a_l0a = pto.alloc_tile addr = %a_l0a_addr 
+        : !pto.tile_buf<loc=left, dtype=f16, rows=32, cols=16, 
+            v_row=32, v_col=16, blayout=zn, slayout=none_box, fractal=256, pad=0>
+    
+    // ===== Allocate accumulator =====
+    %c_l0c = pto.alloc_tile addr = %c_l0c_addr 
+        : !pto.tile_buf<loc=acc, dtype=f32, rows=32, cols=256, 
+            v_row=32, v_col=256, blayout=row_major, slayout=none_box, fractal=256, pad=0>
+    
+    // ===== Output partition view =====
+    %C_pt = pto.partition_view %C_view, offsets = [%c0, %c0], sizes = [%c32, %c256]
+        : !pto.tensor_view<?x?xf32> -> !pto.partition_tensor_view<32x256xf32>
+    
+    // ===== Initialize accumulator to zero =====
+    pto.texpands {value = 0.0 : f32} outs(%c_l0c : !pto.tile_buf<loc=acc, ...>)
+    
+    // ===== K-loop with 4-buffer software pipelining =====
+    // Pattern: Preload B[k], move to L0B, matmul with A[k]
+    //
+    // Iter 0: Load B0, Move B0, Matmul(A0, B0)
+    // Iter 1: Load B1, Move B1, Matmul(A1, B1)  | Load B0 for next...
+    // ...
+    // 4-buffer allows hiding memory latency for small 8KB tiles
+    
+    scf.for %k = %c0 to %c64 step %c1 {
+      // Buffer index: k mod 4
+      %buf_idx = arith.remui %k, %c4 : index
+      
+      // ===== Create partition views for current K tile =====
+      %k_offset = arith.muli %k, %c16 : index
+      
+      %A_pt = pto.partition_view %A_view, offsets = [%c0, %k_offset], sizes = [%c32, %c16]
+          : !pto.tensor_view<?x?xf16> -> !pto.partition_tensor_view<32x16xf16>
+      
+      %B_pt = pto.partition_view %B_view, offsets = [%k_offset, %c0], sizes = [%c16, %c256]
+          : !pto.tensor_view<?x?xf16> -> !pto.partition_tensor_view<16x256xf16>
+      
+      // ===== Stage 1: Load B tile from GM to L1 (4-buffer rotation) =====
+      // This creates MTE2→MTE1 sync dependency
+      scf.index_switch %buf_idx
+      case 0 {
+        pto.tload ins(%B_pt : !pto.partition_tensor_view<16x256xf16>)
+            outs(%b_l1_0 : !pto.tile_buf<loc=mat, ...>)
+        scf.yield
+      }
+      case 1 {
+        pto.tload ins(%B_pt : !pto.partition_tensor_view<16x256xf16>)
+            outs(%b_l1_1 : !pto.tile_buf<loc=mat, ...>)
+        scf.yield
+      }
+      case 2 {
+        pto.tload ins(%B_pt : !pto.partition_tensor_view<16x256xf16>)
+            outs(%b_l1_2 : !pto.tile_buf<loc=mat, ...>)
+        scf.yield
+      }
+      case 3 {
+        pto.tload ins(%B_pt : !pto.partition_tensor_view<16x256xf16>)
+            outs(%b_l1_3 : !pto.tile_buf<loc=mat, ...>)
+        scf.yield
+      }
+      default {
+        scf.yield
+      }
+      
+      // ===== Stage 2: Move B from L1 to L0B (layout conversion to NZ) =====
+      // This creates MTE1→M sync dependency
+      scf.index_switch %buf_idx
+      case 0 {
+        pto.tmov ins(%b_l1_0 : !pto.tile_buf<loc=mat, ...>)
+            outs(%b_l0b_0 : !pto.tile_buf<loc=right, ...>)
+        scf.yield
+      }
+      case 1 {
+        pto.tmov ins(%b_l1_1 : !pto.tile_buf<loc=mat, ...>)
+            outs(%b_l0b_1 : !pto.tile_buf<loc=right, ...>)
+        scf.yield
+      }
+      case 2 {
+        pto.tmov ins(%b_l1_2 : !pto.tile_buf<loc=mat, ...>)
+            outs(%b_l0b_2 : !pto.tile_buf<loc=right, ...>)
+        scf.yield
+      }
+      case 3 {
+        pto.tmov ins(%b_l1_3 : !pto.tile_buf<loc=mat, ...>)
+            outs(%b_l0b_3 : !pto.tile_buf<loc=right, ...>)
+        scf.yield
+      }
+      default {
+        scf.yield
+      }
+      
+      // ===== Stage 3: Load A tile (can overlap with B load) =====
+      pto.tload ins(%A_pt : !pto.partition_tensor_view<32x16xf16>)
+          outs(%a_l1 : !pto.tile_buf<loc=mat, ...>)
+      
+      // ===== Stage 4: Move A from L1 to L0A (layout conversion to ZN) =====
+      pto.tmov ins(%a_l1 : !pto.tile_buf<loc=mat, ...>)
+          outs(%a_l0a : !pto.tile_buf<loc=left, ...>)
+      
+      // ===== Stage 5: Matmul (accumulate into L0C) =====
+      scf.index_switch %buf_idx
+      case 0 {
+        pto.tmatmul ins(%a_l0a, %b_l0b_0 : !pto.tile_buf<loc=left, ...>, !pto.tile_buf<loc=right, ...>)
+            outs(%c_l0c : !pto.tile_buf<loc=acc, ...>)
+        scf.yield
+      }
+      case 1 {
+        pto.tmatmul ins(%a_l0a, %b_l0b_1 : !pto.tile_buf<loc=left, ...>, !pto.tile_buf<loc=right, ...>)
+            outs(%c_l0c : !pto.tile_buf<loc=acc, ...>)
+        scf.yield
+      }
+      case 2 {
+        pto.tmatmul ins(%a_l0a, %b_l0b_2 : !pto.tile_buf<loc=left, ...>, !pto.tile_buf<loc=right, ...>)
+            outs(%c_l0c : !pto.tile_buf<loc=acc, ...>)
+        scf.yield
+      }
+      case 3 {
+        pto.tmatmul ins(%a_l0a, %b_l0b_3 : !pto.tile_buf<loc=left, ...>, !pto.tile_buf<loc=right, ...>)
+            outs(%c_l0c : !pto.tile_buf<loc=acc, ...>)
+        scf.yield
+      }
+      default {
+        scf.yield
+      }
+    }
+    
+    // ===== Store result =====
+    pto.tstore ins(%c_l0c : !pto.tile_buf<loc=acc, ...>)
+        outs(%C_pt : !pto.partition_tensor_view<32x256xf32>)
+    
+    return
+  }
+}

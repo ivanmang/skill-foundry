@@ -1,0 +1,74 @@
+#include "pto/pto-inst.hpp"
+using namespace pto;
+extern "C" __global__ AICORE void nested_loops(__gm__ half* v1, __gm__ half* v2) {
+  int64_t v3 = 0;
+  int32_t v4 = 2;
+  int32_t v5 = 1;
+  int32_t v6 = 0;
+  int64_t v7 = 8192;
+  int64_t v8 = 16384;
+  using T = float;
+  size_t v9 = (size_t) v6;
+  size_t v10 = (size_t) v5;
+  size_t v11 = (size_t) v4;
+  Tile<TileType::Vec, half, 16, 16, BLayout::RowMajor, 16, 16> v12;
+  TASSIGN(v12, v3);
+  using GTShape_205483829242976 = pto::Shape<1, 1, 16, 16, 16>;
+  using GTStride_205483829242976 = pto::Stride<4096, 4096, 256, 16, 1>;
+  constexpr pto::Layout GT_205483829242976_layout = pto::Layout::NZ;
+  GTShape_205483829242976 v13 = GTShape_205483829242976();
+  GTStride_205483829242976 v14 = GTStride_205483829242976();
+  using GT_205483829242976 = GlobalTensor<half, GTShape_205483829242976, GTStride_205483829242976, GT_205483829242976_layout>;
+  GT_205483829242976 v15 = GT_205483829242976(v1, v13, v14);
+  TLOAD(v12, v15);
+  for (size_t v16 = v9; v16 < v11; v16 += v10) {
+    Tile<TileType::Vec, half, 16, 16, BLayout::RowMajor, 16, 16> v17;
+    TASSIGN(v17, v7);
+    using GTShape_205483829097760 = pto::Shape<1, 1, 16, 16, 16>;;
+    using GTStride_205483829097760 = pto::Stride<4096, 4096, 256, 16, 1>;;
+    constexpr pto::Layout GT_205483829097760_layout = pto::Layout::NZ;;
+    GTShape_205483829097760 v18 = GTShape_205483829097760();
+    GTStride_205483829097760 v19 = GTStride_205483829097760();
+    using GT_205483829097760 = GlobalTensor<half, GTShape_205483829097760, GTStride_205483829097760, GT_205483829097760_layout>;;
+    GT_205483829097760 v20 = GT_205483829097760(v1, v18, v19);
+    TLOAD(v17, v20);
+    for (size_t v21 = v9; v21 < v11; v21 += v10) {
+      Tile<TileType::Vec, half, 16, 16, BLayout::RowMajor, 16, 16> v22;
+      TASSIGN(v22, v8);
+      using GTShape_205483829113632 = pto::Shape<1, 1, 16, 16, 16>;;
+      using GTStride_205483829113632 = pto::Stride<4096, 4096, 256, 16, 1>;;
+      constexpr pto::Layout GT_205483829113632_layout = pto::Layout::NZ;;
+      GTShape_205483829113632 v23 = GTShape_205483829113632();
+      GTStride_205483829113632 v24 = GTStride_205483829113632();
+      using GT_205483829113632 = GlobalTensor<half, GTShape_205483829113632, GTStride_205483829113632, GT_205483829113632_layout>;;
+      GT_205483829113632 v25 = GT_205483829113632(v1, v23, v24);
+      TLOAD(v22, v25);
+      using GTShape_205483829243168 = pto::Shape<1, 1, 16, 16, 16>;;
+      using GTStride_205483829243168 = pto::Stride<4096, 4096, 256, 16, 1>;;
+      constexpr pto::Layout GT_205483829243168_layout = pto::Layout::NZ;;
+      GTShape_205483829243168 v26 = GTShape_205483829243168();
+      GTStride_205483829243168 v27 = GTStride_205483829243168();
+      using GT_205483829243168 = GlobalTensor<half, GTShape_205483829243168, GTStride_205483829243168, GT_205483829243168_layout>;;
+      GT_205483829243168 v28 = GT_205483829243168(v2, v26, v27);
+      TSTORE(v28, v22);
+    };
+    using GTShape_205483829114864 = pto::Shape<1, 1, 16, 16, 16>;;
+    using GTStride_205483829114864 = pto::Stride<4096, 4096, 256, 16, 1>;;
+    constexpr pto::Layout GT_205483829114864_layout = pto::Layout::NZ;;
+    GTShape_205483829114864 v29 = GTShape_205483829114864();
+    GTStride_205483829114864 v30 = GTStride_205483829114864();
+    using GT_205483829114864 = GlobalTensor<half, GTShape_205483829114864, GTStride_205483829114864, GT_205483829114864_layout>;;
+    GT_205483829114864 v31 = GT_205483829114864(v2, v29, v30);
+    TSTORE(v31, v17);
+  }
+  using GTShape_205483829115232 = pto::Shape<1, 1, 16, 16, 16>;
+  using GTStride_205483829115232 = pto::Stride<4096, 4096, 256, 16, 1>;
+  constexpr pto::Layout GT_205483829115232_layout = pto::Layout::NZ;
+  GTShape_205483829115232 v32 = GTShape_205483829115232();
+  GTStride_205483829115232 v33 = GTStride_205483829115232();
+  using GT_205483829115232 = GlobalTensor<half, GTShape_205483829115232, GTStride_205483829115232, GT_205483829115232_layout>;
+  GT_205483829115232 v34 = GT_205483829115232(v2, v32, v33);
+  TSTORE(v34, v12);
+  return;
+}
+

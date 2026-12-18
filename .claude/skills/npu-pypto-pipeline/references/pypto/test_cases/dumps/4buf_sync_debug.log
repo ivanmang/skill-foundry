@@ -1,0 +1,1146 @@
+module attributes {pto.target_arch = "a5"} {
+  func.func @cube_matmul_4buf(%arg0: memref<32x1024xf16, #pto.address_space<gm>>, %arg1: memref<1024x256xf16, #pto.address_space<gm>>, %arg2: memref<32x256xf32, #pto.address_space<gm>>) attributes {pto.kernel_kind = #pto.kernel_kind<cube>} {
+    %c2 = arith.constant 2 : index
+    %c4 = arith.constant 4 : index
+    %c64 = arith.constant 64 : index
+    %c16 = arith.constant 16 : index
+    %c1 = arith.constant 1 : index
+    %c0 = arith.constant 0 : index
+    %alloc = memref.alloc() : memref<16x256xf16, #pto.address_space<mat>>
+    %alloc_0 = memref.alloc() : memref<16x256xf16, #pto.address_space<mat>>
+    %alloc_1 = memref.alloc() : memref<16x256xf16, #pto.address_space<mat>>
+    %alloc_2 = memref.alloc() : memref<16x256xf16, #pto.address_space<mat>>
+    %alloc_3 = memref.alloc() : memref<16x256xf16, #pto.address_space<right>>
+    %alloc_4 = memref.alloc() : memref<16x256xf16, #pto.address_space<right>>
+    %alloc_5 = memref.alloc() : memref<16x256xf16, #pto.address_space<right>>
+    %alloc_6 = memref.alloc() : memref<16x256xf16, #pto.address_space<right>>
+    %alloc_7 = memref.alloc() : memref<32x16xf16, #pto.address_space<mat>>
+    %alloc_8 = memref.alloc() : memref<32x16xf16, #pto.address_space<left>>
+    %alloc_9 = memref.alloc() : memref<32x256xf32, #pto.address_space<acc>>
+    scf.for %arg3 = %c0 to %c64 step %c1 {
+      %0 = arith.muli %arg3, %c16 : index
+      %1 = arith.remui %arg3, %c4 : index
+      %subview = memref.subview %arg0[0, %0] [32, 16] [1, 1] {layout = #pto.layout<nd>, pto.inferred_layout = true} : memref<32x1024xf16, #pto.address_space<gm>> to memref<32x16xf16, strided<[1024, 1], offset: ?>, #pto.address_space<gm>>
+      %subview_10 = memref.subview %arg1[%0, 0] [16, 256] [1, 1] {layout = #pto.layout<nd>, pto.inferred_layout = true} : memref<1024x256xf16, #pto.address_space<gm>> to memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>
+      %2 = arith.cmpi eq, %1, %c0 : index
+      %3 = arith.cmpi eq, %1, %c1 : index
+      %4 = arith.cmpi eq, %1, %c2 : index
+      scf.if %2 {
+        pto.tload ins(%subview_10 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%alloc : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+      } else {
+        scf.if %3 {
+          pto.tload ins(%subview_10 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%alloc_0 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+        } else {
+          scf.if %4 {
+            pto.tload ins(%subview_10 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%alloc_1 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+          } else {
+            pto.tload ins(%subview_10 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%alloc_2 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+          }
+        }
+      }
+      scf.if %2 {
+        pto.tmov ins(%alloc : memref<16x256xf16, #pto.address_space<mat>>) outs(%alloc_3 : memref<16x256xf16, #pto.address_space<right>>)
+      } else {
+        scf.if %3 {
+          pto.tmov ins(%alloc_0 : memref<16x256xf16, #pto.address_space<mat>>) outs(%alloc_4 : memref<16x256xf16, #pto.address_space<right>>)
+        } else {
+          scf.if %4 {
+            pto.tmov ins(%alloc_1 : memref<16x256xf16, #pto.address_space<mat>>) outs(%alloc_5 : memref<16x256xf16, #pto.address_space<right>>)
+          } else {
+            pto.tmov ins(%alloc_2 : memref<16x256xf16, #pto.address_space<mat>>) outs(%alloc_6 : memref<16x256xf16, #pto.address_space<right>>)
+          }
+        }
+      }
+      pto.tload ins(%subview : memref<32x16xf16, strided<[1024, 1], offset: ?>, #pto.address_space<gm>>) outs(%alloc_7 : memref<32x16xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+      pto.tmov ins(%alloc_7 : memref<32x16xf16, #pto.address_space<mat>>) outs(%alloc_8 : memref<32x16xf16, #pto.address_space<left>>)
+      scf.if %2 {
+        pto.tmatmul ins(%alloc_8, %alloc_3 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%alloc_9 : memref<32x256xf32, #pto.address_space<acc>>)
+      } else {
+        scf.if %3 {
+          pto.tmatmul ins(%alloc_8, %alloc_4 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%alloc_9 : memref<32x256xf32, #pto.address_space<acc>>)
+        } else {
+          scf.if %4 {
+            pto.tmatmul ins(%alloc_8, %alloc_5 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%alloc_9 : memref<32x256xf32, #pto.address_space<acc>>)
+          } else {
+            pto.tmatmul ins(%alloc_8, %alloc_6 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%alloc_9 : memref<32x256xf32, #pto.address_space<acc>>)
+          }
+        }
+      }
+    }
+    pto.tstore ins(%alloc_9 : memref<32x256xf32, #pto.address_space<acc>>) outs(%arg2 : memref<32x256xf32, #pto.address_space<gm>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+    return
+  }
+}
+end PTO plan Mem!
+module attributes {pto.target_arch = "a5"} {
+  func.func @cube_matmul_4buf(%arg0: memref<32x1024xf16, #pto.address_space<gm>>, %arg1: memref<1024x256xf16, #pto.address_space<gm>>, %arg2: memref<32x256xf32, #pto.address_space<gm>>) attributes {pto.kernel_kind = #pto.kernel_kind<cube>} {
+    %c24576_i64 = arith.constant 24576 : i64
+    %c0_i64 = arith.constant 0 : i64
+    %c16384_i64 = arith.constant 16384 : i64
+    %c25600_i64 = arith.constant 25600 : i64
+    %c2 = arith.constant 2 : index
+    %c4 = arith.constant 4 : index
+    %c64 = arith.constant 64 : index
+    %c16 = arith.constant 16 : index
+    %c1 = arith.constant 1 : index
+    %c0 = arith.constant 0 : index
+    %c8192_i64 = arith.constant 8192 : i64
+    %0 = pto.pointer_cast(%c8192_i64) : memref<16x256xf16, #pto.address_space<mat>>
+    %1 = pto.pointer_cast(%c25600_i64) : memref<16x256xf16, #pto.address_space<mat>>
+    %2 = pto.pointer_cast(%c16384_i64) : memref<16x256xf16, #pto.address_space<mat>>
+    %3 = pto.pointer_cast(%c0_i64) : memref<16x256xf16, #pto.address_space<mat>>
+    %4 = pto.pointer_cast(%c24576_i64) : memref<16x256xf16, #pto.address_space<right>>
+    %5 = pto.pointer_cast(%c8192_i64) : memref<16x256xf16, #pto.address_space<right>>
+    %6 = pto.pointer_cast(%c16384_i64) : memref<16x256xf16, #pto.address_space<right>>
+    %7 = pto.pointer_cast(%c0_i64) : memref<16x256xf16, #pto.address_space<right>>
+    %8 = pto.pointer_cast(%c24576_i64) : memref<32x16xf16, #pto.address_space<mat>>
+    %9 = pto.pointer_cast(%c0_i64) : memref<32x16xf16, #pto.address_space<left>>
+    %10 = pto.pointer_cast(%c0_i64) : memref<32x256xf32, #pto.address_space<acc>>
+    scf.for %arg3 = %c0 to %c64 step %c1 {
+      %11 = arith.muli %arg3, %c16 : index
+      %12 = arith.remui %arg3, %c4 : index
+      %subview = memref.subview %arg0[0, %11] [32, 16] [1, 1] {layout = #pto.layout<nd>, pto.inferred_layout = true} : memref<32x1024xf16, #pto.address_space<gm>> to memref<32x16xf16, strided<[1024, 1], offset: ?>, #pto.address_space<gm>>
+      %subview_0 = memref.subview %arg1[%11, 0] [16, 256] [1, 1] {layout = #pto.layout<nd>, pto.inferred_layout = true} : memref<1024x256xf16, #pto.address_space<gm>> to memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>
+      %13 = arith.cmpi eq, %12, %c0 : index
+      %14 = arith.cmpi eq, %12, %c1 : index
+      %15 = arith.cmpi eq, %12, %c2 : index
+      scf.if %13 {
+        pto.tload ins(%subview_0 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%0 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+      } else {
+        scf.if %14 {
+          pto.tload ins(%subview_0 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%1 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+        } else {
+          scf.if %15 {
+            pto.tload ins(%subview_0 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%2 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+          } else {
+            pto.tload ins(%subview_0 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%3 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+          }
+        }
+      }
+      scf.if %13 {
+        pto.tmov ins(%0 : memref<16x256xf16, #pto.address_space<mat>>) outs(%4 : memref<16x256xf16, #pto.address_space<right>>)
+      } else {
+        scf.if %14 {
+          pto.tmov ins(%1 : memref<16x256xf16, #pto.address_space<mat>>) outs(%5 : memref<16x256xf16, #pto.address_space<right>>)
+        } else {
+          scf.if %15 {
+            pto.tmov ins(%2 : memref<16x256xf16, #pto.address_space<mat>>) outs(%6 : memref<16x256xf16, #pto.address_space<right>>)
+          } else {
+            pto.tmov ins(%3 : memref<16x256xf16, #pto.address_space<mat>>) outs(%7 : memref<16x256xf16, #pto.address_space<right>>)
+          }
+        }
+      }
+      pto.tload ins(%subview : memref<32x16xf16, strided<[1024, 1], offset: ?>, #pto.address_space<gm>>) outs(%8 : memref<32x16xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+      pto.tmov ins(%8 : memref<32x16xf16, #pto.address_space<mat>>) outs(%9 : memref<32x16xf16, #pto.address_space<left>>)
+      scf.if %13 {
+        pto.tmatmul ins(%9, %4 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%10 : memref<32x256xf32, #pto.address_space<acc>>)
+      } else {
+        scf.if %14 {
+          pto.tmatmul ins(%9, %5 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%10 : memref<32x256xf32, #pto.address_space<acc>>)
+        } else {
+          scf.if %15 {
+            pto.tmatmul ins(%9, %6 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%10 : memref<32x256xf32, #pto.address_space<acc>>)
+          } else {
+            pto.tmatmul ins(%9, %7 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%10 : memref<32x256xf32, #pto.address_space<acc>>)
+          }
+        }
+      }
+    }
+    pto.tstore ins(%10 : memref<32x256xf32, #pto.address_space<acc>>) outs(%arg2 : memref<32x256xf32, #pto.address_space<gm>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+    return
+  }
+}
+
+// === [PTOInsertSync] Start === //
+
+// === [PTOInsertSync Debug] After Translator === //
+// nodes=62, syncGroups=0, activeOps=0 (set=0, wait=0, barrier=0, blockSet=0, blockWait=0, blockAll=0)
+[   0] LOOP LOOP_BEGIN (begin=0, end=60)
+  [   1] BRANCH IF_BEGIN (begin=1, branch=4, end=19)
+    [   2] COMPOUND pto.tload [PIPE_MTE2]
+    [   3] PLACE_HOLDER (parentScopeId=1)
+  [   4] BRANCH ELSE_BEGIN (begin=1, branch=4, end=19)
+    [   5] BRANCH IF_BEGIN (begin=5, branch=8, end=17)
+      [   6] COMPOUND pto.tload [PIPE_MTE2]
+      [   7] PLACE_HOLDER (parentScopeId=5)
+    [   8] BRANCH ELSE_BEGIN (begin=5, branch=8, end=17)
+      [   9] BRANCH IF_BEGIN (begin=9, branch=12, end=15)
+        [  10] COMPOUND pto.tload [PIPE_MTE2]
+        [  11] PLACE_HOLDER (parentScopeId=9)
+      [  12] BRANCH ELSE_BEGIN (begin=9, branch=12, end=15)
+        [  13] COMPOUND pto.tload [PIPE_MTE2]
+        [  14] PLACE_HOLDER (parentScopeId=12)
+      [  15] BRANCH IF_END (begin=9, branch=12, end=15)
+      [  16] PLACE_HOLDER (parentScopeId=8)
+    [  17] BRANCH IF_END (begin=5, branch=8, end=17)
+    [  18] PLACE_HOLDER (parentScopeId=4)
+  [  19] BRANCH IF_END (begin=1, branch=4, end=19)
+  [  20] BRANCH IF_BEGIN (begin=20, branch=23, end=38)
+    [  21] COMPOUND pto.tmov [PIPE_MTE1]
+    [  22] PLACE_HOLDER (parentScopeId=20)
+  [  23] BRANCH ELSE_BEGIN (begin=20, branch=23, end=38)
+    [  24] BRANCH IF_BEGIN (begin=24, branch=27, end=36)
+      [  25] COMPOUND pto.tmov [PIPE_MTE1]
+      [  26] PLACE_HOLDER (parentScopeId=24)
+    [  27] BRANCH ELSE_BEGIN (begin=24, branch=27, end=36)
+      [  28] BRANCH IF_BEGIN (begin=28, branch=31, end=34)
+        [  29] COMPOUND pto.tmov [PIPE_MTE1]
+        [  30] PLACE_HOLDER (parentScopeId=28)
+      [  31] BRANCH ELSE_BEGIN (begin=28, branch=31, end=34)
+        [  32] COMPOUND pto.tmov [PIPE_MTE1]
+        [  33] PLACE_HOLDER (parentScopeId=31)
+      [  34] BRANCH IF_END (begin=28, branch=31, end=34)
+      [  35] PLACE_HOLDER (parentScopeId=27)
+    [  36] BRANCH IF_END (begin=24, branch=27, end=36)
+    [  37] PLACE_HOLDER (parentScopeId=23)
+  [  38] BRANCH IF_END (begin=20, branch=23, end=38)
+  [  39] COMPOUND pto.tload [PIPE_MTE2]
+  [  40] COMPOUND pto.tmov [PIPE_MTE1]
+  [  41] BRANCH IF_BEGIN (begin=41, branch=44, end=59)
+    [  42] COMPOUND pto.tmatmul [PIPE_M]
+    [  43] PLACE_HOLDER (parentScopeId=41)
+  [  44] BRANCH ELSE_BEGIN (begin=41, branch=44, end=59)
+    [  45] BRANCH IF_BEGIN (begin=45, branch=48, end=57)
+      [  46] COMPOUND pto.tmatmul [PIPE_M]
+      [  47] PLACE_HOLDER (parentScopeId=45)
+    [  48] BRANCH ELSE_BEGIN (begin=45, branch=48, end=57)
+      [  49] BRANCH IF_BEGIN (begin=49, branch=52, end=55)
+        [  50] COMPOUND pto.tmatmul [PIPE_M]
+        [  51] PLACE_HOLDER (parentScopeId=49)
+      [  52] BRANCH ELSE_BEGIN (begin=49, branch=52, end=55)
+        [  53] COMPOUND pto.tmatmul [PIPE_M]
+        [  54] PLACE_HOLDER (parentScopeId=52)
+      [  55] BRANCH IF_END (begin=49, branch=52, end=55)
+      [  56] PLACE_HOLDER (parentScopeId=48)
+    [  57] BRANCH IF_END (begin=45, branch=48, end=57)
+    [  58] PLACE_HOLDER (parentScopeId=44)
+  [  59] BRANCH IF_END (begin=41, branch=44, end=59)
+[  60] LOOP LOOP_END (begin=0, end=60)
+[  61] COMPOUND pto.tstore [PIPE_FIX]
+// ========================================= //
+
+// === [PTOInsertSync Debug] After Analysis === //
+// nodes=62, syncGroups=35, activeOps=61 (set=26, wait=26, barrier=9, blockSet=0, blockWait=0, blockAll=0)
+[   0] LOOP LOOP_BEGIN (begin=0, end=60)
+  [   1] BRANCH IF_BEGIN (begin=1, branch=4, end=19)
+    [   2] COMPOUND pto.tload [PIPE_MTE2]
+      PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=9 forEnd=60 eventIdNum=2
+      PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=10 forEnd=60
+      POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=0
+    [   3] PLACE_HOLDER (parentScopeId=1)
+  [   4] BRANCH ELSE_BEGIN (begin=1, branch=4, end=19)
+    [   5] BRANCH IF_BEGIN (begin=5, branch=8, end=17)
+      [   6] COMPOUND pto.tload [PIPE_MTE2]
+        PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=11 forEnd=60 eventIdNum=2
+        PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=12 forEnd=60
+        POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=1
+      [   7] PLACE_HOLDER (parentScopeId=5)
+    [   8] BRANCH ELSE_BEGIN (begin=5, branch=8, end=17)
+      [   9] BRANCH IF_BEGIN (begin=9, branch=12, end=15)
+        [  10] COMPOUND pto.tload [PIPE_MTE2]
+          PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=13 forEnd=60 eventIdNum=2
+          PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=14 forEnd=60
+          POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=2
+        [  11] PLACE_HOLDER (parentScopeId=9)
+      [  12] BRANCH ELSE_BEGIN (begin=9, branch=12, end=15)
+        [  13] COMPOUND pto.tload [PIPE_MTE2]
+          PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=15 forEnd=60 eventIdNum=2
+          PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=16 forEnd=60
+          POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=3
+        [  14] PLACE_HOLDER (parentScopeId=12)
+      [  15] BRANCH IF_END (begin=9, branch=12, end=15)
+      [  16] PLACE_HOLDER (parentScopeId=8)
+    [  17] BRANCH IF_END (begin=5, branch=8, end=17)
+    [  18] PLACE_HOLDER (parentScopeId=4)
+  [  19] BRANCH IF_END (begin=1, branch=4, end=19)
+  [  20] BRANCH IF_BEGIN (begin=20, branch=23, end=38)
+    [  21] COMPOUND pto.tmov [PIPE_MTE1]
+      PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=0
+      PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=17 forEnd=60
+      PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=18 forEnd=60
+      POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=9 forEnd=60 eventIdNum=2
+    [  22] PLACE_HOLDER (parentScopeId=20)
+  [  23] BRANCH ELSE_BEGIN (begin=20, branch=23, end=38)
+    [  24] BRANCH IF_BEGIN (begin=24, branch=27, end=36)
+      [  25] COMPOUND pto.tmov [PIPE_MTE1]
+        PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=1
+        PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=19 forEnd=60
+        PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=20 forEnd=60
+        POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=11 forEnd=60 eventIdNum=2
+      [  26] PLACE_HOLDER (parentScopeId=24)
+    [  27] BRANCH ELSE_BEGIN (begin=24, branch=27, end=36)
+      [  28] BRANCH IF_BEGIN (begin=28, branch=31, end=34)
+        [  29] COMPOUND pto.tmov [PIPE_MTE1]
+          PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=2
+          PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=21 forEnd=60
+          PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=22 forEnd=60
+          POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=13 forEnd=60 eventIdNum=2
+        [  30] PLACE_HOLDER (parentScopeId=28)
+      [  31] BRANCH ELSE_BEGIN (begin=28, branch=31, end=34)
+        [  32] COMPOUND pto.tmov [PIPE_MTE1]
+          PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=3
+          PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=23 forEnd=60
+          PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=24 forEnd=60
+          POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=15 forEnd=60 eventIdNum=2
+        [  33] PLACE_HOLDER (parentScopeId=31)
+      [  34] BRANCH IF_END (begin=28, branch=31, end=34)
+      [  35] PLACE_HOLDER (parentScopeId=27)
+    [  36] BRANCH IF_END (begin=24, branch=27, end=36)
+    [  37] PLACE_HOLDER (parentScopeId=23)
+  [  38] BRANCH IF_END (begin=20, branch=23, end=38)
+  [  39] COMPOUND pto.tload [PIPE_MTE2]
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=25 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=4
+  [  40] COMPOUND pto.tmov [PIPE_MTE1]
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=4
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=26 forEnd=60
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=27 forEnd=60
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=28 forEnd=60
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=29 forEnd=60
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=5
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=6
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=7
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=8
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=25 forEnd=60 eventIdNum=2
+  [  41] BRANCH IF_BEGIN (begin=41, branch=44, end=59)
+    [  42] COMPOUND pto.tmatmul [PIPE_M]
+      PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=5
+      POST: set_flag <PIPE_M -> PIPE_MTE1> idx=17 forEnd=60
+      POST: set_flag <PIPE_M -> PIPE_MTE1> idx=26 forEnd=60
+      POST: set_flag <PIPE_M -> PIPE_FIX> idx=30
+    [  43] PLACE_HOLDER (parentScopeId=41)
+  [  44] BRANCH ELSE_BEGIN (begin=41, branch=44, end=59)
+    [  45] BRANCH IF_BEGIN (begin=45, branch=48, end=57)
+      [  46] COMPOUND pto.tmatmul [PIPE_M]
+        PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=6
+        POST: set_flag <PIPE_M -> PIPE_MTE1> idx=19 forEnd=60
+        POST: set_flag <PIPE_M -> PIPE_MTE1> idx=27 forEnd=60
+        POST: set_flag <PIPE_M -> PIPE_FIX> idx=31
+      [  47] PLACE_HOLDER (parentScopeId=45)
+    [  48] BRANCH ELSE_BEGIN (begin=45, branch=48, end=57)
+      [  49] BRANCH IF_BEGIN (begin=49, branch=52, end=55)
+        [  50] COMPOUND pto.tmatmul [PIPE_M]
+          PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=7
+          POST: set_flag <PIPE_M -> PIPE_MTE1> idx=21 forEnd=60
+          POST: set_flag <PIPE_M -> PIPE_MTE1> idx=28 forEnd=60
+          POST: set_flag <PIPE_M -> PIPE_FIX> idx=32
+        [  51] PLACE_HOLDER (parentScopeId=49)
+      [  52] BRANCH ELSE_BEGIN (begin=49, branch=52, end=55)
+        [  53] COMPOUND pto.tmatmul [PIPE_M]
+          PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=8
+          POST: set_flag <PIPE_M -> PIPE_MTE1> idx=23 forEnd=60
+          POST: set_flag <PIPE_M -> PIPE_MTE1> idx=29 forEnd=60
+          POST: set_flag <PIPE_M -> PIPE_FIX> idx=33
+        [  54] PLACE_HOLDER (parentScopeId=52)
+      [  55] BRANCH IF_END (begin=49, branch=52, end=55)
+      [  56] PLACE_HOLDER (parentScopeId=48)
+    [  57] BRANCH IF_END (begin=45, branch=48, end=57)
+    [  58] PLACE_HOLDER (parentScopeId=44)
+  [  59] BRANCH IF_END (begin=41, branch=44, end=59)
+[  60] LOOP LOOP_END (begin=0, end=60)
+[  61] COMPOUND pto.tstore [PIPE_FIX]
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=30
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=31
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=32
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=33
+  POST: pipe_barrier <PIPE_ALL -> PIPE_ALL> idx=34
+// ========================================= //
+
+// === [PTOInsertSync Debug] After Sync Motion === //
+// nodes=62, syncGroups=35, activeOps=61 (set=26, wait=26, barrier=9, blockSet=0, blockWait=0, blockAll=0)
+[   0] LOOP LOOP_BEGIN (begin=0, end=60)
+  [   1] BRANCH IF_BEGIN (begin=1, branch=4, end=19)
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=9 forEnd=60 eventIdNum=2
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=11 forEnd=60 eventIdNum=2
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=13 forEnd=60 eventIdNum=2
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=15 forEnd=60 eventIdNum=2
+    [   2] COMPOUND pto.tload [PIPE_MTE2]
+      PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=10 forEnd=60
+    [   3] PLACE_HOLDER (parentScopeId=1)
+  [   4] BRANCH ELSE_BEGIN (begin=1, branch=4, end=19)
+    [   5] BRANCH IF_BEGIN (begin=5, branch=8, end=17)
+      [   6] COMPOUND pto.tload [PIPE_MTE2]
+        PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=12 forEnd=60
+      [   7] PLACE_HOLDER (parentScopeId=5)
+    [   8] BRANCH ELSE_BEGIN (begin=5, branch=8, end=17)
+      [   9] BRANCH IF_BEGIN (begin=9, branch=12, end=15)
+        [  10] COMPOUND pto.tload [PIPE_MTE2]
+          PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=14 forEnd=60
+        [  11] PLACE_HOLDER (parentScopeId=9)
+      [  12] BRANCH ELSE_BEGIN (begin=9, branch=12, end=15)
+        [  13] COMPOUND pto.tload [PIPE_MTE2]
+          PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=16 forEnd=60
+        [  14] PLACE_HOLDER (parentScopeId=12)
+      [  15] BRANCH IF_END (begin=9, branch=12, end=15)
+      [  16] PLACE_HOLDER (parentScopeId=8)
+    [  17] BRANCH IF_END (begin=5, branch=8, end=17)
+    [  18] PLACE_HOLDER (parentScopeId=4)
+  [  19] BRANCH IF_END (begin=1, branch=4, end=19)
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=0
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=1
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=2
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=3
+  [  20] BRANCH IF_BEGIN (begin=20, branch=23, end=38)
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=0
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=17 forEnd=60
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=1
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=19 forEnd=60
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=2
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=21 forEnd=60
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=3
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=23 forEnd=60
+    [  21] COMPOUND pto.tmov [PIPE_MTE1]
+      PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=18 forEnd=60
+    [  22] PLACE_HOLDER (parentScopeId=20)
+  [  23] BRANCH ELSE_BEGIN (begin=20, branch=23, end=38)
+    [  24] BRANCH IF_BEGIN (begin=24, branch=27, end=36)
+      [  25] COMPOUND pto.tmov [PIPE_MTE1]
+        PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=20 forEnd=60
+      [  26] PLACE_HOLDER (parentScopeId=24)
+    [  27] BRANCH ELSE_BEGIN (begin=24, branch=27, end=36)
+      [  28] BRANCH IF_BEGIN (begin=28, branch=31, end=34)
+        [  29] COMPOUND pto.tmov [PIPE_MTE1]
+          PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=22 forEnd=60
+        [  30] PLACE_HOLDER (parentScopeId=28)
+      [  31] BRANCH ELSE_BEGIN (begin=28, branch=31, end=34)
+        [  32] COMPOUND pto.tmov [PIPE_MTE1]
+          PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=24 forEnd=60
+        [  33] PLACE_HOLDER (parentScopeId=31)
+      [  34] BRANCH IF_END (begin=28, branch=31, end=34)
+      [  35] PLACE_HOLDER (parentScopeId=27)
+    [  36] BRANCH IF_END (begin=24, branch=27, end=36)
+    [  37] PLACE_HOLDER (parentScopeId=23)
+  [  38] BRANCH IF_END (begin=20, branch=23, end=38)
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=9 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=11 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=13 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=15 forEnd=60 eventIdNum=2
+  [  39] COMPOUND pto.tload [PIPE_MTE2]
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=25 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=4
+  [  40] COMPOUND pto.tmov [PIPE_MTE1]
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=4
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=26 forEnd=60
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=27 forEnd=60
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=28 forEnd=60
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=29 forEnd=60
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=25 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=8
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=7
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=6
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=5
+  [  41] BRANCH IF_BEGIN (begin=41, branch=44, end=59)
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=5
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=6
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=7
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=8
+    [  42] COMPOUND pto.tmatmul [PIPE_M]
+    [  43] PLACE_HOLDER (parentScopeId=41)
+  [  44] BRANCH ELSE_BEGIN (begin=41, branch=44, end=59)
+    [  45] BRANCH IF_BEGIN (begin=45, branch=48, end=57)
+      [  46] COMPOUND pto.tmatmul [PIPE_M]
+      [  47] PLACE_HOLDER (parentScopeId=45)
+    [  48] BRANCH ELSE_BEGIN (begin=45, branch=48, end=57)
+      [  49] BRANCH IF_BEGIN (begin=49, branch=52, end=55)
+        [  50] COMPOUND pto.tmatmul [PIPE_M]
+        [  51] PLACE_HOLDER (parentScopeId=49)
+      [  52] BRANCH ELSE_BEGIN (begin=49, branch=52, end=55)
+        [  53] COMPOUND pto.tmatmul [PIPE_M]
+        [  54] PLACE_HOLDER (parentScopeId=52)
+      [  55] BRANCH IF_END (begin=49, branch=52, end=55)
+      [  56] PLACE_HOLDER (parentScopeId=48)
+    [  57] BRANCH IF_END (begin=45, branch=48, end=57)
+    [  58] PLACE_HOLDER (parentScopeId=44)
+  [  59] BRANCH IF_END (begin=41, branch=44, end=59)
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=26 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=17 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=27 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=19 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=28 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=21 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=29 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=23 forEnd=60
+[  60] LOOP LOOP_END (begin=0, end=60)
+  POST: set_flag <PIPE_M -> PIPE_FIX> idx=33
+  POST: set_flag <PIPE_M -> PIPE_FIX> idx=32
+  POST: set_flag <PIPE_M -> PIPE_FIX> idx=31
+  POST: set_flag <PIPE_M -> PIPE_FIX> idx=30
+[  61] COMPOUND pto.tstore [PIPE_FIX]
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=30
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=31
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=32
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=33
+  POST: pipe_barrier <PIPE_ALL -> PIPE_ALL> idx=34
+// ========================================= //
+
+// === [PTOInsertSync Debug] After Remove Redundant Sync === //
+// nodes=62, syncGroups=35, activeOps=49 (set=20, wait=20, barrier=9, blockSet=0, blockWait=0, blockAll=0)
+[   0] LOOP LOOP_BEGIN (begin=0, end=60)
+  [   1] BRANCH IF_BEGIN (begin=1, branch=4, end=19)
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=9 forEnd=60 eventIdNum=2
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=11 forEnd=60 eventIdNum=2
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=13 forEnd=60 eventIdNum=2
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=15 forEnd=60 eventIdNum=2
+    [   2] COMPOUND pto.tload [PIPE_MTE2]
+      PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=10 forEnd=60
+    [   3] PLACE_HOLDER (parentScopeId=1)
+  [   4] BRANCH ELSE_BEGIN (begin=1, branch=4, end=19)
+    [   5] BRANCH IF_BEGIN (begin=5, branch=8, end=17)
+      [   6] COMPOUND pto.tload [PIPE_MTE2]
+        PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=12 forEnd=60
+      [   7] PLACE_HOLDER (parentScopeId=5)
+    [   8] BRANCH ELSE_BEGIN (begin=5, branch=8, end=17)
+      [   9] BRANCH IF_BEGIN (begin=9, branch=12, end=15)
+        [  10] COMPOUND pto.tload [PIPE_MTE2]
+          PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=14 forEnd=60
+        [  11] PLACE_HOLDER (parentScopeId=9)
+      [  12] BRANCH ELSE_BEGIN (begin=9, branch=12, end=15)
+        [  13] COMPOUND pto.tload [PIPE_MTE2]
+          PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=16 forEnd=60
+        [  14] PLACE_HOLDER (parentScopeId=12)
+      [  15] BRANCH IF_END (begin=9, branch=12, end=15)
+      [  16] PLACE_HOLDER (parentScopeId=8)
+    [  17] BRANCH IF_END (begin=5, branch=8, end=17)
+    [  18] PLACE_HOLDER (parentScopeId=4)
+  [  19] BRANCH IF_END (begin=1, branch=4, end=19)
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=0
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=1
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=2
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=3
+  [  20] BRANCH IF_BEGIN (begin=20, branch=23, end=38)
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=0
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=17 forEnd=60
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=1
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=19 forEnd=60
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=2
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=21 forEnd=60
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=3
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=23 forEnd=60
+    [  21] COMPOUND pto.tmov [PIPE_MTE1]
+      PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=18 forEnd=60
+    [  22] PLACE_HOLDER (parentScopeId=20)
+  [  23] BRANCH ELSE_BEGIN (begin=20, branch=23, end=38)
+    [  24] BRANCH IF_BEGIN (begin=24, branch=27, end=36)
+      [  25] COMPOUND pto.tmov [PIPE_MTE1]
+        PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=20 forEnd=60
+      [  26] PLACE_HOLDER (parentScopeId=24)
+    [  27] BRANCH ELSE_BEGIN (begin=24, branch=27, end=36)
+      [  28] BRANCH IF_BEGIN (begin=28, branch=31, end=34)
+        [  29] COMPOUND pto.tmov [PIPE_MTE1]
+          PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=22 forEnd=60
+        [  30] PLACE_HOLDER (parentScopeId=28)
+      [  31] BRANCH ELSE_BEGIN (begin=28, branch=31, end=34)
+        [  32] COMPOUND pto.tmov [PIPE_MTE1]
+          PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=24 forEnd=60
+        [  33] PLACE_HOLDER (parentScopeId=31)
+      [  34] BRANCH IF_END (begin=28, branch=31, end=34)
+      [  35] PLACE_HOLDER (parentScopeId=27)
+    [  36] BRANCH IF_END (begin=24, branch=27, end=36)
+    [  37] PLACE_HOLDER (parentScopeId=23)
+  [  38] BRANCH IF_END (begin=20, branch=23, end=38)
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=9 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=11 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=13 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=15 forEnd=60 eventIdNum=2
+  [  39] COMPOUND pto.tload [PIPE_MTE2]
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=25 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=4
+  [  40] COMPOUND pto.tmov [PIPE_MTE1]
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=4
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=26 forEnd=60
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=27 forEnd=60
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=28 forEnd=60
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=29 forEnd=60
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=25 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=5
+  [  41] BRANCH IF_BEGIN (begin=41, branch=44, end=59)
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=5
+    [  42] COMPOUND pto.tmatmul [PIPE_M]
+    [  43] PLACE_HOLDER (parentScopeId=41)
+  [  44] BRANCH ELSE_BEGIN (begin=41, branch=44, end=59)
+    [  45] BRANCH IF_BEGIN (begin=45, branch=48, end=57)
+      [  46] COMPOUND pto.tmatmul [PIPE_M]
+      [  47] PLACE_HOLDER (parentScopeId=45)
+    [  48] BRANCH ELSE_BEGIN (begin=45, branch=48, end=57)
+      [  49] BRANCH IF_BEGIN (begin=49, branch=52, end=55)
+        [  50] COMPOUND pto.tmatmul [PIPE_M]
+        [  51] PLACE_HOLDER (parentScopeId=49)
+      [  52] BRANCH ELSE_BEGIN (begin=49, branch=52, end=55)
+        [  53] COMPOUND pto.tmatmul [PIPE_M]
+        [  54] PLACE_HOLDER (parentScopeId=52)
+      [  55] BRANCH IF_END (begin=49, branch=52, end=55)
+      [  56] PLACE_HOLDER (parentScopeId=48)
+    [  57] BRANCH IF_END (begin=45, branch=48, end=57)
+    [  58] PLACE_HOLDER (parentScopeId=44)
+  [  59] BRANCH IF_END (begin=41, branch=44, end=59)
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=26 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=17 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=27 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=19 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=28 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=21 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=29 forEnd=60
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=23 forEnd=60
+[  60] LOOP LOOP_END (begin=0, end=60)
+  POST: set_flag <PIPE_M -> PIPE_FIX> idx=30
+[  61] COMPOUND pto.tstore [PIPE_FIX]
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=30
+  POST: pipe_barrier <PIPE_ALL -> PIPE_ALL> idx=34
+// ========================================= //
+
+// === [PTOInsertSync Debug] After EventId Allocation === //
+// nodes=62, syncGroups=67, activeOps=96 (set=43, wait=43, barrier=10, blockSet=0, blockWait=0, blockAll=0)
+[   0] LOOP LOOP_BEGIN (begin=0, end=60)
+  PRE : set_flag <PIPE_M -> PIPE_MTE1> idx=43 forEnd=60 eventIds=[0]
+  PRE : set_flag <PIPE_M -> PIPE_MTE1> idx=44 forEnd=60 eventIds=[1]
+  PRE : set_flag <PIPE_M -> PIPE_MTE1> idx=45 forEnd=60 eventIds=[2]
+  PRE : set_flag <PIPE_M -> PIPE_MTE1> idx=46 forEnd=60 eventIds=[3]
+  PRE : set_flag <PIPE_M -> PIPE_MTE1> idx=47 forEnd=60 eventIds=[4]
+  PRE : set_flag <PIPE_M -> PIPE_MTE1> idx=48 forEnd=60 eventIds=[5]
+  PRE : set_flag <PIPE_M -> PIPE_MTE1> idx=49 forEnd=60 eventIds=[6]
+  PRE : set_flag <PIPE_M -> PIPE_MTE1> idx=50 forEnd=60 eventIds=[7]
+  PRE : set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=59 forEnd=60 eventIdNum=2 eventIds=[0]
+  PRE : set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=60 forEnd=60 eventIdNum=2 eventIds=[1]
+  PRE : set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=61 forEnd=60 eventIdNum=2 eventIds=[2]
+  PRE : set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=62 forEnd=60 eventIdNum=2 eventIds=[3]
+  PRE : set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=63 forEnd=60 eventIdNum=2 eventIds=[4]
+  PRE : set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=64 forEnd=60 eventIdNum=2 eventIds=[5]
+  PRE : set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=65 forEnd=60 eventIdNum=2 eventIds=[6]
+  PRE : set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=66 forEnd=60 eventIdNum=2 eventIds=[7]
+  [   1] BRANCH IF_BEGIN (begin=1, branch=4, end=19)
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=9 forEnd=60 eventIdNum=2 eventIds=[0,1]
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=11 forEnd=60 eventIdNum=2 eventIds=[2,3]
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=13 forEnd=60 eventIdNum=2 eventIds=[4,5]
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=15 forEnd=60 eventIdNum=2 eventIds=[6,7]
+    [   2] COMPOUND pto.tload [PIPE_MTE2]
+      PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=10 forEnd=60
+    [   3] PLACE_HOLDER (parentScopeId=1)
+  [   4] BRANCH ELSE_BEGIN (begin=1, branch=4, end=19)
+    [   5] BRANCH IF_BEGIN (begin=5, branch=8, end=17)
+      [   6] COMPOUND pto.tload [PIPE_MTE2]
+        PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=12 forEnd=60
+      [   7] PLACE_HOLDER (parentScopeId=5)
+    [   8] BRANCH ELSE_BEGIN (begin=5, branch=8, end=17)
+      [   9] BRANCH IF_BEGIN (begin=9, branch=12, end=15)
+        [  10] COMPOUND pto.tload [PIPE_MTE2]
+          PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=14 forEnd=60
+        [  11] PLACE_HOLDER (parentScopeId=9)
+      [  12] BRANCH ELSE_BEGIN (begin=9, branch=12, end=15)
+        [  13] COMPOUND pto.tload [PIPE_MTE2]
+          PRE : pipe_barrier <PIPE_MTE2 -> PIPE_MTE2> idx=16 forEnd=60
+        [  14] PLACE_HOLDER (parentScopeId=12)
+      [  15] BRANCH IF_END (begin=9, branch=12, end=15)
+      [  16] PLACE_HOLDER (parentScopeId=8)
+    [  17] BRANCH IF_END (begin=5, branch=8, end=17)
+    [  18] PLACE_HOLDER (parentScopeId=4)
+  [  19] BRANCH IF_END (begin=1, branch=4, end=19)
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=0 eventIds=[0]
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=1 eventIds=[1]
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=2 eventIds=[2]
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=3 eventIds=[3]
+  [  20] BRANCH IF_BEGIN (begin=20, branch=23, end=38)
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=0 eventIds=[0]
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=17 forEnd=60 eventIds=[0]
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=1 eventIds=[1]
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=19 forEnd=60 eventIds=[1]
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=2 eventIds=[2]
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=21 forEnd=60 eventIds=[2]
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=3 eventIds=[3]
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=23 forEnd=60 eventIds=[3]
+    [  21] COMPOUND pto.tmov [PIPE_MTE1]
+      PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=18 forEnd=60
+    [  22] PLACE_HOLDER (parentScopeId=20)
+  [  23] BRANCH ELSE_BEGIN (begin=20, branch=23, end=38)
+    [  24] BRANCH IF_BEGIN (begin=24, branch=27, end=36)
+      [  25] COMPOUND pto.tmov [PIPE_MTE1]
+        PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=20 forEnd=60
+      [  26] PLACE_HOLDER (parentScopeId=24)
+    [  27] BRANCH ELSE_BEGIN (begin=24, branch=27, end=36)
+      [  28] BRANCH IF_BEGIN (begin=28, branch=31, end=34)
+        [  29] COMPOUND pto.tmov [PIPE_MTE1]
+          PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=22 forEnd=60
+        [  30] PLACE_HOLDER (parentScopeId=28)
+      [  31] BRANCH ELSE_BEGIN (begin=28, branch=31, end=34)
+        [  32] COMPOUND pto.tmov [PIPE_MTE1]
+          PRE : pipe_barrier <PIPE_MTE1 -> PIPE_MTE1> idx=24 forEnd=60
+        [  33] PLACE_HOLDER (parentScopeId=31)
+      [  34] BRANCH IF_END (begin=28, branch=31, end=34)
+      [  35] PLACE_HOLDER (parentScopeId=27)
+    [  36] BRANCH IF_END (begin=24, branch=27, end=36)
+    [  37] PLACE_HOLDER (parentScopeId=23)
+  [  38] BRANCH IF_END (begin=20, branch=23, end=38)
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=9 forEnd=60 eventIdNum=2 eventIds=[0,1]
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=11 forEnd=60 eventIdNum=2 eventIds=[2,3]
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=13 forEnd=60 eventIdNum=2 eventIds=[4,5]
+    POST: set_flag <PIPE_MTE1 -> PIPE_MTE2> idx=15 forEnd=60 eventIdNum=2 eventIds=[6,7]
+  [  39] COMPOUND pto.tload [PIPE_MTE2]
+    PRE : pipe_barrier <PIPE_ALL -> PIPE_ALL> idx=25 forEnd=60 eventIdNum=2
+    POST: set_flag <PIPE_MTE2 -> PIPE_MTE1> idx=4 eventIds=[4]
+  [  40] COMPOUND pto.tmov [PIPE_MTE1]
+    PRE : wait_flag <PIPE_MTE2 -> PIPE_MTE1> idx=4 eventIds=[4]
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=26 forEnd=60 eventIds=[4]
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=27 forEnd=60 eventIds=[5]
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=28 forEnd=60 eventIds=[6]
+    PRE : wait_flag <PIPE_M -> PIPE_MTE1> idx=29 forEnd=60 eventIds=[7]
+    POST: set_flag <PIPE_MTE1 -> PIPE_M> idx=5 eventIds=[0]
+  [  41] BRANCH IF_BEGIN (begin=41, branch=44, end=59)
+    PRE : wait_flag <PIPE_MTE1 -> PIPE_M> idx=5 eventIds=[0]
+    [  42] COMPOUND pto.tmatmul [PIPE_M]
+    [  43] PLACE_HOLDER (parentScopeId=41)
+  [  44] BRANCH ELSE_BEGIN (begin=41, branch=44, end=59)
+    [  45] BRANCH IF_BEGIN (begin=45, branch=48, end=57)
+      [  46] COMPOUND pto.tmatmul [PIPE_M]
+      [  47] PLACE_HOLDER (parentScopeId=45)
+    [  48] BRANCH ELSE_BEGIN (begin=45, branch=48, end=57)
+      [  49] BRANCH IF_BEGIN (begin=49, branch=52, end=55)
+        [  50] COMPOUND pto.tmatmul [PIPE_M]
+        [  51] PLACE_HOLDER (parentScopeId=49)
+      [  52] BRANCH ELSE_BEGIN (begin=49, branch=52, end=55)
+        [  53] COMPOUND pto.tmatmul [PIPE_M]
+        [  54] PLACE_HOLDER (parentScopeId=52)
+      [  55] BRANCH IF_END (begin=49, branch=52, end=55)
+      [  56] PLACE_HOLDER (parentScopeId=48)
+    [  57] BRANCH IF_END (begin=45, branch=48, end=57)
+    [  58] PLACE_HOLDER (parentScopeId=44)
+  [  59] BRANCH IF_END (begin=41, branch=44, end=59)
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=26 forEnd=60 eventIds=[4]
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=17 forEnd=60 eventIds=[0]
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=27 forEnd=60 eventIds=[5]
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=19 forEnd=60 eventIds=[1]
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=28 forEnd=60 eventIds=[6]
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=21 forEnd=60 eventIds=[2]
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=29 forEnd=60 eventIds=[7]
+    POST: set_flag <PIPE_M -> PIPE_MTE1> idx=23 forEnd=60 eventIds=[3]
+[  60] LOOP LOOP_END (begin=0, end=60)
+  POST: set_flag <PIPE_M -> PIPE_FIX> idx=30 eventIds=[0]
+  POST: wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=59 forEnd=60 eventIdNum=2 eventIds=[0]
+  POST: wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=60 forEnd=60 eventIdNum=2 eventIds=[1]
+  POST: wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=61 forEnd=60 eventIdNum=2 eventIds=[2]
+  POST: wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=62 forEnd=60 eventIdNum=2 eventIds=[3]
+  POST: wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=63 forEnd=60 eventIdNum=2 eventIds=[4]
+  POST: wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=64 forEnd=60 eventIdNum=2 eventIds=[5]
+  POST: wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=65 forEnd=60 eventIdNum=2 eventIds=[6]
+  POST: wait_flag <PIPE_MTE1 -> PIPE_MTE2> idx=66 forEnd=60 eventIdNum=2 eventIds=[7]
+[  61] COMPOUND pto.tstore [PIPE_FIX]
+  PRE : wait_flag <PIPE_M -> PIPE_FIX> idx=30 eventIds=[0]
+  POST: pipe_barrier <PIPE_ALL -> PIPE_ALL> idx=34
+  POST: wait_flag <PIPE_M -> PIPE_MTE1> idx=43 forEnd=60 eventIds=[0]
+  POST: wait_flag <PIPE_M -> PIPE_MTE1> idx=44 forEnd=60 eventIds=[1]
+  POST: wait_flag <PIPE_M -> PIPE_MTE1> idx=45 forEnd=60 eventIds=[2]
+  POST: wait_flag <PIPE_M -> PIPE_MTE1> idx=46 forEnd=60 eventIds=[3]
+  POST: wait_flag <PIPE_M -> PIPE_MTE1> idx=47 forEnd=60 eventIds=[4]
+  POST: wait_flag <PIPE_M -> PIPE_MTE1> idx=48 forEnd=60 eventIds=[5]
+  POST: wait_flag <PIPE_M -> PIPE_MTE1> idx=49 forEnd=60 eventIds=[6]
+  POST: wait_flag <PIPE_M -> PIPE_MTE1> idx=50 forEnd=60 eventIds=[7]
+// ========================================= //
+
+// === [PTOInsertSync] Final Result === //
+func.func @cube_matmul_4buf(%arg0: memref<32x1024xf16, #pto.address_space<gm>>, %arg1: memref<1024x256xf16, #pto.address_space<gm>>, %arg2: memref<32x256xf32, #pto.address_space<gm>>) attributes {pto.kernel_kind = #pto.kernel_kind<cube>} {
+  %c24576_i64 = arith.constant 24576 : i64
+  %c0_i64 = arith.constant 0 : i64
+  %c16384_i64 = arith.constant 16384 : i64
+  %c25600_i64 = arith.constant 25600 : i64
+  %c2 = arith.constant 2 : index
+  %c4 = arith.constant 4 : index
+  %c64 = arith.constant 64 : index
+  %c16 = arith.constant 16 : index
+  %c1 = arith.constant 1 : index
+  %c0 = arith.constant 0 : index
+  %c8192_i64 = arith.constant 8192 : i64
+  %0 = pto.pointer_cast(%c8192_i64) : memref<16x256xf16, #pto.address_space<mat>>
+  %1 = pto.pointer_cast(%c25600_i64) : memref<16x256xf16, #pto.address_space<mat>>
+  %2 = pto.pointer_cast(%c16384_i64) : memref<16x256xf16, #pto.address_space<mat>>
+  %3 = pto.pointer_cast(%c0_i64) : memref<16x256xf16, #pto.address_space<mat>>
+  %4 = pto.pointer_cast(%c24576_i64) : memref<16x256xf16, #pto.address_space<right>>
+  %5 = pto.pointer_cast(%c8192_i64) : memref<16x256xf16, #pto.address_space<right>>
+  %6 = pto.pointer_cast(%c16384_i64) : memref<16x256xf16, #pto.address_space<right>>
+  %7 = pto.pointer_cast(%c0_i64) : memref<16x256xf16, #pto.address_space<right>>
+  %8 = pto.pointer_cast(%c24576_i64) : memref<32x16xf16, #pto.address_space<mat>>
+  %9 = pto.pointer_cast(%c0_i64) : memref<32x16xf16, #pto.address_space<left>>
+  %10 = pto.pointer_cast(%c0_i64) : memref<32x256xf32, #pto.address_space<acc>>
+  pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID0>]
+  pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID1>]
+  pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID2>]
+  pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID3>]
+  pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID4>]
+  pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID5>]
+  pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID6>]
+  pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID7>]
+  pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID0>]
+  pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID1>]
+  pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID2>]
+  pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID3>]
+  pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID4>]
+  pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID5>]
+  pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID6>]
+  pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID7>]
+  scf.for %arg3 = %c0 to %c64 step %c1 {
+    %c2_0 = arith.constant 2 : index
+    %11 = arith.remui %arg3, %c2_0 : index
+    %c6 = arith.constant 6 : index
+    %c7 = arith.constant 7 : index
+    %c0_1 = arith.constant 0 : index
+    %12 = arith.cmpi eq, %11, %c0_1 : index
+    %13 = arith.select %12, %c6, %c7 : index
+    %c4_2 = arith.constant 4 : index
+    %c5 = arith.constant 5 : index
+    %c0_3 = arith.constant 0 : index
+    %14 = arith.cmpi eq, %11, %c0_3 : index
+    %15 = arith.select %14, %c4_2, %c5 : index
+    %c2_4 = arith.constant 2 : index
+    %c3 = arith.constant 3 : index
+    %c0_5 = arith.constant 0 : index
+    %16 = arith.cmpi eq, %11, %c0_5 : index
+    %17 = arith.select %16, %c2_4, %c3 : index
+    %c0_6 = arith.constant 0 : index
+    %c1_7 = arith.constant 1 : index
+    %c0_8 = arith.constant 0 : index
+    %18 = arith.cmpi eq, %11, %c0_8 : index
+    %19 = arith.select %18, %c0_6, %c1_7 : index
+    %20 = arith.muli %arg3, %c16 : index
+    %21 = arith.remui %arg3, %c4 : index
+    %subview = memref.subview %arg0[0, %20] [32, 16] [1, 1] {layout = #pto.layout<nd>, pto.inferred_layout = true} : memref<32x1024xf16, #pto.address_space<gm>> to memref<32x16xf16, strided<[1024, 1], offset: ?>, #pto.address_space<gm>>
+    %subview_9 = memref.subview %arg1[%20, 0] [16, 256] [1, 1] {layout = #pto.layout<nd>, pto.inferred_layout = true} : memref<1024x256xf16, #pto.address_space<gm>> to memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>
+    %22 = arith.cmpi eq, %21, %c0 : index
+    %23 = arith.cmpi eq, %21, %c1 : index
+    %24 = arith.cmpi eq, %21, %c2 : index
+    pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID0>]
+    pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID2>]
+    pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID4>]
+    pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID6>]
+    scf.if %22 {
+      pto.barrier <PIPE_MTE2>
+      pto.tload ins(%subview_9 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%0 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+    } else {
+      scf.if %23 {
+        pto.barrier <PIPE_MTE2>
+        pto.tload ins(%subview_9 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%1 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+      } else {
+        scf.if %24 {
+          pto.barrier <PIPE_MTE2>
+          pto.tload ins(%subview_9 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%2 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+        } else {
+          pto.barrier <PIPE_MTE2>
+          pto.tload ins(%subview_9 : memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>) outs(%3 : memref<16x256xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+        }
+      }
+    }
+    pto.set_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID0>]
+    pto.set_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID1>]
+    pto.set_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID2>]
+    pto.set_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID3>]
+    pto.wait_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID0>]
+    pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID0>]
+    pto.wait_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID1>]
+    pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID1>]
+    pto.wait_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID2>]
+    pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID2>]
+    pto.wait_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID3>]
+    pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID3>]
+    scf.if %22 {
+      pto.barrier <PIPE_MTE1>
+      pto.tmov ins(%0 : memref<16x256xf16, #pto.address_space<mat>>) outs(%4 : memref<16x256xf16, #pto.address_space<right>>)
+    } else {
+      scf.if %23 {
+        pto.barrier <PIPE_MTE1>
+        pto.tmov ins(%1 : memref<16x256xf16, #pto.address_space<mat>>) outs(%5 : memref<16x256xf16, #pto.address_space<right>>)
+      } else {
+        scf.if %24 {
+          pto.barrier <PIPE_MTE1>
+          pto.tmov ins(%2 : memref<16x256xf16, #pto.address_space<mat>>) outs(%6 : memref<16x256xf16, #pto.address_space<right>>)
+        } else {
+          pto.barrier <PIPE_MTE1>
+          pto.tmov ins(%3 : memref<16x256xf16, #pto.address_space<mat>>) outs(%7 : memref<16x256xf16, #pto.address_space<right>>)
+        }
+      }
+    }
+    pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID0>]
+    pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID2>]
+    pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID4>]
+    pto.set_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID6>]
+    pto.tload ins(%subview : memref<32x16xf16, strided<[1024, 1], offset: ?>, #pto.address_space<gm>>) outs(%8 : memref<32x16xf16, #pto.address_space<mat>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+    pto.set_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID4>]
+    pto.wait_flag[<PIPE_MTE2>, <PIPE_MTE1>, <EVENT_ID4>]
+    pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID4>]
+    pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID5>]
+    pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID6>]
+    pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID7>]
+    pto.tmov ins(%8 : memref<32x16xf16, #pto.address_space<mat>>) outs(%9 : memref<32x16xf16, #pto.address_space<left>>)
+    pto.set_flag[<PIPE_MTE1>, <PIPE_M>, <EVENT_ID0>]
+    pto.wait_flag[<PIPE_MTE1>, <PIPE_M>, <EVENT_ID0>]
+    scf.if %22 {
+      pto.tmatmul ins(%9, %4 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%10 : memref<32x256xf32, #pto.address_space<acc>>)
+    } else {
+      scf.if %23 {
+        pto.tmatmul ins(%9, %5 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%10 : memref<32x256xf32, #pto.address_space<acc>>)
+      } else {
+        scf.if %24 {
+          pto.tmatmul ins(%9, %6 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%10 : memref<32x256xf32, #pto.address_space<acc>>)
+        } else {
+          pto.tmatmul ins(%9, %7 : memref<32x16xf16, #pto.address_space<left>>, memref<16x256xf16, #pto.address_space<right>>) outs(%10 : memref<32x256xf32, #pto.address_space<acc>>)
+        }
+      }
+    }
+    pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID4>]
+    pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID0>]
+    pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID5>]
+    pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID1>]
+    pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID6>]
+    pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID2>]
+    pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID7>]
+    pto.set_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID3>]
+  }
+  pto.set_flag[<PIPE_M>, <PIPE_FIX>, <EVENT_ID0>]
+  pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID0>]
+  pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID1>]
+  pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID2>]
+  pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID3>]
+  pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID4>]
+  pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID5>]
+  pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID6>]
+  pto.wait_flag[<PIPE_MTE1>, <PIPE_MTE2>, <EVENT_ID7>]
+  pto.wait_flag[<PIPE_M>, <PIPE_FIX>, <EVENT_ID0>]
+  pto.tstore ins(%10 : memref<32x256xf32, #pto.address_space<acc>>) outs(%arg2 : memref<32x256xf32, #pto.address_space<gm>>) {layout = #pto.layout<nd>, pto.inferred_layout = true}
+  pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID0>]
+  pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID1>]
+  pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID2>]
+  pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID3>]
+  pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID4>]
+  pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID5>]
+  pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID6>]
+  pto.wait_flag[<PIPE_M>, <PIPE_MTE1>, <EVENT_ID7>]
+  pto.barrier <PIPE_ALL> {pto.auto_sync_tail_barrier}
+  return
+}
+
+// === [PTOInsertSync] End === //
+DEBUG: Start PTOToEmitC Pass
+[Debug] Converting MemRef: memref<32x1024xf16, #pto.address_space<gm>>
+  [Success] -> __gm__ half*
+[Debug] Converting MemRef: memref<1024x256xf16, #pto.address_space<gm>>
+  [Success] -> __gm__ half*
+[Debug] Converting MemRef: memref<32x256xf32, #pto.address_space<gm>>
+  [Success] -> __gm__ float*
+[Debug] Converting MemRef: memref<16x256xf16, strided<[256, 1], offset: ?>, #pto.address_space<gm>>
+  [Success] -> __gm__ half*
+[Debug] Converting MemRef: memref<16x256xf16, #pto.address_space<mat>>
+  [Success] -> __cbuf__ half*
+[Debug] Converting MemRef: memref<16x256xf16, #pto.address_space<right>>
+  [Success] -> __cb__ half*
+[Debug] Converting MemRef: memref<32x16xf16, strided<[1024, 1], offset: ?>, #pto.address_space<gm>>
+  [Success] -> __gm__ half*
+[Debug] Converting MemRef: memref<32x16xf16, #pto.address_space<mat>>
+  [Success] -> __cbuf__ half*
+[Debug] Converting MemRef: memref<32x16xf16, #pto.address_space<left>>
+  [Success] -> __ca__ half*
+[Debug] Converting MemRef: memref<32x256xf32, #pto.address_space<acc>>
+  [Success] -> __cc__ float*
+#include "pto/pto-inst.hpp"
+using namespace pto;
+
+enum class PTOAutoSyncTailMode : int {
+  kBarrierAll = 0,
+  kSetWaitMte3ToSEvent0 = 1,
+};
+
+static AICORE inline void ptoas_auto_sync_tail(
+    PTOAutoSyncTailMode mode = PTOAutoSyncTailMode::kBarrierAll) {
+  switch (mode) {
+  case PTOAutoSyncTailMode::kSetWaitMte3ToSEvent0:
+    set_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
+    wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID0);
+    break;
+  case PTOAutoSyncTailMode::kBarrierAll:
+  default:
+    pipe_barrier(PIPE_ALL);
+    break;
+  }
+}
+
+__global__ AICORE void cube_matmul_4buf(__gm__ half* v1, __gm__ half* v2, __gm__ float* v3) {
+  unsigned v4 = 256;
+  unsigned v5 = 1;
+  unsigned v6 = 1024;
+  unsigned v7 = 0;
+  const int64_t v8 = 8192;
+  const int32_t v9 = 0;
+  const int32_t v10 = 1;
+  const int32_t v11 = 16;
+  const int32_t v12 = 64;
+  const int32_t v13 = 4;
+  const int32_t v14 = 2;
+  const int64_t v15 = 25600;
+  const int64_t v16 = 16384;
+  const int64_t v17 = 0;
+  const int64_t v18 = 24576;
+  using T = float;
+
+  #if defined(__DAV_CUBE__)
+  Tile<TileType::Mat, half, 16, 256, BLayout::RowMajor, 16, 256, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v19;
+  TASSIGN(v19, v8);
+  Tile<TileType::Mat, half, 16, 256, BLayout::RowMajor, 16, 256, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v20;
+  TASSIGN(v20, v15);
+  Tile<TileType::Mat, half, 16, 256, BLayout::RowMajor, 16, 256, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v21;
+  TASSIGN(v21, v16);
+  Tile<TileType::Mat, half, 16, 256, BLayout::RowMajor, 16, 256, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v22;
+  TASSIGN(v22, v17);
+  Tile<TileType::Right, half, 16, 256, BLayout::RowMajor, 16, 256, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v23;
+  TASSIGN(v23, v18);
+  Tile<TileType::Right, half, 16, 256, BLayout::RowMajor, 16, 256, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v24;
+  TASSIGN(v24, v8);
+  Tile<TileType::Right, half, 16, 256, BLayout::RowMajor, 16, 256, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v25;
+  TASSIGN(v25, v16);
+  Tile<TileType::Right, half, 16, 256, BLayout::RowMajor, 16, 256, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v26;
+  TASSIGN(v26, v17);
+  Tile<TileType::Mat, half, 32, 16, BLayout::RowMajor, 32, 16, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v27;
+  TASSIGN(v27, v18);
+  Tile<TileType::Left, half, 32, 16, BLayout::RowMajor, 32, 16, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v28;
+  TASSIGN(v28, v17);
+  Tile<TileType::Acc, float, 32, 256, BLayout::RowMajor, 32, 256, SLayout::NoneBox, 512, PadValue::Null, CompactMode::Null> v29;
+  TASSIGN(v29, v17);
+  set_flag(PIPE_M, PIPE_MTE1, EVENT_ID0);
+  set_flag(PIPE_M, PIPE_MTE1, EVENT_ID1);
+  set_flag(PIPE_M, PIPE_MTE1, EVENT_ID2);
+  set_flag(PIPE_M, PIPE_MTE1, EVENT_ID3);
+  set_flag(PIPE_M, PIPE_MTE1, EVENT_ID4);
+  set_flag(PIPE_M, PIPE_MTE1, EVENT_ID5);
+  set_flag(PIPE_M, PIPE_MTE1, EVENT_ID6);
+  set_flag(PIPE_M, PIPE_MTE1, EVENT_ID7);
+  set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID0);
+  set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID1);
+  set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID2);
+  set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID3);
+  set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID4);
+  set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID5);
+  set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID6);
+  set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
+  for (size_t v30 = (size_t) v9; v30 < ((size_t) v12); v30 += (size_t) v10) {
+    int32_t v31 = (int32_t) v30;
+    int32_t v32 = (int32_t) ((uint32_t) v31 * (uint32_t) v11);
+    int32_t v33 = (int32_t) ((uint32_t) v31 % (uint32_t) v13);
+    pto::Shape<1, 1, 1, 32, 16> v34 = pto::Shape<1, 1, 1, 32, 16>();
+    pto::Stride<32768, 32768, 32768, 1024, 1> v35 = pto::Stride<32768, 32768, 32768, 1024, 1>();
+    GlobalTensor<half, pto::Shape<1, 1, 1, 32, 16>, pto::Stride<32768, 32768, 32768, 1024, 1>, pto::Layout::ND> v36 = GlobalTensor<half, pto::Shape<1, 1, 1, 32, 16>, pto::Stride<32768, 32768, 32768, 1024, 1>, pto::Layout::ND>(v1 + (v7 + v7 * v6 + (unsigned) v32 * v5), v34, v35);
+    pto::Shape<1, 1, 1, 16, 256> v37 = pto::Shape<1, 1, 1, 16, 256>();
+    pto::Stride<4096, 4096, 4096, 256, 1> v38 = pto::Stride<4096, 4096, 4096, 256, 1>();
+    GlobalTensor<half, pto::Shape<1, 1, 1, 16, 256>, pto::Stride<4096, 4096, 4096, 256, 1>, pto::Layout::ND> v39 = GlobalTensor<half, pto::Shape<1, 1, 1, 16, 256>, pto::Stride<4096, 4096, 4096, 256, 1>, pto::Layout::ND>(v2 + (v7 + (unsigned) v32 * v4 + v7 * v5), v37, v38);
+    bool v40 = v33 == v9;
+    bool v41 = v33 == v10;
+    bool v42 = v33 == v14;
+    wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID0);
+    wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID2);
+    wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID4);
+    wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID6);
+    if (v40) {
+      pipe_barrier(PIPE_MTE2);
+      TLOAD(v19, v39);
+    } else {
+      if (v41) {
+        pipe_barrier(PIPE_MTE2);
+        TLOAD(v20, v39);
+      } else {
+        if (v42) {
+          pipe_barrier(PIPE_MTE2);
+          TLOAD(v21, v39);
+        } else {
+          pipe_barrier(PIPE_MTE2);
+          TLOAD(v22, v39);
+        };
+      };
+    };
+    set_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
+    set_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID1);
+    set_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID2);
+    set_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID3);
+    wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
+    wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID0);
+    wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID1);
+    wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID1);
+    wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID2);
+    wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID2);
+    wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID3);
+    wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID3);
+    if (v40) {
+      pipe_barrier(PIPE_MTE1);
+      TMOV(v23, v19);
+    } else {
+      if (v41) {
+        pipe_barrier(PIPE_MTE1);
+        TMOV(v24, v20);
+      } else {
+        if (v42) {
+          pipe_barrier(PIPE_MTE1);
+          TMOV(v25, v21);
+        } else {
+          pipe_barrier(PIPE_MTE1);
+          TMOV(v26, v22);
+        };
+      };
+    };
+    set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID0);
+    set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID2);
+    set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID4);
+    set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID6);
+    TLOAD(v27, v36);
+    set_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID4);
+    wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID4);
+    wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID4);
+    wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID5);
+    wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID6);
+    wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID7);
+    TMOV(v28, v27);
+    set_flag(PIPE_MTE1, PIPE_M, EVENT_ID0);
+    wait_flag(PIPE_MTE1, PIPE_M, EVENT_ID0);
+    if (v40) {
+      TMATMUL(v29, v28, v23);
+    } else {
+      if (v41) {
+        TMATMUL(v29, v28, v24);
+      } else {
+        if (v42) {
+          TMATMUL(v29, v28, v25);
+        } else {
+          TMATMUL(v29, v28, v26);
+        };
+      };
+    };
+    set_flag(PIPE_M, PIPE_MTE1, EVENT_ID4);
+    set_flag(PIPE_M, PIPE_MTE1, EVENT_ID0);
+    set_flag(PIPE_M, PIPE_MTE1, EVENT_ID5);
+    set_flag(PIPE_M, PIPE_MTE1, EVENT_ID1);
+    set_flag(PIPE_M, PIPE_MTE1, EVENT_ID6);
+    set_flag(PIPE_M, PIPE_MTE1, EVENT_ID2);
+    set_flag(PIPE_M, PIPE_MTE1, EVENT_ID7);
+    set_flag(PIPE_M, PIPE_MTE1, EVENT_ID3);
+  }
+  set_flag(PIPE_M, PIPE_FIX, EVENT_ID0);
+  wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID0);
+  wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID1);
+  wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID2);
+  wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID3);
+  wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID4);
+  wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID5);
+  wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID6);
+  wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
+  wait_flag(PIPE_M, PIPE_FIX, EVENT_ID0);
+  using GTShape_187839153610272 = pto::Shape<1, 1, 1, 32, 256>;
+  using GTStride_187839153610272 = pto::Stride<8192, 8192, 8192, 256, 1>;
+  constexpr pto::Layout GT_187839153610272_layout = pto::Layout::ND;
+  GTShape_187839153610272 v43 = GTShape_187839153610272();
+  GTStride_187839153610272 v44 = GTStride_187839153610272();
+  using GT_187839153610272 = GlobalTensor<float, GTShape_187839153610272, GTStride_187839153610272, GT_187839153610272_layout>;
+  GT_187839153610272 v45 = GT_187839153610272(v3, v43, v44);
+  TSTORE(v45, v29);
+  wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID0);
+  wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID1);
+  wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID2);
+  wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID3);
+  wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID4);
+  wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID5);
+  wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID6);
+  wait_flag(PIPE_M, PIPE_MTE1, EVENT_ID7);
+  #endif // __DAV_CUBE__
+
+  ptoas_auto_sync_tail(PTOAutoSyncTailMode::kBarrierAll);
+  return;
+}

@@ -1,0 +1,35 @@
+// Simple matmul: A[32x32] @ B[32x32] = C[32x32]
+module {
+  func.func @matmul_simple(%a: memref<32x32xf16, #pto.address_space<gm>>,
+                           %b: memref<32x32xf16, #pto.address_space<gm>>,
+                           %c: memref<32x32xf32, #pto.address_space<gm>>) {
+    // Allocate tiles in memory hierarchy
+    %a_l1 = memref.alloc() : memref<32x32xf16, #pto.address_space<mat>>
+    %b_l1 = memref.alloc() : memref<32x32xf16, #pto.address_space<mat>>
+    %a_l0a = memref.alloc() : memref<32x32xf16, #pto.address_space<left>>
+    %b_l0b = memref.alloc() : memref<32x32xf16, #pto.address_space<right>>
+    %c_l0c = memref.alloc() : memref<32x32xf32, #pto.address_space<acc>>
+
+    // Load A, B from GM to L1
+    pto.tload ins(%a : memref<32x32xf16, #pto.address_space<gm>>)
+              outs(%a_l1 : memref<32x32xf16, #pto.address_space<mat>>)
+    pto.tload ins(%b : memref<32x32xf16, #pto.address_space<gm>>)
+              outs(%b_l1 : memref<32x32xf16, #pto.address_space<mat>>)
+
+    // Move L1 -> L0A/L0B (layout conversion happens here)
+    pto.tmov ins(%a_l1 : memref<32x32xf16, #pto.address_space<mat>>)
+             outs(%a_l0a : memref<32x32xf16, #pto.address_space<left>>)
+    pto.tmov ins(%b_l1 : memref<32x32xf16, #pto.address_space<mat>>)
+             outs(%b_l0b : memref<32x32xf16, #pto.address_space<right>>)
+
+    // Matmul on Cube unit
+    pto.tmatmul ins(%a_l0a, %b_l0b : memref<32x32xf16, #pto.address_space<left>>,
+                                     memref<32x32xf16, #pto.address_space<right>>)
+                outs(%c_l0c : memref<32x32xf32, #pto.address_space<acc>>)
+
+    // Store result to GM
+    pto.tstore ins(%c_l0c : memref<32x32xf32, #pto.address_space<acc>>)
+               outs(%c : memref<32x32xf32, #pto.address_space<gm>>)
+    return
+  }
+}
