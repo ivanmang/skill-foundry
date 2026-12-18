@@ -34,12 +34,14 @@ toggle, dark mode, present mode, ⌘K search, glossary). No build step, no exter
 dependencies — it works from any static host or by opening it directly.
 
 - **GitHub Pages**: https://ivanmang.github.io/skill-foundry/ — served by the
-  `pages.yml` workflow (`.github/workflows/pages.yml`), which stages only
-  `index.html` and deploys via GitHub Actions. Set *Settings → Pages → Build and
+  `pages.yml` workflow (`.github/workflows/pages.yml`), which stages the deck
+  and the skills graph and **regenerates the graph data at deploy time**
+  (`scripts/build_skills_graph.py` — never committed, so it cannot go stale). Set *Settings → Pages → Build and
   deployment → Source = **GitHub Actions*** (not "Deploy from a branch": the
   legacy Jekyll build scans the whole repo and fails on `{{ … }}` in the skills
-  corpus). The workflow runs on **push to `main` when `index.html` changes** plus
-  manual `workflow_dispatch`; edits on other branches don't deploy.
+  corpus). The workflow runs on **push to `main` when the deck, the graph
+  assets, the skills (`.claude/skills/`), or the catalog change** plus manual
+  `workflow_dispatch`; edits on other branches don't deploy.
 - **Local preview**: `python3 -m http.server 8000` then open
   http://localhost:8000/index.html (full functionality needs `http://`, not
   `file://`).
