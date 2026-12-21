@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-21T02:49:24.904482+00:00",
+  "generated": "2026-12-21T03:51:10.682667+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -1610,6 +1610,19 @@
       "name": "review-inconsistencies",
       "description": "Compare a regression run against the pinned baseline (or another run): detect pass->fail regressions, fail->pass fixes, new/removed cases, and perf regressions using avg and p99 (flag p99 +15% even if avg is stable). Use when asked to review a run or compare it to the baseline.",
       "category": "regression",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "native",
+      "owner": "skill-foundry",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "run-on-ascend",
+      "description": "Run a body (CCE or TileLang) on Ascend: compile a loadable object, launch it under the npusim recorder, keep the three veccore0 dumps, and read the counters \u2014 the shared run loop both backends use. Use when asked to \"run this on Ascend\" and the backend is not yet chosen. Not for writing or spelling the body (use skill:cce-run / skill:tilelang-run) nor for the analysis itself (use skill:trace-analysis / skill:st-analysis).",
+      "category": "tilelang",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,
       "stages": [],
