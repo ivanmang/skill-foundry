@@ -21,6 +21,8 @@ license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
 owner: cannbot
+relations:
+  similar_to: [ascendc-doc-gen]
 ---
 
 # ACLNN doc generation
