@@ -12,6 +12,8 @@ category: repo-ops
 origin: native
 maturity: ready
 owner: skill-foundry
+relations:
+  similar_to: [skill-maintainer]
 ---
 
 # Skill Import

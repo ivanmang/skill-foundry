@@ -6,6 +6,8 @@ license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
 owner: cannbot
+relations:
+  composes_with: [repo-build-guide, repo-coding-rules, repo-knowledge, repo-op-templates, repo-test-develop]
 ---
 
 # 直调算子需求对齐

@@ -13,6 +13,8 @@ category: regression
 origin: native
 maturity: ready
 owner: skill-foundry
+relations:
+  composes_with: [task-progress]
 ---
 
 # Task Observe

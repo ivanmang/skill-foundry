@@ -6,6 +6,8 @@ license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
 owner: cannbot
+relations:
+  composes_with: [triton-npu-prepare-optimize-baseline, triton-npu-retrieve-patterns]
 ---
 
 # Optimize State
