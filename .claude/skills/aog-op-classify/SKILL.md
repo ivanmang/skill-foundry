@@ -13,7 +13,7 @@ origin: cannbot
 maturity: ready
 owner: cannbot
 relations:
-  composes_with: [aog-self-critic, ascendc-backward-gen, ascendc-cross-gen-port]
+  composes_with: [aog-self-critic, ascendc-backward-gen, ascendc-cross-gen-port, aog-a3-author, aog-input-gen-builder, aog-prior-art-verify]
 ---
 
 # aog-op-classify
