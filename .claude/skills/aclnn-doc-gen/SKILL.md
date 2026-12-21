@@ -22,6 +22,7 @@ origin: cannbot
 maturity: ready
 owner: cannbot
 relations:
+  specializes: [doc-gen]
   similar_to: [ascendc-doc-gen]
 ---
 

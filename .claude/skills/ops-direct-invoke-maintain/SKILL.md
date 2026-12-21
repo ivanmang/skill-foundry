@@ -6,6 +6,8 @@ license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
 owner: cannbot
+relations:
+  specializes: [ops-direct-invoke]
 ---
 
 # ops-direct-invoke 工作流维护

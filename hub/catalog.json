@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-21T06:21:12.940870+00:00",
+  "generated": "2026-12-21T09:01:48.528281+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -462,6 +462,19 @@
       "keywords": [],
       "origin": "cannbot",
       "owner": "cannbot",
+      "maturity": "ready",
+      "status": "published"
+    },
+    {
+      "name": "doc-gen",
+      "description": "Generate a CANN API reference document from source: preprocess, extract evidence (chip/product differences, parameters, constraints), generate a skeleton, then review \u2014 the shared staged pipeline both doc generators use. Use when asked to generate a CANN API/operator reference doc and the source domain (AscendC API vs ACLNN operator) is not yet chosen. Not for the domain-specific task rules (use skill:ascendc-doc-gen / skill:aclnn-doc-gen) nor for the external preprocess/finalize scripts (outside these skills).",
+      "category": "doc-gen",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "entry": false,
+      "stages": [],
+      "keywords": [],
+      "origin": "native",
+      "owner": "skill-foundry",
       "maturity": "ready",
       "status": "published"
     },
