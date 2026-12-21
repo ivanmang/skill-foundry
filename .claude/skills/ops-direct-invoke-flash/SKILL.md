@@ -29,6 +29,8 @@ origin: cannbot
 maturity: ready
 owner: cannbot
 entry: true
+relations:
+  specializes: [ops-direct-invoke]
 ---
 
 # Ascend C kernel from scratch
