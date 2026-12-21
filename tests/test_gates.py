@@ -84,6 +84,41 @@ class CategoryExemptionTest(unittest.TestCase):
         self.assertTrue(any("keep this check" in v for v in violations))
 
 
+class RelationsExemptionTest(unittest.TestCase):
+    """Frontmatter `relations` rewiring is discovery metadata (SkillDAG edges)."""
+
+    def test_relations_rewrite_is_allowed(self):
+        old = (
+            "---\nname: demo\ndescription: t\ncategory: t\nrelations:\n"
+            "  composes_with: [a]\n---\n- keep this check\n"
+        )
+        new = (
+            "---\nname: demo\ndescription: t\ncategory: t\nrelations:\n"
+            "  composes_with: [a, b]\n  similar_to: [c]\n---\n- keep this check\n"
+        )
+        self.assertEqual(gates.check_add_only(old, new), [])
+
+    def test_relations_removal_is_allowed(self):
+        old = (
+            "---\nname: demo\ndescription: t\ncategory: t\nrelations:\n"
+            "  composes_with: [a]\n---\n- keep this check\n"
+        )
+        new = "---\nname: demo\ndescription: t\ncategory: t\n---\n- keep this check\n"
+        self.assertEqual(gates.check_add_only(old, new), [])
+
+    def test_body_removal_still_blocked_alongside_relations_edit(self):
+        old = (
+            "---\nname: demo\ndescription: t\ncategory: t\nrelations:\n"
+            "  composes_with: [a]\n---\n- keep this check\n"
+        )
+        new = (
+            "---\nname: demo\ndescription: t\ncategory: t\nrelations:\n"
+            "  composes_with: [a, b]\n---\n"
+        )
+        violations = gates.check_add_only(old, new)
+        self.assertTrue(any("keep this check" in v for v in violations))
+
+
 class VendorSnapshotSizeTest(unittest.TestCase):
     """Verbatim references/ snapshots from a registered source don't count
     toward the size cap; modified copies still do."""

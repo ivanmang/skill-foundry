@@ -312,6 +312,13 @@ class CiStyleGateTest(unittest.TestCase):
         self.root = Path(self._td.name)
         self.addCleanup(self._td.cleanup)
 
+    _BASE_BODY = "---\nname: edited\n---\n\nOld body without steps.\n"
+    _NEW_BODY = "---\nname: edited\n---\n\n1. First step.\n2. Second step.\n"
+    _NEW_REL_ONLY = (
+        "---\nname: edited\nrelations:\n  composes_with: [other]\n---\n\n"
+        "Old body without steps.\n"
+    )
+
     def _fake_git(self, *args):
         joined = " ".join(args)
         if joined.startswith("merge-base"):
@@ -321,6 +328,22 @@ class CiStyleGateTest(unittest.TestCase):
             if " learnings" in joined:
                 return ""
             return ".claude/skills/edited/SKILL.md"
+        if joined.startswith("show "):
+            # Body edit: HEAD differs from base below the frontmatter.
+            return self._NEW_BODY if "HEAD:" in joined else self._BASE_BODY
+        return ""
+
+    def _fake_git_frontmatter_only(self, *args):
+        joined = " ".join(args)
+        if joined.startswith("merge-base"):
+            return ""
+        if "--name-only" in joined:
+            if " learnings" in joined:
+                return ""
+            return ".claude/skills/edited/SKILL.md"
+        if joined.startswith("show "):
+            # Same body; only the frontmatter (relations) changed.
+            return self._NEW_REL_ONLY if "HEAD:" in joined else self._BASE_BODY
         return ""
 
     def _corpus(self):
@@ -356,6 +379,19 @@ class CiStyleGateTest(unittest.TestCase):
             _patched(gates, ROOT=self.root),
             _patched(gates, _git=self._fake_git),
             _patched(audit, STYLE_EXEMPTIONS_FILE=exempt),
+        ):
+            with redirect_stderr(io.StringIO()):
+                violations = gates.ci_check("base")
+        self.assertFalse(any(": style:" in v for v in violations), violations)
+
+    def test_frontmatter_only_edit_is_not_style_gated(self):
+        # A `relations`-only rewiring must not force body remediation, so the
+        # boundary-less body on disk produces no style violation.
+        self._corpus()
+        with (
+            _patched(gates, ROOT=self.root),
+            _patched(gates, _git=self._fake_git_frontmatter_only),
+            _patched(audit, STYLE_EXEMPTIONS_FILE=self.root / "missing.json"),
         ):
             with redirect_stderr(io.StringIO()):
                 violations = gates.ci_check("base")
