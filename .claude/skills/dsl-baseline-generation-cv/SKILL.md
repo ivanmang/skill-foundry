@@ -9,6 +9,7 @@ maturity: ready
 owner: cannbot
 entry: true
 relations:
+  specializes: [dsl-baseline-generation]
   composes_with: [dsl-lowering]
 ---
 
