@@ -333,7 +333,7 @@ async function main() {
     const pos = new Map();
     const boxes = [], bands = [], nodes = [];
 
-    const LEAF_GAP = 16, CAT_GAP = 52;
+    const LEAF_GAP = 12, CAT_GAP = 44;
     const Y_DOM = 150, Y_CAT = 320, Y_SKILL = 500;
 
     const cats = [];
@@ -445,6 +445,7 @@ async function main() {
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
+    // ---- geometry in world space (rects, edges, dots) ----
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
@@ -453,43 +454,55 @@ async function main() {
       ctx.fillRect(b.x, b.y, b.w, b.h);
       ctx.strokeStyle = "#2dd4bf";
       ctx.strokeRect(b.x, b.y, b.w, b.h);
-      ctx.fillStyle = "#2dd4bf";
-      ctx.font = "bold 14px system-ui";
-      ctx.fillText(b.name, b.x + 12, b.y + 23);
     }
     for (const b of boxes) {
       ctx.strokeStyle = "#1d3245";
       ctx.strokeRect(b.x, b.y, b.w, b.h);
-      ctx.fillStyle = "#2dd4bf";
-      ctx.font = "bold 13px system-ui";
-      ctx.fillText(b.cat + "  (" + b.n + ")", b.x + 10, b.y + 22);
     }
-    for (const e of typed) {
+    // pyramid view draws only the specializes edges (the SkillPyramid skeleton);
+    // the other 200+ edges are the workflow tangle that made it illegible.
+    const edges = view === "pyramid" ? typed.filter(e => e.kind === "specializes") : typed;
+    for (const e of edges) {
       const a = nodeById[e.source], b = nodeById[e.target];
       if (!a || !b) continue;
       const hi = selected && (e.source === selected.id || e.target === selected.id);
       ctx.strokeStyle = KIND[e.kind];
-      ctx.globalAlpha = hi ? 1 : 0.35;
-      ctx.lineWidth = hi ? 2 : 1;
+      ctx.globalAlpha = hi ? 1 : 0.55;
+      ctx.lineWidth = hi ? 3 : 1.5;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
     ctx.globalAlpha = 1;
     for (const n of nodes) {
       const match = !search || n.id.toLowerCase().includes(search);
       const isSel = selected && selected.id === n.id;
-      const prominent = view === "structured" || anchorIds.has(n.id);
       ctx.globalAlpha = match ? 1 : 0.1;
       ctx.fillStyle = parentIds.has(n.id) ? "#c4b5fd" : (n.entry ? "#2dd4bf" : "#4a6a80");
       ctx.beginPath();
-      ctx.arc(n.x, n.y, isSel ? 8 : (prominent ? 6 : 3.5), 0, Math.PI * 2);
+      ctx.arc(n.x, n.y, isSel ? 7 : (parentIds.has(n.id) ? 5 : 3.5), 0, Math.PI * 2);
       ctx.fill();
-      if (prominent || isSel || (search && match)) {
-        ctx.fillStyle = "#E7EFF5";
-        ctx.font = (parentIds.has(n.id) || n.entry) ? "bold 11px system-ui" : "10px system-ui";
-        ctx.fillText(n.id, n.x + 10, n.y + 3);
-      }
     }
     ctx.restore();
+
+    // ---- labels in screen space (fixed size, readable at any zoom) ----
+    for (const b of bands) {
+      ctx.fillStyle = "#2dd4bf";
+      ctx.font = "bold 15px system-ui";
+      ctx.fillText(b.name, b.x * scale + ox + 10, b.y * scale + oy + 22);
+    }
+    for (const b of boxes) {
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "bold 12px system-ui";
+      ctx.fillText(b.cat + " (" + b.n + ")", b.x * scale + ox + 8, b.y * scale + oy + 18);
+    }
+    for (const n of nodes) {
+      const isSel = selected && selected.id === n.id;
+      const match = !search || n.id.toLowerCase().includes(search);
+      const show = isSel || (search && match) || parentIds.has(n.id) || (view !== "pyramid" && n.entry);
+      if (!show) continue;
+      ctx.fillStyle = "#E7EFF5";
+      ctx.font = (parentIds.has(n.id) ? "bold 11px" : "10px") + " system-ui";
+      ctx.fillText(n.id, n.x * scale + ox + 10, n.y * scale + oy + 3);
+    }
     requestAnimationFrame(draw);
   }
   draw();
