@@ -50,7 +50,7 @@ canvas { width: 100%; height: 100%; display: block; }
   <span id="stats" style="font-size:12px;color:#8CA6B9"></span>
   <input id="search" placeholder="filter…" />
   <button id="fit" title="fit the whole graph in view">fit</button>
-  <button id="viewToggle" title="toggle domains / structured layout">domains ▾</button>
+  <button id="viewToggle" title="toggle domains / structured / pyramid layout">domains ▾</button>
   <div class="legend">
     <span><i class="sw" style="background:#2dd4bf"></i>entry</span>
     <span><i class="sw" style="background:#67e8f9"></i>composes</span>
@@ -326,8 +326,59 @@ async function main() {
     return { nodes, boxes, bands, minX: 0, minY: 0, maxX: maxX + PAD, maxY: y, families: famChildrenOf.size };
   };
 
+  // pyramid view: the taxonomy as a widening tree — 1 root → domains → categories
+  // → skills. This is the only genuinely-pyramidal hierarchy in the corpus.
+  const buildPyramid = () => {
+    const live = RAW.nodes.filter(n => n.maturity !== "deprecated");
+    const pos = new Map();
+    const boxes = [], bands = [], nodes = [];
+
+    const LEAF_GAP = 16, CAT_GAP = 52;
+    const Y_DOM = 150, Y_CAT = 320, Y_SKILL = 500;
+
+    const cats = [];
+    for (const dom of ordered) {
+      for (const cat of dom.cats) cats.push({ name: cat, dom: dom.name, skills: (actives[cat] || []) });
+    }
+
+    let cursor = 0;
+    const placed = cats.map(c => {
+      const left = cursor, right = cursor + Math.max(c.skills.length * LEAF_GAP, 70);
+      cursor = right + CAT_GAP;
+      return { ...c, left, right, center: (left + right) / 2 };
+    });
+
+    const byDom = new Map();
+    placed.forEach(c => { if (!byDom.has(c.dom)) byDom.set(c.dom, []); byDom.get(c.dom).push(c); });
+
+    for (const c of placed) {
+      boxes.push({ cat: c.name, x: c.center - 90, y: Y_CAT, w: 180, h: 26, n: c.skills.length });
+      c.skills.forEach((n, i) => pos.set(n.id, { x: c.left + i * LEAF_GAP + LEAF_GAP / 2, y: Y_SKILL }));
+    }
+    for (const [dom, clist] of byDom) {
+      if (!clist.length) continue;
+      const dcx = (clist[0].left + clist[clist.length - 1].right) / 2;
+      boxes.push({ cat: dom, x: dcx - 130, y: Y_DOM, w: 260, h: 26, n: clist.length });
+    }
+
+    for (const n of live) if (pos.has(n.id)) nodes.push(Object.assign({}, n, pos.get(n.id)));
+
+    if (!placed.length) {
+      return { nodes: [], boxes: [], bands: [], minX: 0, minY: 0, maxX: 10, maxY: 10, families: 0, label: "Pyramid" };
+    }
+    const first = placed[0], last = placed[placed.length - 1];
+    bands.push({ x: (first.left + last.right) / 2 - 110, y: 0, w: 220, h: 30, name: "skill-foundry" });
+    return {
+      nodes, boxes, bands,
+      minX: first.left - 40, minY: 0, maxX: last.right + 40, maxY: Y_SKILL + 30,
+      families: 0,
+      label: "Pyramid · " + ordered.length + " domains → " + placed.length + " categories → " + nodes.length + " skills",
+    };
+  };
+
   const domainLayout = buildDomains();
   const structuredLayout = buildStructured();
+  const pyramidLayout = buildPyramid();
   let view = "domains";
   let nodes = domainLayout.nodes;
   let boxes = domainLayout.boxes, bands = domainLayout.bands;
@@ -360,20 +411,21 @@ async function main() {
   fit();
 
   function setView(v) {
-    view = v === "structured" ? "structured" : "domains";
-    const L = view === "structured" ? structuredLayout : domainLayout;
+    view = v;
+    const L = view === "structured" ? structuredLayout : (view === "pyramid" ? pyramidLayout : domainLayout);
     nodes = L.nodes; boxes = L.boxes; bands = L.bands;
     nodeById = Object.fromEntries(L.nodes.map(n => [n.id, n]));
     bounds = L;
     selected = null;
     document.getElementById("viewToggle").textContent = view + " ▾";
-    document.getElementById("stats").textContent = view === "structured"
-      ? "Structured · " + L.nodes.length + " skills · " + L.families + " families"
-      : domainStats;
+    document.getElementById("stats").textContent =
+      view === "structured" ? "Structured · " + L.nodes.length + " skills · " + L.families + " families" :
+      view === "pyramid" ? L.label :
+      domainStats;
     fit();
   }
   document.getElementById("viewToggle").addEventListener("click", () =>
-    setView(view === "domains" ? "structured" : "domains"));
+    setView(view === "domains" ? "structured" : view === "structured" ? "pyramid" : "domains"));
 
   function select(id) {
     const n = byId[id];
