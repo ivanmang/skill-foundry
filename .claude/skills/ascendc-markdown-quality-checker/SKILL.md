@@ -7,6 +7,9 @@ origin: cannbot
 maturity: ready
 owner: cannbot
 entry: true
+relations:
+  specializes: [general-markdown-quality-checker]
+  similar_to: [markdown-punctuation-quality-checker, markdown-compliance-quality-checker, markdown-filename-quality-checker, api-doc-qc-aclnn]
 ---
 
 # AscendC API quality check

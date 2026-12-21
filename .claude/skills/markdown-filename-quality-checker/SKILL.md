@@ -6,6 +6,9 @@ license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
 owner: cannbot
+relations:
+  specializes: [general-markdown-quality-checker]
+  similar_to: [markdown-punctuation-quality-checker, markdown-compliance-quality-checker, ascendc-markdown-quality-checker, api-doc-qc-aclnn]
 ---
 
 # 生态资料文档名称质检技能

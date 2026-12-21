@@ -18,6 +18,9 @@ origin: cannbot
 maturity: ready
 owner: cannbot
 entry: true
+relations:
+  specializes: [general-markdown-quality-checker]
+  similar_to: [markdown-compliance-quality-checker, markdown-filename-quality-checker, ascendc-markdown-quality-checker, api-doc-qc-aclnn]
 ---
 
 # Punctuation quality check
