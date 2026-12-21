@@ -6,6 +6,8 @@ license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
 owner: cannbot
+relations:
+  composes_with: [npu-loop-patterns]
 ---
 
 # AscendC 性能静态检视

@@ -9,6 +9,8 @@ license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
 owner: cannbot
+relations:
+  composes_with: [triton-npu-gen-test, triton-npu-gen-bench, triton-npu-run-eval]
 ---
 
 # Triton repair experience (Ascend)

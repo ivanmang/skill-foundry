@@ -6,6 +6,8 @@ license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
 owner: cannbot
+relations:
+  similar_to: [repo-build-guide, repo-knowledge, repo-op-templates, repo-test-develop]
 ---
 
 # 仓库编码规则

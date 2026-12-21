@@ -14,6 +14,8 @@ category: perf-analysis
 origin: native
 maturity: deprecated
 owner: skill-foundry
+relations:
+  composes_with: [npu-single-opcode-rate, npu-op-burst]
 ---
 
 # I-cache / I-stream stall (0-IPC hole)
