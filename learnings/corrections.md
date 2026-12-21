@@ -43,3 +43,10 @@ what changed, and why.
 ## 2026-11-09 — pto-isa
 - Promoted: 20 entries (merged) → new references/porting-and-compliance.md + cpu-st /tmp entry in known-failures.md.
 - Rejected: 16 entries (duplicates of already-promoted trems/tgather/long-runs/ruff/multi-user/a6-skip knowledge).
+
+## 2026-12-21 — pto-isa
+- Context: cadence triage — wrong-skill routing intervention (2026-12-09)
+- Wrong: the description's "ST" wording ("CPU simulator ST / NPU simulator ST") collided with ST-study / tilelang / SIMT-vs-SIMD intents, so the router selected pto-isa for "ST study ANALYSIS report SIMT SIMD" and "dot product" queries.
+- Correct: pto-isa is only the regression runner/triage adapter; ST studies and SIMT-vs-SIMD performance analysis belong to skill:st-analysis (entry skill:skills-library-router).
+- Action: narrowed the "Not for" clause in the description and added a "## When NOT to use" body section routing each excluded intent (st-analysis, skills-library-router, npu-pto-isa-reference, pto-vmi, formula-dot-product); refreshed hub/catalog.json.
+- Promoted from: direct edit (cadence triage — no LRN)
