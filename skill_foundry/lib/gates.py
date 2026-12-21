@@ -4,8 +4,9 @@ Enforced invariants (make every promotion safe):
   - **add-only**: a promotion only *adds* to the shared corpus; it never removes
     or modifies an existing check. Two exceptions: (1) retirement — replacing
     `maturity` with `deprecated` and no other removed line; (2) the frontmatter
-    `description` and `category` fields, which are discovery metadata (hub
-    index, --category install filters) rather than checks or knowledge bodies.
+    `description`, `category`, and `relations` fields, which are discovery
+    metadata (hub index, --category install filters, SkillDAG edges) rather
+    than checks or knowledge bodies.
   - **no secrets**: token / private-key patterns are rejected.
   - **size cap**: diffs stay small and reviewable. `origin: library` vendor
     snapshots are exempt from the line count only when they are verified
@@ -82,14 +83,15 @@ def _is_retirement(removed: list[str], added: list[str]) -> bool:
 
 
 def _discovery_field_lines(text: str) -> set[int]:
-    """1-based line numbers of the frontmatter `description`/`category` fields.
+    """1-based line numbers of frontmatter `description`/`category`/`relations`.
 
-    Both are discovery metadata (hub index, --category install filters), not a
-    check or knowledge body, so rewriting them (including block-scalar
-    continuation lines) is exempt from add-only. Precedent: description
-    (023ec66), category re-homes (PR #35/#36). Only the frontmatter between
-    the first two `---` fences is considered, so body prose can never be
-    mistaken for a field.
+    All three are discovery metadata (hub index, --category install filters,
+    SkillDAG edges), not a check or knowledge body, so rewriting them
+    (including block-scalar continuation lines) is exempt from add-only.
+    Precedent: description (023ec66), category re-homes (PR #35/#36);
+    `relations` follows the same rule so families can be rewired. Only the
+    frontmatter between the first two `---` fences is considered, so body
+    prose can never be mistaken for a field.
     """
     result: set[int] = set()
     in_frontmatter = False
@@ -108,10 +110,23 @@ def _discovery_field_lines(text: str) -> set[int]:
                 result.add(idx)
                 continue
             in_field = False
-        if line.startswith("description:") or line.startswith("category:"):
+        if line.startswith(("description:", "category:", "relations:")):
             result.add(idx)
             in_field = True
     return result
+
+
+def _diff_touches_body(old: str, new: str) -> bool:
+    """True when an old→new edit changes content below the frontmatter.
+
+    The Phase 1 style contract checks *body* structure (boundary,
+    procedure-first, pipeline fallback, size). A frontmatter-only edit — e.g.
+    a `relations` rewiring, which is discovery metadata, not a check or body —
+    must not force body remediation. Compare only the post-frontmatter text.
+    """
+    _, old_body = audit.split_frontmatter(old)
+    _, new_body = audit.split_frontmatter(new)
+    return old_body != new_body
 
 
 def _removed_lines(old: str, new: str) -> tuple[list[str], list[str], list[int]]:
@@ -646,19 +661,23 @@ def ci_check(base: str = "origin/main") -> list[str]:
             if d.is_dir() and not d.name.startswith("."):
                 violations += validate_skills.check_relations(d, known)
         # Phase 1 style contract (docs/SKILLSBENCH_PLAN.md): gate only the
-        # SKILL.md files this branch adds or edits — untouched legacy skills
-        # are Phase 3 debt, not CI failures. Body-cap edits still hit the
-        # reviewed exemption list first (config/style_exemptions.json).
-        touched = sorted(
-            {
-                p[len(".claude/skills/") :].split("/", 1)[0]
-                for p in _git(
-                    "diff", "--name-only", f"{base}...HEAD", "--", ".claude/skills"
-                ).split()
-                if p.startswith(".claude/skills/") and p.endswith("/SKILL.md")
-            }
-        )
-        for name in touched:
+        # SKILL.md files whose *body* this branch adds or edits. A
+        # frontmatter-only edit (e.g. a `relations` rewiring — discovery
+        # metadata, not a body) does not force body remediation. Untouched
+        # legacy skills are Phase 3 debt, not CI failures.
+        merge_base = _git("merge-base", base, "HEAD").strip() or base
+        touched: set[str] = set()
+        for p in _git(
+            "diff", "--name-only", f"{base}...HEAD", "--", ".claude/skills"
+        ).split():
+            if not (p.startswith(".claude/skills/") and p.endswith("/SKILL.md")):
+                continue
+            name = p[len(".claude/skills/") :].split("/", 1)[0]
+            if _diff_touches_body(
+                _git("show", f"{merge_base}:{p}"), _git("show", f"HEAD:{p}")
+            ):
+                touched.add(name)
+        for name in sorted(touched):
             folder = skills_dir / name
             if not folder.is_dir():
                 continue
