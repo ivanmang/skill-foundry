@@ -5,6 +5,7 @@ description: >
 license: Apache-2.0
 category: tilelang
 relations:
+  specializes: [run-on-ascend]
   similar_to: [cce-run]
   composes_with: [st-analysis]
 origin: library
