@@ -4,7 +4,7 @@ description: Use when iteratively optimizing an Ascend NPU operator through corr
 category: triton
 relations:
   depends_on: [triton-npu-analyze-round-performance]
-  composes_with: [triton-npu-optimize-knowledge, triton-npu-retrieve-patterns]
+  composes_with: [triton-npu-optimize-knowledge, triton-npu-retrieve-patterns, triton-npu-analyze-compiler-source]
 license: CANN Open Software License Agreement Version 2.0
 origin: cannbot
 maturity: ready
