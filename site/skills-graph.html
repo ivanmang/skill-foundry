@@ -75,12 +75,21 @@ async function main() {
   const typed = RAW.edges.filter(e => KIND[e.kind]);
   const entries = RAW.nodes.filter(n => n.entry);
   const entryIds = new Set(entries.map(e => e.id));
+  // SkillPyramid parents: the target of a `specializes` edge (the family apex).
+  const parentIds = new Set(typed.filter(e => e.kind === "specializes").map(e => e.target));
+  const anchorIds = new Set([...entryIds, ...parentIds]);
+  const anchors = RAW.nodes.filter(n => anchorIds.has(n.id));
 
   function kids(id) {
     const seen = new Set(), out = [];
     for (const e of typed) {
+      // forward: stage / composes_with / depends_on out of id (workflow + dual wiring)
       if (e.source === id && ["stage","composes_with","depends_on"].includes(e.kind) && !seen.has(e.target) && byId[e.target]) {
         seen.add(e.target); out.push({ kind: e.kind, node: byId[e.target] });
+      }
+      // reverse: a child that `specializes` id (SkillPyramid apex → leaves)
+      if (e.target === id && e.kind === "specializes" && !seen.has(e.source) && byId[e.source]) {
+        seen.add(e.source); out.push({ kind: e.kind, node: byId[e.source] });
       }
     }
     return out;
@@ -99,7 +108,7 @@ async function main() {
   ];
   const active = RAW.nodes.filter(n => n.maturity !== "deprecated");
   const byCat = {};
-  entries.forEach(e => (byCat[e.category] = byCat[e.category] || []).push(e));
+  anchors.forEach(e => (byCat[e.category] = byCat[e.category] || []).push(e));
   const actives = {};
   active.forEach(n => (actives[n.category] = actives[n.category] || []).push(n));
   const CATS = [...new Set([...Object.keys(byCat), ...Object.keys(actives)])].sort();
@@ -111,8 +120,8 @@ async function main() {
   if (otherCats.length) ordered.push({ name: "Other", cats: otherCats });
 
   document.getElementById("stats").textContent =
-    entries.length + " workflows · " + RAW.stats.nodes + " skills · " + typed.length +
-    " edges · " + ordered.length + " domains";
+    entries.length + " workflows · " + parentIds.size + " families · " + RAW.stats.nodes +
+    " skills · " + typed.length + " edges · " + ordered.length + " domains";
 
   const row = (id, cls) => {
     const r = document.createElement("div");
@@ -135,7 +144,7 @@ async function main() {
       });
     });
     (actives[cat] || []).forEach(n => {
-      if (!listed.has(n.id) && !n.entry) { listed.add(n.id); dd.appendChild(row(n.id, "child")); }
+      if (!listed.has(n.id) && !anchorIds.has(n.id)) { listed.add(n.id); dd.appendChild(row(n.id, "child")); }
     });
     dd.querySelector("summary").textContent = cat + " (" + listed.size + ")";
     d.appendChild(dd);
@@ -160,7 +169,7 @@ async function main() {
   const bands = [];
   const boxSpec = cat => {
     const members = byCat[cat] || [];
-    const extra = (actives[cat] || []).filter(n => !n.entry);
+    const extra = (actives[cat] || []).filter(n => !anchorIds.has(n.id));
     const total = new Set([...members.map(m => m.id), ...extra.map(n => n.id)]).size;
     return { cat, members, extra, h: Math.max(BOX_H, 50 + Math.ceil(total / 2) * 28) };
   };
@@ -231,7 +240,7 @@ async function main() {
     if (!n) return;
     selected = nodeById[id] || n;
     const rel = typed.filter(e => e.source === id || e.target === id);
-    let html = "<h2>" + n.id + (n.entry ? " · entry" : "") + "</h2>";
+    let html = "<h2>" + n.id + (n.entry ? " · entry" : (parentIds.has(n.id) ? " · parent" : "")) + "</h2>";
     html += '<div style="color:#8CA6B9">' + n.category + "</div><p>" + (n.description || "") + "</p>";
     html += '<p><a href="' + REPO + "/" + n.id + '/SKILL.md" target="_blank">open on GitHub</a></p>';
     if (rel.length) {
@@ -277,13 +286,13 @@ async function main() {
       const match = !search || n.id.toLowerCase().includes(search);
       const isSel = selected && selected.id === n.id;
       ctx.globalAlpha = match ? 1 : 0.1;
-      ctx.fillStyle = n.entry ? "#2dd4bf" : "#4a6a80";
+      ctx.fillStyle = anchorIds.has(n.id) ? "#2dd4bf" : "#4a6a80";
       ctx.beginPath();
-      ctx.arc(n.x, n.y, isSel ? 8 : (n.entry ? 6 : 3.5), 0, Math.PI * 2);
+      ctx.arc(n.x, n.y, isSel ? 8 : (anchorIds.has(n.id) ? 6 : 3.5), 0, Math.PI * 2);
       ctx.fill();
-      if (n.entry || isSel || (search && match)) {
+      if (anchorIds.has(n.id) || isSel || (search && match)) {
         ctx.fillStyle = "#E7EFF5";
-        ctx.font = n.entry ? "bold 11px system-ui" : "10px system-ui";
+        ctx.font = anchorIds.has(n.id) ? "bold 11px system-ui" : "10px system-ui";
         ctx.fillText(n.id, n.x + 10, n.y + 3);
       }
     }
@@ -330,7 +339,7 @@ async function main() {
       tip.style.display = "block";
       tip.style.left = (e.clientX + 12) + "px";
       tip.style.top = (e.clientY + 12) + "px";
-      tip.innerHTML = "<b>" + n.id + "</b>" + (n.entry ? " · entry" : "");
+      tip.innerHTML = "<b>" + n.id + "</b>" + (n.entry ? " · entry" : (parentIds.has(n.id) ? " · parent" : ""));
     } else tip.style.display = "none";
   });
   document.getElementById("search").addEventListener("input", e => search = e.target.value.toLowerCase());
