@@ -18,7 +18,7 @@ origin: cannbot
 maturity: ready
 owner: cannbot
 relations:
-  composes_with: [markdown-filename-quality-checker]
+  composes_with: [markdown-punctuation-quality-checker, markdown-compliance-quality-checker, markdown-filename-quality-checker, ascendc-markdown-quality-checker, api-doc-qc-aclnn]
 entry: true
 ---
 
