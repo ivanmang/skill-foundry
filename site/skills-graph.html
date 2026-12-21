@@ -297,7 +297,7 @@ async function main() {
       let rowH = 0;
       const placed = [];
       rowCats.forEach((cat, ci) => {
-        const members = byRestCat[cat].sort((a, b) => a.id.localeCompare(b.id));
+        const members = byRestCat.get(cat).sort((a, b) => a.id.localeCompare(b.id));
         const bx = PAD + ci * (BOX_W + GAP);
         const by = sy;
         const bh = Math.max(BOX_H, 30 + Math.ceil(members.length / 3) * 22 + 12);
