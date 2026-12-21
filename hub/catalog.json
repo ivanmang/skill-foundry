@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T10:07:10.267363+00:00",
+  "generated": "2026-12-21T02:49:24.904482+00:00",
   "skills": [
     {
       "name": "aclnn-doc-gen",
@@ -1452,7 +1452,7 @@
     },
     {
       "name": "pto-isa",
-      "description": "Run and triage pto-isa regression: CPU simulator ST and NPU simulator ST (A5/A3/A6, incl. the A6 dav_9201 / v200 workflow), plus env/soc handling and known failure patterns. Use when working in the pto-isa repo, running pto-isa tests, or asked for a pto-isa regression run or failure triage. Not for kernel-authoring knowledge (skill:npu-pto-isa-reference) or the pto-vmi target (skill:pto-vmi).",
+      "description": "Run and triage pto-isa regression: CPU simulator ST and NPU simulator ST (A5/A3/A6, incl. the A6 dav_9201 / v200 workflow), plus env/soc handling and known failure patterns. Use when working in the pto-isa repo, running pto-isa tests, or asked for a pto-isa regression run or failure triage. Not for ST studies, tilelang exploration, or SIMT-vs-SIMD performance analysis (skill:st-analysis, skill:skills-library-router), nor kernel-authoring knowledge (skill:npu-pto-isa-reference), nor the pto-vmi target (skill:pto-vmi).",
       "category": "regression",
       "license": "CANN Open Software License Agreement Version 2.0",
       "entry": false,

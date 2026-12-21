@@ -5,8 +5,9 @@ description: >
   (A5/A3/A6, incl. the A6 dav_9201 / v200 workflow), plus env/soc handling and
   known failure patterns. Use when working in the pto-isa repo, running pto-isa
   tests, or asked for a pto-isa regression run or failure triage.
-  Not for kernel-authoring knowledge (skill:npu-pto-isa-reference) or the
-  pto-vmi target (skill:pto-vmi).
+  Not for ST studies, tilelang exploration, or SIMT-vs-SIMD performance analysis
+  (skill:st-analysis, skill:skills-library-router), nor kernel-authoring
+  knowledge (skill:npu-pto-isa-reference), nor the pto-vmi target (skill:pto-vmi).
 relations:
   composes_with: [npu-pto-isa-reference, npu-testcase-debugging]
 license: CANN Open Software License Agreement Version 2.0
@@ -22,6 +23,22 @@ owner: skill-foundry
 Target-specific knowledge for the generic pipeline skills. The machine-readable
 version is `config/suites.json` + `config/arches.json`; this skill documents the
 commands, env, and triage.
+
+## When NOT to use
+
+This skill is only the runner/triage adapter for pto-isa regression suites. Do
+not route it for:
+
+- ST studies, tilelang exploration, or SIMT-vs-SIMD performance analysis — use
+  `skill:st-analysis` (entry point `skill:skills-library-router`).
+- Authoring PTO kernels or understanding instruction semantics — use
+  `skill:npu-pto-isa-reference`.
+- The pto-vmi (DSL) target — use `skill:pto-vmi`.
+- Writing a single formula body (e.g. a dot-product) — use the formula skills
+  (`skill:formula-dot-product`).
+
+Here "ST" means pto-isa's single-test suites (CPU-ST, NPU-sim ST), not ST
+studies of kernel performance.
 
 ## Repo
 
