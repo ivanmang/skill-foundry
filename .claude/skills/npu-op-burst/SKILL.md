@@ -16,6 +16,8 @@ category: perf-analysis
 origin: native
 maturity: deprecated
 owner: skill-foundry
+relations:
+  similar_to: [cce-opcode-burst]
 ---
 
 # Single-opcode burst (CCE)
