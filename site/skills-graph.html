@@ -41,6 +41,20 @@ canvas { width: 100%; height: 100%; display: block; }
 #tooltip { position: absolute; pointer-events: none; background: #11202f; border: 1px solid var(--line); padding: 6px 8px; border-radius: 5px; font-size: 12px; display: none; z-index: 10; }
 .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; }
+#pyramidView { flex: 1; overflow: auto; padding: 28px; text-align: center; }
+.pyr-root { font-size: 20px; font-weight: 700; color: var(--teal); margin-bottom: 14px; }
+.pyr-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pyr-row.small { gap: 6px; }
+.chip { border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: 13px; color: var(--ink); background: #0b1a2a; }
+.chip.dom { border-color: #2dd4bf; color: #2dd4bf; font-weight: 600; }
+.chip.cat { color: #7dd3fc; }
+.chip b { color: var(--muted); font-weight: 600; }
+.pyr-h { color: #c4b5fd; margin: 22px 0 10px; font-size: 14px; }
+.pyr-fams { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; max-width: 1150px; margin: 0 auto; }
+.fam-card { background: #0f2438; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; text-align: left; }
+.fam-card .parent { color: #c4b5fd; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.fam-card .kids { color: #8CA6B9; font-size: 12px; line-height: 1.55; }
+.pyr-note { color: var(--muted); font-size: 12px; margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -61,6 +75,7 @@ canvas { width: 100%; height: 100%; display: block; }
 <div id="layout">
   <nav id="tree"></nav>
   <div id="canvas-wrap"><canvas id="c"></canvas><div id="tooltip"></div></div>
+  <div id="pyramidView" style="display:none"></div>
   <aside id="side"><h2>Selected</h2><div id="detail" style="color:#8CA6B9">Click a skill.</div></aside>
 </div>
 <script>
@@ -410,19 +425,53 @@ async function main() {
   }
   fit();
 
+  function renderPyramid() {
+    const el = document.getElementById("pyramidView");
+    const fams = new Map();
+    for (const e of typed) {
+      if (e.kind !== "specializes") continue;
+      if (!fams.has(e.target)) fams.set(e.target, []);
+      if (!fams.get(e.target).includes(e.source)) fams.get(e.target).push(e.source);
+    }
+    const domChips = ordered.map(d => `<span class="chip dom">${d.name}</span>`).join("");
+    const catChips = [];
+    for (const d of ordered) for (const c of d.cats) {
+      catChips.push(`<span class="chip cat">${c} <b>${(actives[c] || []).length}</b></span>`);
+    }
+    const famCards = [...fams.keys()].sort().map(p =>
+      `<div class="fam-card"><div class="parent">${p}</div><div class="kids">${fams.get(p).sort().join(", ")}</div></div>`
+    ).join("");
+    el.innerHTML =
+      `<div class="pyr-root">skill-foundry</div>` +
+      `<div class="pyr-row">${domChips}</div>` +
+      `<div class="pyr-row small">${catChips.join("")}</div>` +
+      `<h3 class="pyr-h">SkillPyramid — abstract parent → specializations</h3>` +
+      `<div class="pyr-fams">${famCards}</div>` +
+      `<p class="pyr-note">The relation graph is mostly flat; the SkillPyramid pattern applies to these 6 families. Every skill is in the Domains view.</p>`;
+  }
+
   function setView(v) {
     view = v;
-    const L = view === "structured" ? structuredLayout : (view === "pyramid" ? pyramidLayout : domainLayout);
-    nodes = L.nodes; boxes = L.boxes; bands = L.bands;
-    nodeById = Object.fromEntries(L.nodes.map(n => [n.id, n]));
-    bounds = L;
+    const isPyramid = view === "pyramid";
+    document.getElementById("canvas-wrap").style.display = isPyramid ? "none" : "block";
+    document.getElementById("pyramidView").style.display = isPyramid ? "block" : "none";
     selected = null;
+    if (isPyramid) {
+      renderPyramid();
+    } else {
+      const L = view === "structured" ? structuredLayout : domainLayout;
+      nodes = L.nodes; boxes = L.boxes; bands = L.bands;
+      nodeById = Object.fromEntries(L.nodes.map(n => [n.id, n]));
+      bounds = L;
+      fit();
+    }
     document.getElementById("viewToggle").textContent = view + " ▾";
+    const catCount = ordered.reduce((a, d) => a + d.cats.length, 0);
+    const liveCount = RAW.nodes.filter(n => n.maturity !== "deprecated").length;
     document.getElementById("stats").textContent =
-      view === "structured" ? "Structured · " + L.nodes.length + " skills · " + L.families + " families" :
-      view === "pyramid" ? L.label :
+      view === "structured" ? "Structured · " + nodes.length + " skills · " + structuredLayout.families + " families" :
+      view === "pyramid" ? "Pyramid · " + ordered.length + " domains → " + catCount + " categories → " + liveCount + " skills · " + parentIds.size + " families" :
       domainStats;
-    fit();
   }
   document.getElementById("viewToggle").addEventListener("click", () =>
     setView(view === "domains" ? "structured" : view === "structured" ? "pyramid" : "domains"));
