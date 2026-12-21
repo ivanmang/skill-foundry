@@ -120,9 +120,9 @@ async function main() {
   const otherCats = CATS.filter(c => !claimed.has(c));
   if (otherCats.length) ordered.push({ name: "Other", cats: otherCats });
 
-  document.getElementById("stats").textContent =
-    entries.length + " workflows · " + parentIds.size + " families · " + RAW.stats.nodes +
+  const domainStats = entries.length + " workflows · " + parentIds.size + " families · " + RAW.stats.nodes +
     " skills · " + typed.length + " edges · " + ordered.length + " domains";
+  document.getElementById("stats").textContent = domainStats;
 
   const row = (id, cls) => {
     const r = document.createElement("div");
@@ -216,96 +216,39 @@ async function main() {
 
   // pyramid layout: layered hierarchy (apex parents -> specialize/depends leaves)
   const buildPyramid = () => {
-    const parentOf = new Map(), childOf = new Map(), inHier = new Set(), seen = new Set();
+    // Specialize families only — one small tree per abstract parent, laid out
+    // side by side. depends_on pipelines and unattached skills stay in the
+    // Domains view; putting them here is what made the first pyramid illegible.
+    const kidsOf = new Map(), isChild = new Set();
     for (const e of typed) {
-      let p, c;
-      if (e.kind === "specializes") { p = e.target; c = e.source; }      // child specializes parent
-      else if (e.kind === "depends_on") { p = e.target; c = e.source; }  // dependent waits on prerequisite
-      else continue;
+      if (e.kind !== "specializes") continue;
+      const p = e.target, c = e.source;
       if (!byId[p] || !byId[c] || p === c) continue;
-      const k = p + "|" + c;
-      if (seen.has(k)) continue;
-      seen.add(k);
-      inHier.add(p); inHier.add(c);
-      if (!parentOf.has(c)) parentOf.set(c, new Set());
-      parentOf.get(c).add(p);
-      if (!childOf.has(p)) childOf.set(p, new Set());
-      childOf.get(p).add(c);
+      if (!kidsOf.has(p)) kidsOf.set(p, []);
+      if (!kidsOf.get(p).includes(c)) kidsOf.get(p).push(c);
+      isChild.add(c);
     }
+    const roots = [...kidsOf.keys()].filter(p => !isChild.has(p)).sort((a, b) => a.localeCompare(b));
 
-    // longest-path layering via Kahn's topological order
-    const layer = new Map();
-    const indeg = new Map();
-    for (const n of inHier) indeg.set(n, 0);
-    for (const [c, ps] of parentOf) indeg.set(c, ps.size);
-    const order = [];
-    const queue = [];
-    for (const [n, d] of indeg) if (d === 0) queue.push(n);
-    for (let i = 0; i < queue.length; i++) {
-      const n = queue[i];
-      order.push(n);
-      for (const c of (childOf.get(n) || [])) {
-        indeg.set(c, (indeg.get(c) || 0) - 1);
-        if (indeg.get(c) === 0) queue.push(c);
-      }
-    }
-    for (const n of order) {
-      let l = 0;
-      for (const p of (parentOf.get(n) || [])) l = Math.max(l, (layer.get(p) || 0) + 1);
-      layer.set(n, l);
-    }
-    let maxLayer = 0;
-    for (const n of inHier) {
-      if (!layer.has(n)) layer.set(n, 0);
-      maxLayer = Math.max(maxLayer, layer.get(n));
-    }
-    const byLayer = new Map();
-    for (const [n, l] of layer) { if (!byLayer.has(l)) byLayer.set(l, []); byLayer.get(l).push(n); }
-
-    const NODE_GAP_X = 190, LAYER_GAP_Y = 160;
     const pos = new Map();
-    const leafSlot = new Map();
-    for (let L = maxLayer; L >= 0; L--) {
-      leafSlot.set(L, 0);
-      const members = (byLayer.get(L) || []).slice().sort((a, b) =>
-        (byId[a].category + a).localeCompare(byId[b].category + b));
-      for (const n of members) {
-        const ch = childOf.get(n);
-        let x;
-        if (ch && ch.size) {
-          let s = 0, cnt = 0;
-          for (const k of ch) { const q = pos.get(k); if (q) { s += q.x; cnt++; } }
-          x = cnt ? s / cnt : 0;
-        } else {
-          x = leafSlot.get(L) * NODE_GAP_X;
-          leafSlot.set(L, leafSlot.get(L) + 1);
-        }
-        pos.set(n, { x, y: L * LAYER_GAP_Y });
-      }
+    const Y_PARENT = 0, Y_CHILD = 190, CHILD_GAP = 210, FAM_GAP = 300;
+    let cursor = 0;
+    for (const r of roots) {
+      const ch = kidsOf.get(r).slice().sort((a, b) => a.localeCompare(b));
+      const width = Math.max(0, ch.length - 1) * CHILD_GAP;
+      pos.set(r, { x: cursor + width / 2, y: Y_PARENT });
+      ch.forEach((c, i) => pos.set(c, { x: cursor + i * CHILD_GAP, y: Y_CHILD }));
+      cursor += width + (ch.length ? CHILD_GAP : 0) + FAM_GAP;
     }
 
-    const live = RAW.nodes.filter(n => n.maturity !== "deprecated");
-    const isolated = live.filter(n => !inHier.has(n.id));
-    const isoByCat = new Map();
-    for (const n of isolated) { if (!isoByCat.has(n.category)) isoByCat.set(n.category, []); isoByCat.get(n.category).push(n); }
-    const ISO_Y = (maxLayer + 1) * LAYER_GAP_Y + 140;
-    const ISO_GAP_X = 170, ISO_GAP_Y = 42, ISO_COLS = 9;
-    let ix = 0, iy = 0;
-    for (const cat of [...isoByCat.keys()].sort()) {
-      for (const n of isoByCat.get(cat).sort((a, b) => a.id.localeCompare(b.id))) {
-        pos.set(n.id, { x: ix * ISO_GAP_X, y: ISO_Y + iy * ISO_GAP_Y });
-        if (++ix >= ISO_COLS) { ix = 0; iy++; }
-      }
-    }
-
-    const nodes = live.filter(n => pos.has(n.id)).map(n => Object.assign({}, n, pos.get(n.id)));
+    const nodes = RAW.nodes.filter(n => pos.has(n.id)).map(n => Object.assign({}, n, pos.get(n.id)));
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const n of nodes) {
       minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x);
       minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y);
     }
     if (!nodes.length) { minX = minY = 0; maxX = maxY = 10; }
-    return { nodes, boxes: [], bands: [], minX, minY, maxX, maxY };
+    return { nodes, boxes: [], bands: [], minX, minY, maxX, maxY, families: roots.length };
   };
 
   const domainLayout = buildDomains();
@@ -349,6 +292,9 @@ async function main() {
     bounds = L;
     selected = null;
     document.getElementById("viewToggle").textContent = view + " ▾";
+    document.getElementById("stats").textContent = view === "pyramid"
+      ? "Pyramid · " + L.families + " families · " + L.nodes.length + " skills"
+      : domainStats;
     fit();
   }
   document.getElementById("viewToggle").addEventListener("click", () =>
@@ -404,14 +350,15 @@ async function main() {
     for (const n of nodes) {
       const match = !search || n.id.toLowerCase().includes(search);
       const isSel = selected && selected.id === n.id;
+      const prominent = view === "pyramid" || anchorIds.has(n.id);
       ctx.globalAlpha = match ? 1 : 0.1;
-      ctx.fillStyle = anchorIds.has(n.id) ? "#2dd4bf" : "#4a6a80";
+      ctx.fillStyle = parentIds.has(n.id) ? "#c4b5fd" : (n.entry ? "#2dd4bf" : "#4a6a80");
       ctx.beginPath();
-      ctx.arc(n.x, n.y, isSel ? 8 : (anchorIds.has(n.id) ? 6 : 3.5), 0, Math.PI * 2);
+      ctx.arc(n.x, n.y, isSel ? 8 : (prominent ? 6 : 3.5), 0, Math.PI * 2);
       ctx.fill();
-      if (anchorIds.has(n.id) || isSel || (search && match)) {
+      if (prominent || isSel || (search && match)) {
         ctx.fillStyle = "#E7EFF5";
-        ctx.font = anchorIds.has(n.id) ? "bold 11px system-ui" : "10px system-ui";
+        ctx.font = (parentIds.has(n.id) || n.entry) ? "bold 11px system-ui" : "10px system-ui";
         ctx.fillText(n.id, n.x + 10, n.y + 3);
       }
     }
