@@ -30,8 +30,8 @@ header a { color: var(--teal); text-decoration: none; font-size: 13px; }
 #tree .child { color: var(--muted); cursor: pointer; padding: 0 0 0 20px; font-size: 11px; }
 #tree .entry:hover, #tree .child:hover { color: #fff; }
 #tree .domain { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 8px 0 2px; border-bottom: 1px solid var(--line); margin: 8px 0 4px; }
-#fit { background: #0b1a2a; border: 1px solid var(--line); color: var(--ink); padding: 5px 10px; border-radius: 5px; font-size: 12px; cursor: pointer; }
-#fit:hover { border-color: var(--teal); }
+#fit, #viewToggle { background: #0b1a2a; border: 1px solid var(--line); color: var(--ink); padding: 5px 10px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+#fit:hover, #viewToggle:hover { border-color: var(--teal); }
 #canvas-wrap { flex: 1; position: relative; overflow: hidden; cursor: grab; }
 canvas { width: 100%; height: 100%; display: block; }
 #side { width: 260px; border-left: 1px solid var(--line); background: var(--navy); padding: 12px; overflow: auto; font-size: 12px; }
@@ -50,6 +50,7 @@ canvas { width: 100%; height: 100%; display: block; }
   <span id="stats" style="font-size:12px;color:#8CA6B9"></span>
   <input id="search" placeholder="filter…" />
   <button id="fit" title="fit the whole graph in view">fit</button>
+  <button id="viewToggle" title="toggle domains / pyramid layout">domains ▾</button>
   <div class="legend">
     <span><i class="sw" style="background:#2dd4bf"></i>entry</span>
     <span><i class="sw" style="background:#67e8f9"></i>composes</span>
@@ -162,52 +163,158 @@ async function main() {
 
   // canvas layout: a header band per domain, then its category boxes in
   // rows of COLS — per-row height = tallest box in the row.
-  const BOX_W = 260, BOX_H = 420, GAP = 30, COLS = 4, BAND_H = 36, DOM_GAP = 56;
-  const placed = new Set();
-  const nodes = [];
-  const boxes = [];
-  const bands = [];
-  const boxSpec = cat => {
-    const members = byCat[cat] || [];
-    const extra = (actives[cat] || []).filter(n => !anchorIds.has(n.id));
-    const total = new Set([...members.map(m => m.id), ...extra.map(n => n.id)]).size;
-    return { cat, members, extra, h: Math.max(BOX_H, 50 + Math.ceil(total / 2) * 28) };
-  };
-  const placeCategory = (spec, bx, by) => {
-    let ei = 0, boxNodes = 0;
-    const slot = n => {
-      const x = bx + 30 + (ei % 2) * 120;
-      const y = by + 50 + Math.floor(ei / 2) * 28;
-      nodes.push(Object.assign({}, n, { x, y }));
-      placed.add(n.id); ei++; boxNodes++;
-      return { x, y };
+  const buildDomains = () => {
+    const BOX_W = 260, BOX_H = 420, GAP = 30, COLS = 4, BAND_H = 36, DOM_GAP = 56;
+    const placed = new Set();
+    const nodes = [], boxes = [], bands = [];
+    const boxSpec = cat => {
+      const members = byCat[cat] || [];
+      const extra = (actives[cat] || []).filter(n => !anchorIds.has(n.id));
+      const total = new Set([...members.map(m => m.id), ...extra.map(n => n.id)]).size;
+      return { cat, members, extra, h: Math.max(BOX_H, 50 + Math.ceil(total / 2) * 28) };
     };
-    spec.members.forEach(e => {
-      const pp = slot(e);
-      kids(e.id).forEach((c, ci) => {
-        if (placed.has(c.node.id)) return;
-        nodes.push(Object.assign({}, c.node, { x: pp.x + 16, y: pp.y + 18 + ci * 16 }));
-        placed.add(c.node.id); boxNodes++;
+    const placeCategory = (spec, bx, by) => {
+      let ei = 0, boxNodes = 0;
+      const slot = n => {
+        const x = bx + 30 + (ei % 2) * 120;
+        const y = by + 50 + Math.floor(ei / 2) * 28;
+        nodes.push(Object.assign({}, n, { x, y }));
+        placed.add(n.id); ei++; boxNodes++;
+        return { x, y };
+      };
+      spec.members.forEach(e => {
+        const pp = slot(e);
+        kids(e.id).forEach((c, ci) => {
+          if (placed.has(c.node.id)) return;
+          nodes.push(Object.assign({}, c.node, { x: pp.x + 16, y: pp.y + 18 + ci * 16 }));
+          placed.add(c.node.id); boxNodes++;
+        });
       });
+      spec.extra.forEach(n => { if (!placed.has(n.id)) slot(n); });
+      boxes.push({ cat: spec.cat, x: bx, y: by, w: BOX_W, h: spec.h, n: boxNodes });
+    };
+    let y0 = 40;
+    ordered.forEach(dom => {
+      const specs = dom.cats.map(boxSpec);
+      const bandW = Math.min(specs.length, COLS) * BOX_W + (Math.min(specs.length, COLS) - 1) * GAP;
+      bands.push({ x: 40, y: y0, w: bandW, h: BAND_H, name: dom.name });
+      let yy = y0 + BAND_H + 12;
+      for (let r = 0; r < specs.length; r += COLS) {
+        const rowSpecs = specs.slice(r, r + COLS);
+        rowSpecs.forEach((s, i) => placeCategory(s, 40 + i * (BOX_W + GAP), yy));
+        yy += Math.max(...rowSpecs.map(s => s.h)) + GAP;
+      }
+      y0 = yy + DOM_GAP - GAP;
     });
-    spec.extra.forEach(n => { if (!placed.has(n.id)) slot(n); });
-    boxes.push({ cat: spec.cat, x: bx, y: by, w: BOX_W, h: spec.h, n: boxNodes });
-  };
-  let y0 = 40;
-  ordered.forEach(dom => {
-    const specs = dom.cats.map(boxSpec);
-    const bandW = Math.min(specs.length, COLS) * BOX_W + (Math.min(specs.length, COLS) - 1) * GAP;
-    bands.push({ x: 40, y: y0, w: bandW, h: BAND_H, name: dom.name });
-    let yy = y0 + BAND_H + 12;
-    for (let r = 0; r < specs.length; r += COLS) {
-      const rowSpecs = specs.slice(r, r + COLS);
-      rowSpecs.forEach((s, i) => placeCategory(s, 40 + i * (BOX_W + GAP), yy));
-      yy += Math.max(...rowSpecs.map(s => s.h)) + GAP;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const b of boxes) {
+      minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
+      maxX = Math.max(maxX, b.x + b.w); maxY = Math.max(maxY, b.y + b.h);
     }
-    y0 = yy + DOM_GAP - GAP;
-  });
+    return { nodes, boxes, bands, minX, minY, maxX, maxY };
+  };
 
-  const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
+  // pyramid layout: layered hierarchy (apex parents -> specialize/depends leaves)
+  const buildPyramid = () => {
+    const parentOf = new Map(), childOf = new Map(), inHier = new Set(), seen = new Set();
+    for (const e of typed) {
+      let p, c;
+      if (e.kind === "specializes") { p = e.target; c = e.source; }      // child specializes parent
+      else if (e.kind === "depends_on") { p = e.target; c = e.source; }  // dependent waits on prerequisite
+      else continue;
+      if (!byId[p] || !byId[c] || p === c) continue;
+      const k = p + "|" + c;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      inHier.add(p); inHier.add(c);
+      if (!parentOf.has(c)) parentOf.set(c, new Set());
+      parentOf.get(c).add(p);
+      if (!childOf.has(p)) childOf.set(p, new Set());
+      childOf.get(p).add(c);
+    }
+
+    // longest-path layering via Kahn's topological order
+    const layer = new Map();
+    const indeg = new Map();
+    for (const n of inHier) indeg.set(n, 0);
+    for (const [c, ps] of parentOf) indeg.set(c, ps.size);
+    const order = [];
+    const queue = [];
+    for (const [n, d] of indeg) if (d === 0) queue.push(n);
+    for (let i = 0; i < queue.length; i++) {
+      const n = queue[i];
+      order.push(n);
+      for (const c of (childOf.get(n) || [])) {
+        indeg.set(c, (indeg.get(c) || 0) - 1);
+        if (indeg.get(c) === 0) queue.push(c);
+      }
+    }
+    for (const n of order) {
+      let l = 0;
+      for (const p of (parentOf.get(n) || [])) l = Math.max(l, (layer.get(p) || 0) + 1);
+      layer.set(n, l);
+    }
+    let maxLayer = 0;
+    for (const n of inHier) {
+      if (!layer.has(n)) layer.set(n, 0);
+      maxLayer = Math.max(maxLayer, layer.get(n));
+    }
+    const byLayer = new Map();
+    for (const [n, l] of layer) { if (!byLayer.has(l)) byLayer.set(l, []); byLayer.get(l).push(n); }
+
+    const NODE_GAP_X = 190, LAYER_GAP_Y = 160;
+    const pos = new Map();
+    const leafSlot = new Map();
+    for (let L = maxLayer; L >= 0; L--) {
+      leafSlot.set(L, 0);
+      const members = (byLayer.get(L) || []).slice().sort((a, b) =>
+        (byId[a].category + a).localeCompare(byId[b].category + b));
+      for (const n of members) {
+        const ch = childOf.get(n);
+        let x;
+        if (ch && ch.size) {
+          let s = 0, cnt = 0;
+          for (const k of ch) { const q = pos.get(k); if (q) { s += q.x; cnt++; } }
+          x = cnt ? s / cnt : 0;
+        } else {
+          x = leafSlot.get(L) * NODE_GAP_X;
+          leafSlot.set(L, leafSlot.get(L) + 1);
+        }
+        pos.set(n, { x, y: L * LAYER_GAP_Y });
+      }
+    }
+
+    const live = RAW.nodes.filter(n => n.maturity !== "deprecated");
+    const isolated = live.filter(n => !inHier.has(n.id));
+    const isoByCat = new Map();
+    for (const n of isolated) { if (!isoByCat.has(n.category)) isoByCat.set(n.category, []); isoByCat.get(n.category).push(n); }
+    const ISO_Y = (maxLayer + 1) * LAYER_GAP_Y + 140;
+    const ISO_GAP_X = 170, ISO_GAP_Y = 42, ISO_COLS = 9;
+    let ix = 0, iy = 0;
+    for (const cat of [...isoByCat.keys()].sort()) {
+      for (const n of isoByCat.get(cat).sort((a, b) => a.id.localeCompare(b.id))) {
+        pos.set(n.id, { x: ix * ISO_GAP_X, y: ISO_Y + iy * ISO_GAP_Y });
+        if (++ix >= ISO_COLS) { ix = 0; iy++; }
+      }
+    }
+
+    const nodes = live.filter(n => pos.has(n.id)).map(n => Object.assign({}, n, pos.get(n.id)));
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const n of nodes) {
+      minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x);
+      minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y);
+    }
+    if (!nodes.length) { minX = minY = 0; maxX = maxY = 10; }
+    return { nodes, boxes: [], bands: [], minX, minY, maxX, maxY };
+  };
+
+  const domainLayout = buildDomains();
+  const pyramidLayout = buildPyramid();
+  let view = "domains";
+  let nodes = domainLayout.nodes;
+  let boxes = domainLayout.boxes, bands = domainLayout.bands;
+  let bounds = { minX: domainLayout.minX, minY: domainLayout.minY, maxX: domainLayout.maxX, maxY: domainLayout.maxY };
+  let nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
   const wrap = document.getElementById("canvas-wrap");
   const canvas = document.getElementById("c");
   const ctx = canvas.getContext("2d");
@@ -225,15 +332,27 @@ async function main() {
 
   // fit the whole layout in view (also the initial view)
   function fit() {
-    if (!boxes.length) return;
     const m = 30;
-    const minX = Math.min(...boxes.map(b => b.x)), maxX = Math.max(...boxes.map(b => b.x + b.w));
-    const minY = Math.min(...boxes.map(b => b.y)), maxY = Math.max(...boxes.map(b => b.y + b.h));
-    scale = Math.min(1.5, Math.min((W - 2 * m) / (maxX - minX), (H - 2 * m) / (maxY - minY)));
-    ox = (W - (maxX - minX) * scale) / 2 - minX * scale;
-    oy = (H - (maxY - minY) * scale) / 2 - minY * scale;
+    const w = bounds.maxX - bounds.minX, h = bounds.maxY - bounds.minY;
+    if (!(w > 0 && h > 0)) return;
+    scale = Math.min(1.6, Math.min((W - 2 * m) / w, (H - 2 * m) / h));
+    ox = (W - w * scale) / 2 - bounds.minX * scale;
+    oy = (H - h * scale) / 2 - bounds.minY * scale;
   }
   fit();
+
+  function setView(v) {
+    view = v === "pyramid" ? "pyramid" : "domains";
+    const L = view === "pyramid" ? pyramidLayout : domainLayout;
+    nodes = L.nodes; boxes = L.boxes; bands = L.bands;
+    nodeById = Object.fromEntries(L.nodes.map(n => [n.id, n]));
+    bounds = L;
+    selected = null;
+    document.getElementById("viewToggle").textContent = view + " ▾";
+    fit();
+  }
+  document.getElementById("viewToggle").addEventListener("click", () =>
+    setView(view === "domains" ? "pyramid" : "domains"));
 
   function select(id) {
     const n = byId[id];
