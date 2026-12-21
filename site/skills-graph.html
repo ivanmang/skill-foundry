@@ -50,7 +50,7 @@ canvas { width: 100%; height: 100%; display: block; }
   <span id="stats" style="font-size:12px;color:#8CA6B9"></span>
   <input id="search" placeholder="filter…" />
   <button id="fit" title="fit the whole graph in view">fit</button>
-  <button id="viewToggle" title="toggle domains / pyramid layout">domains ▾</button>
+  <button id="viewToggle" title="toggle domains / structured layout">domains ▾</button>
   <div class="legend">
     <span><i class="sw" style="background:#2dd4bf"></i>entry</span>
     <span><i class="sw" style="background:#67e8f9"></i>composes</span>
@@ -215,44 +215,119 @@ async function main() {
   };
 
   // pyramid layout: layered hierarchy (apex parents -> specialize/depends leaves)
-  const buildPyramid = () => {
-    // Specialize families only — one small tree per abstract parent, laid out
-    // side by side. depends_on pipelines and unattached skills stay in the
-    // Domains view; putting them here is what made the first pyramid illegible.
-    const kidsOf = new Map(), isChild = new Set();
+  const buildStructured = () => {
+    const live = RAW.nodes.filter(n => n.maturity !== "deprecated");
+    const pos = new Map();
+    const boxes = [];
+    const bandYs = [];
+
+    // --- classify nodes ---
+    const famChildrenOf = new Map(), famNodes = new Set();
     for (const e of typed) {
       if (e.kind !== "specializes") continue;
       const p = e.target, c = e.source;
       if (!byId[p] || !byId[c] || p === c) continue;
-      if (!kidsOf.has(p)) kidsOf.set(p, []);
-      if (!kidsOf.get(p).includes(c)) kidsOf.get(p).push(c);
-      isChild.add(c);
+      if (!famChildrenOf.has(p)) famChildrenOf.set(p, []);
+      if (!famChildrenOf.get(p).includes(c)) famChildrenOf.get(p).push(c);
+      famNodes.add(p); famNodes.add(c);
     }
-    const roots = [...kidsOf.keys()].filter(p => !isChild.has(p)).sort((a, b) => a.localeCompare(b));
+    const pipeNext = new Map(), pipeNodes = new Set();
+    for (const e of typed) {
+      if (e.kind !== "depends_on") continue;
+      const prereq = e.target, dep = e.source;
+      if (!byId[prereq] || !byId[dep]) continue;
+      if (famNodes.has(prereq) || famNodes.has(dep)) continue;
+      if (!pipeNext.has(prereq)) pipeNext.set(prereq, []);
+      if (!pipeNext.get(prereq).includes(dep)) pipeNext.get(prereq).push(dep);
+      pipeNodes.add(prereq); pipeNodes.add(dep);
+    }
+    const rest = live.filter(n => !famNodes.has(n.id) && !pipeNodes.has(n.id));
 
-    const pos = new Map();
-    const Y_PARENT = 0, Y_CHILD = 190, CHILD_GAP = 210, FAM_GAP = 300;
-    let cursor = 0;
-    for (const r of roots) {
-      const ch = kidsOf.get(r).slice().sort((a, b) => a.localeCompare(b));
-      const width = Math.max(0, ch.length - 1) * CHILD_GAP;
-      pos.set(r, { x: cursor + width / 2, y: Y_PARENT });
-      ch.forEach((c, i) => pos.set(c, { x: cursor + i * CHILD_GAP, y: Y_CHILD }));
-      cursor += width + (ch.length ? CHILD_GAP : 0) + FAM_GAP;
-    }
+    const BAND_H = 34, PAD = 60, CHILD_GAP = 205, LEVEL_GAP = 175, FAM_GAP = 300;
+    let maxX = 0, y = 0;
 
-    const nodes = RAW.nodes.filter(n => pos.has(n.id)).map(n => Object.assign({}, n, pos.get(n.id)));
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const n of nodes) {
-      minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x);
-      minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y);
+    // --- band 1: families (apex parents + specializations) ---
+    bandYs.push(y);
+    let fx = PAD;
+    const famTop = y + BAND_H + 50;
+    for (const p of [...famChildrenOf.keys()].sort()) {
+      const ch = famChildrenOf.get(p).slice().sort();
+      const w = Math.max(0, ch.length - 1) * CHILD_GAP;
+      pos.set(p, { x: fx + w / 2, y: famTop });
+      ch.forEach((c, i) => pos.set(c, { x: fx + i * CHILD_GAP, y: famTop + LEVEL_GAP }));
+      fx += w + CHILD_GAP + FAM_GAP;
     }
-    if (!nodes.length) { minX = minY = 0; maxX = maxY = 10; }
-    return { nodes, boxes: [], bands: [], minX, minY, maxX, maxY, families: roots.length };
+    maxX = Math.max(maxX, fx);
+    y = famTop + LEVEL_GAP + PAD;
+
+    // --- band 2: pipelines (depends_on chains, left -> right rows) ---
+    bandYs.push(y);
+    const pipeRoots = [...pipeNodes].filter(n => ![...pipeNext.values()].flat().includes(n)).sort();
+    const visited = new Set();
+    let py = y + BAND_H + 40;
+    const PIP_GAP = 180, PIP_ROW = 64;
+    for (const r of pipeRoots) {
+      if (visited.has(r)) continue;
+      const chain = [];
+      const q = [r];
+      while (q.length) {
+        const n = q.shift();
+        if (visited.has(n)) continue;
+        visited.add(n); chain.push(n);
+        for (const d of (pipeNext.get(n) || [])) q.push(d);
+      }
+      chain.forEach((n, i) => pos.set(n, { x: PAD + i * PIP_GAP, y: py }));
+      maxX = Math.max(maxX, PAD + chain.length * PIP_GAP);
+      py += PIP_ROW;
+    }
+    for (const n of [...pipeNodes].sort()) {
+      if (!visited.has(n)) { pos.set(n, { x: PAD, y: py }); py += PIP_ROW; }
+    }
+    y = py + PAD;
+
+    // --- band 3: remaining skills grouped by category ---
+    bandYs.push(y);
+    const byRestCat = new Map();
+    for (const n of rest) { if (!byRestCat.has(n.category)) byRestCat.set(n.category, []); byRestCat.get(n.category).push(n); }
+    const BOX_W = 300, BOX_H = 120, GAP = 26, COLS = 4;
+    let sy = y + BAND_H + 24;
+    const cats = [...byRestCat.keys()].sort();
+    for (let i = 0; i < cats.length; i += COLS) {
+      const rowCats = cats.slice(i, i + COLS);
+      let rowH = 0;
+      const placed = [];
+      rowCats.forEach((cat, ci) => {
+        const members = byRestCat[cat].sort((a, b) => a.id.localeCompare(b.id));
+        const bx = PAD + ci * (BOX_W + GAP);
+        const by = sy;
+        const bh = Math.max(BOX_H, 30 + Math.ceil(members.length / 3) * 22 + 12);
+        rowH = Math.max(rowH, bh);
+        placed.push({ bx, by, bh, cat, members });
+      });
+      for (const p of placed) {
+        p.members.forEach((n, mi) => {
+          pos.set(n.id, { x: p.bx + 24 + (mi % 3) * 88, y: p.by + 30 + Math.floor(mi / 3) * 22 });
+        });
+        boxes.push({ cat: p.cat, x: p.bx, y: p.by, w: BOX_W, h: p.bh, n: p.members.length });
+      }
+      sy += rowH + GAP;
+    }
+    maxX = Math.max(maxX, PAD + Math.min(cats.length, COLS) * (BOX_W + GAP));
+    y = sy + PAD;
+
+    const nodes = live.filter(n => pos.has(n.id)).map(n => Object.assign({}, n, pos.get(n.id)));
+    const bands = bandYs.map((by, i) => ({
+      x: 0, y: by, w: maxX + PAD, h: BAND_H,
+      name: ["SkillPyramid — abstract parents + specializations",
+             "Workflow pipelines (depends_on)",
+             "Skills by category"][i],
+    }));
+    if (!nodes.length) { return { nodes, boxes: [], bands: [], minX: 0, minY: 0, maxX: 10, maxY: 10, families: 0 }; }
+    return { nodes, boxes, bands, minX: 0, minY: 0, maxX: maxX + PAD, maxY: y, families: famChildrenOf.size };
   };
 
   const domainLayout = buildDomains();
-  const pyramidLayout = buildPyramid();
+  const structuredLayout = buildStructured();
   let view = "domains";
   let nodes = domainLayout.nodes;
   let boxes = domainLayout.boxes, bands = domainLayout.bands;
@@ -285,20 +360,20 @@ async function main() {
   fit();
 
   function setView(v) {
-    view = v === "pyramid" ? "pyramid" : "domains";
-    const L = view === "pyramid" ? pyramidLayout : domainLayout;
+    view = v === "structured" ? "structured" : "domains";
+    const L = view === "structured" ? structuredLayout : domainLayout;
     nodes = L.nodes; boxes = L.boxes; bands = L.bands;
     nodeById = Object.fromEntries(L.nodes.map(n => [n.id, n]));
     bounds = L;
     selected = null;
     document.getElementById("viewToggle").textContent = view + " ▾";
-    document.getElementById("stats").textContent = view === "pyramid"
-      ? "Pyramid · " + L.families + " families · " + L.nodes.length + " skills"
+    document.getElementById("stats").textContent = view === "structured"
+      ? "Structured · " + L.nodes.length + " skills · " + L.families + " families"
       : domainStats;
     fit();
   }
   document.getElementById("viewToggle").addEventListener("click", () =>
-    setView(view === "domains" ? "pyramid" : "domains"));
+    setView(view === "domains" ? "structured" : "domains"));
 
   function select(id) {
     const n = byId[id];
@@ -350,7 +425,7 @@ async function main() {
     for (const n of nodes) {
       const match = !search || n.id.toLowerCase().includes(search);
       const isSel = selected && selected.id === n.id;
-      const prominent = view === "pyramid" || anchorIds.has(n.id);
+      const prominent = view === "structured" || anchorIds.has(n.id);
       ctx.globalAlpha = match ? 1 : 0.1;
       ctx.fillStyle = parentIds.has(n.id) ? "#c4b5fd" : (n.entry ? "#2dd4bf" : "#4a6a80");
       ctx.beginPath();
