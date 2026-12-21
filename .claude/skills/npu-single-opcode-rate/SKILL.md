@@ -16,6 +16,8 @@ category: perf-analysis
 origin: native
 maturity: deprecated
 owner: skill-foundry
+relations:
+  similar_to: [single-opcode-rate]
 ---
 
 # Single-opcode rate (uarch measurement)

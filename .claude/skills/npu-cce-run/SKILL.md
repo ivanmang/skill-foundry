@@ -16,6 +16,8 @@ category: ascendc-dev
 origin: native
 maturity: deprecated
 owner: skill-foundry
+relations:
+  similar_to: [cce-run]
 ---
 
 # Run a CCE body on Ascend

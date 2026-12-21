@@ -15,6 +15,8 @@ category: perf-analysis
 origin: native
 maturity: deprecated
 owner: skill-foundry
+relations:
+  similar_to: [stage-model]
 ---
 
 # Stage model (theoretical model)
