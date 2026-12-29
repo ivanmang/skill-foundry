@@ -65,6 +65,31 @@ class MetricsTest(unittest.TestCase):
         self.assertIsNone(s["judge_agreement_pct"])
         self.assertEqual(s["uncalibrated"], 1)
 
+    def test_skill_health_counts_noise_captures(self):
+        self._write(
+            [
+                {
+                    "ts": "2026-12-29T10:00:00+0800",
+                    "event": "capture",
+                    "event_id": "a",
+                    "id": "LRN-1",
+                    "skill": "foo",
+                    "status": "pending",
+                },
+                {
+                    "ts": "2026-12-29T10:00:01+0800",
+                    "event": "capture",
+                    "event_id": "b",
+                    "id": "LRN-2",
+                    "skill": "foo",
+                    "status": "rejected",
+                },
+            ]
+        )
+        day = metrics.skill_health()["trend"]["by_day"]["2026-12-29"]
+        self.assertEqual(day["captures"], 2)
+        self.assertEqual(day["captures_noise"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

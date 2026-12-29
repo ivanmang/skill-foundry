@@ -323,6 +323,8 @@ def skill_health() -> dict[str, Any]:
             d["interventions"] = d.get("interventions", 0) + 1
         elif ev == "capture":
             d["captures"] = d.get("captures", 0) + 1
+            if str(e.get("status") or "") == "rejected":
+                d["captures_noise"] = d.get("captures_noise", 0) + 1
         elif ev in ("promote", "promote_skill"):
             d["promotes"] = d.get("promotes", 0) + 1
     missing = [q for q, s in searches.items() if s["zero_hit"] > 0]
