@@ -8,7 +8,7 @@ _Auto-generated from `skill_foundry/verbs.py` — edit that file, then run `./ha
 |---|---|---|
 | `capture-skill` | Draft a NEW skill into hub/inbox/ | [--description, --body, --dry-run] |
 | `promote-skill` | Publish a draft into .claude/skills/ | [--propose \| --apply \| --pr] |
-| `teach` | Log a correction (a lesson) | ["wrong -> correct -> action" \| wizard \| --edit] |
+| `teach` | Log a correction (a lesson) | ["wrong -> correct -> action" \| wizard \| --edit \| --noise] |
 | `learn` | Log + promote in one step | ["wrong -> correct -> action" \| --apply (default) \| --propose \| --pr] |
 | `capture-session` | Draft learnings from a pi session | [--session X.jsonl \| --apply] |
 | `promote` | Publish learnings into skills | [--propose \| --apply \| --pr] |

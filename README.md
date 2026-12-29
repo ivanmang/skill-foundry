@@ -337,6 +337,7 @@ PR that a human merges after CI is green.
 ./harness teach "symptom -> what it should do -> where to add"   # shorthand
 ./harness teach                                                 # or wizard
 ./harness teach --edit                                          # or $EDITOR
+./harness teach --noise "one-off tweak -> … -> …"               # noise → rejected, never promoted
 # (the agent also auto-captures when you correct it — no command needed)
 
 # 2. propose a minimal diff (optional review, no write)
