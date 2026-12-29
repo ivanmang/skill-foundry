@@ -21,6 +21,13 @@ textarea { flex:1; resize:none; border:0; outline:0; background:var(--bg); color
 #output { height:26vh; border-top:1px solid var(--line); overflow:auto; padding:10px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; white-space:pre-wrap; background:var(--navy); }
 .err { color:var(--err); } .warn { color:var(--warn); } .ok { color:var(--teal); }
 .dim { color:var(--muted); }
+#helpModal h3 { font-size:13px; margin:14px 0 6px; color:var(--teal); }
+#helpModal code { color:var(--teal); font-family:ui-monospace,Menlo,Consolas,monospace; }
+#helpModal table th, #helpModal table td { padding:3px 8px; text-align:left; }
+#helpModal th { color:var(--muted); border-bottom:1px solid var(--line); }
+#helpModal ol, #helpModal ul { margin:0 0 14px; padding-left:20px; font-size:12.5px; line-height:1.6; }
+#helpModal li { margin:3px 0; }
+#helpModal p { font-size:12.5px; line-height:1.6; }
 </style>
 </head>
 <body>
@@ -33,6 +40,7 @@ textarea { flex:1; resize:none; border:0; outline:0; background:var(--bg); color
   <button onclick="parseProse()" title="prose → IR">Parse ⇡</button>
   <button onclick="verify()">Verify</button>
   <button onclick="diffBaseline()">Diff vs baseline</button>
+  <button onclick="toggleHelp()">Help</button>
   <span id="status" class="dim">ready</span>
 </header>
 
@@ -47,6 +55,51 @@ textarea { flex:1; resize:none; border:0; outline:0; background:var(--bg); color
   </div>
 </div>
 <div id="output" class="dim">— load a skill to begin —</div>
+
+<div id="helpModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,18,.82);z-index:20;overflow:auto;">
+  <div style="max-width:760px;margin:5vh auto;background:var(--navy);border:1px solid var(--line);border-radius:10px;padding:22px 26px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <h2 style="margin:0;font-size:17px;">How to use the Skills IDE</h2>
+      <button onclick="toggleHelp(false)">✕ Close</button>
+    </div>
+    <p>Two views of the same skill: <b>text</b> (human-readable <code>SKILL.md</code>) and <b>IR</b> (the typed, precise form). The IR is the source of truth; prose is rendered from it.</p>
+
+    <h3>Buttons</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+      <tr><th>Button</th><th>Does</th><th>Direction</th></tr>
+      <tr><td><b>Load</b></td><td>fetch the selected skill into both panes + save a baseline</td><td>—</td></tr>
+      <tr><td><b>Render ⇣</b></td><td>IR (right) → prose (left)</td><td>deterministic</td></tr>
+      <tr><td><b>Parse ⇡</b></td><td>prose (left) → IR (right) + <code>unrecovered</code> flags</td><td>best-effort</td></tr>
+      <tr><td><b>Verify</b></td><td>run V1–V8 checks on the right pane</td><td>—</td></tr>
+      <tr><td><b>Diff vs baseline</b></td><td>three-way diff: current IR vs what you loaded</td><td>—</td></tr>
+    </table>
+
+    <h3>Workflow A — fix a bug in a skill</h3>
+    <ol>
+      <li><b>Load</b> <code>formula-block-scale (ir)</code> → shows <code>completeness: full</code>.</li>
+      <li>Edit the <b>right</b> pane — e.g. add <code>"quantization"</code> to <code>trigger.exclusions</code>.</li>
+      <li><b>Render ⇣</b> → the left pane's <code>## Routing exclusions</code> prose updates.</li>
+      <li><b>Verify</b> → confirms the change is consistent.</li>
+      <li><b>Diff vs baseline</b> → exactly one <code>[SEMANTIC]</code> change, no noise.</li>
+    </ol>
+
+    <h3>Workflow B — read / edit a real skill</h3>
+    <ol>
+      <li><b>Load</b> a <code>(prose)</code> skill, e.g. <code>pto-isa</code>.</li>
+      <li>See <code>completeness: partial</code> + <code>unrecovered</code> fields — prose can't express everything.</li>
+      <li>Edit the <b>left</b> pane → <b>Parse ⇡</b> → right pane updates, or shows <code>UNRECOVERED</code>.</li>
+      <li><b>Verify</b> → surfaces real problems (missing source, dangling refs…).</li>
+    </ol>
+
+    <h3>Output legend</h3>
+    <ul>
+      <li><code>verify: OK</code> — clean.</li>
+      <li><code>[V#] ERROR</code> — hard semantic violation.</li>
+      <li><code>[V#] warning</code> — advisory (e.g. a <code>run</code> step with no fallback).</li>
+      <li><code>UNRECOVERED</code> — prose couldn't carry a field → needs a decision.</li>
+    </ul>
+  </div>
+</div>
 
 <script>
 let baseline = null;
@@ -131,7 +184,13 @@ async function diffBaseline() {
   } catch (e) { out('ERR ' + e.message); }
 }
 
+function toggleHelp(show) {
+  const m = $('helpModal');
+  m.style.display = show === undefined ? (m.style.display === 'none' ? 'block' : 'none') : (show ? 'block' : 'none');
+}
+
 loadSkills();
+toggleHelp(true);
 </script>
 </body>
 </html>
