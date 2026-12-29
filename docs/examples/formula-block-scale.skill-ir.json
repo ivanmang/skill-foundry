@@ -1,0 +1,53 @@
+{
+  "identity": {
+    "name": "formula-block-scale",
+    "title": "block-scale",
+    "category": "tilelang"
+  },
+  "trigger": {
+    "intents": ["block-scale", "write block-scale", "check block-scale"],
+    "task_features": ["whole-tensor-reduce", "single-scale-factor", "divide-by-scale"],
+    "exclusions": ["column-scale", "per-group-scale", "roofline", "cycle-budget"],
+    "match": {
+      "tier_order": ["keyword", "embedding", "judge"],
+      "keyword": { "mode": "normalized" },
+      "embedding": { "model": "text-embedding-3", "threshold": 0.72 },
+      "judge": { "fallback": "lexical" }
+    }
+  },
+  "boundary": {
+    "not_for": ["column-scale", "group-scale-broadcast"]
+  },
+  "contract": {
+    "inputs": ["formula signature", "task description"],
+    "outputs": ["correct formula", "SIMT spelling", "measured rows"],
+    "preconditions": [],
+    "tools": ["read"]
+  },
+  "procedure": [
+    { "step": "match-job", "action": { "kind": "read", "ref": "references/tilelang/formulas/block-scale/formula.md" } },
+    { "step": "write-signature", "action": { "kind": "write", "ref": "scale = max(eps, max|X|); Out = X / scale" } },
+    { "step": "check-simt-spelling", "action": { "kind": "read", "ref": "references/tilelang/formulas/block-scale/simt.md" } },
+    { "step": "measure", "action": { "kind": "read", "ref": "references/tilelang/formulas/block-scale/measure.md" } }
+  ],
+  "knowledge": {
+    "references": [
+      "references/tilelang/formulas/block-scale/analyze.md",
+      "references/tilelang/formulas/block-scale/formula.md",
+      "references/tilelang/formulas/block-scale/measure.md",
+      "references/tilelang/formulas/block-scale/simt.md"
+    ]
+  },
+  "relations": {
+    "similar_to": ["formula-column-scale", "formula-group-scale-broadcast"]
+  },
+  "provenance": {
+    "source": "skills-library (imported, ~/skills-library)",
+    "maturity": "ready",
+    "license": "Apache-2.0",
+    "completeness": "partial",
+    "origin": "library",
+    "owner": "skills-library",
+    "fingerprint": "d427883260af2fc8225f288078c83c8e0c3c029f9157dcea8e68a023d573f211"
+  }
+}
