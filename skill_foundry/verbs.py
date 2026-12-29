@@ -26,7 +26,7 @@ PRODUCT_VERBS: list[tuple[str, str, str]] = [
     (
         "teach",
         "Log a correction (a lesson)",
-        '["wrong -> correct -> action" | wizard | --edit]',
+        '["wrong -> correct -> action" | wizard | --edit | --noise]',
     ),
     (
         "learn",
@@ -105,6 +105,7 @@ Example: ./harness promote-skill code-review --pr
   "wrong -> correct -> action"  one-line shorthand
   (no args)                     interactive wizard
   --edit                        open $EDITOR with a template
+  --noise                       one-off (not reusable) → status: rejected
 
 Example: ./harness teach "vcvt mismatch -> known pattern, annotate -> promote to known-failures"
 """,
