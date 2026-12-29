@@ -272,7 +272,12 @@ def main(argv: list[str] | None = None) -> int:
 
     eid = log_correction.append_entry(args.file, entry)
     entry["id"] = eid
-    metrics.record("capture", id=eid, skill=entry.get("skill"))
+    metrics.record(
+        "capture",
+        id=eid,
+        skill=entry.get("skill"),
+        status=entry.get("status", "pending"),
+    )
     if args.attribution:
         metrics.intervention(args.attribution, skill=entry.get("skill"), lrn=eid)
     if args.json:

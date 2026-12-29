@@ -9,6 +9,7 @@ Usage:
   ./harness learn "symptom -> fix -> where"          # teach + promote --apply (local)
   ./harness learn "symptom -> fix -> where" --pr     # teach + promote --apply + push + PR
   ./harness learn --wrong "…" --correct "…" --action "…" --propose
+  ./harness learn --noise "one-off -> … -> …"         # capture as rejected, skip promote
 """
 
 from __future__ import annotations
@@ -38,6 +39,11 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         choices=metrics.ATTRIBUTIONS,
         help="Why this needed a human (recorded as an intervention event).",
+    )
+    ap.add_argument(
+        "--noise",
+        action="store_true",
+        help="Capture as one-off (status: rejected) and skip promotion.",
     )
     ap.add_argument("--branch", default=None)
     ap.add_argument(
@@ -85,12 +91,18 @@ def main(argv: list[str] | None = None) -> int:
             teach_argv += [flag, val]
     if args.file is not None:
         teach_argv += ["--file", args.file]
+    if args.noise:
+        teach_argv.append("--noise")
     if args.json:
         teach_argv.append("--json")
 
     rc = teach.main(teach_argv)
     if rc != 0:
         return rc
+
+    if args.noise:
+        # Noise is captured as rejected; there is nothing pending to promote.
+        return 0
 
     if args.propose:
         promo_argv = ["--propose"]

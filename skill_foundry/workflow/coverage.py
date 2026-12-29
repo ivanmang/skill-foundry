@@ -324,14 +324,15 @@ def render_markdown(
         lines.append("## Daily trend")
         lines += [
             "",
-            "| day | loads | searches | interventions | captures | promotes |",
-            "|---|---|---|---|---|---|",
+            "| day | loads | searches | interventions | captures | noise | promotes |",
+            "|---|---|---|---|---|---|---|",
         ]
         for day in sorted(by_day):
             d = by_day[day]
             lines.append(
                 f"| {day} | {d.get('loads', 0)} | {d.get('searches', 0)} | "
-                f"{d.get('interventions', 0)} | {d.get('captures', 0)} | {d.get('promotes', 0)} |"
+                f"{d.get('interventions', 0)} | {d.get('captures', 0)} | "
+                f"{d.get('captures_noise', 0)} | {d.get('promotes', 0)} |"
             )
         lines.append("")
 

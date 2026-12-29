@@ -31,7 +31,7 @@ PRODUCT_VERBS: list[tuple[str, str, str]] = [
     (
         "learn",
         "Log + promote in one step",
-        '["wrong -> correct -> action" | --apply (default) | --propose | --pr]',
+        '["wrong -> correct -> action" | --apply (default) | --propose | --pr | --noise]',
     ),
     (
         "capture-session",
@@ -115,6 +115,7 @@ Example: ./harness teach "vcvt mismatch -> known pattern, annotate -> promote to
   --apply                       apply locally (default, no commit/push)
   --propose                     stop after printing the reviewable diff
   --pr                          push a branch + open a PR (a human merges)
+  --noise                       capture as one-off (rejected) and skip promotion
 
 Example: ./harness learn "vcvt mismatch -> annotate as known -> add to known-failures" --pr
 """,

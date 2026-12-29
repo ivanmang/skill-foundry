@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from skill_foundry.cli import promote, teach
+from skill_foundry.cli import learn, promote, teach
 from skill_foundry.lib import metrics
 
 _tmp = None
@@ -78,6 +79,39 @@ class TeachNoiseTest(unittest.TestCase):
             self.assertTrue(teach.triage_reusable())
         with mock.patch("builtins.input", side_effect=["maybe", "no"]):
             self.assertFalse(teach.triage_reusable())
+
+    def test_learn_noise_captures_rejected_and_skips_promote(self):
+        learnings = Path(tempfile.mkdtemp()) / "recent.md"
+        rc = learn.main(
+            [
+                "--noise",
+                "wrong -> correct -> action",
+                "--skill",
+                "foo",
+                "--context",
+                "test",
+                "--file",
+                str(learnings),
+            ]
+        )
+        self.assertEqual(rc, 0)
+        entries = self._entries(learnings)
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["status"], "rejected")
+
+    def test_capture_event_records_status(self):
+        learnings = Path(tempfile.mkdtemp()) / "recent.md"
+        self._run(["--noise"], learnings)
+        eid = self._entries(learnings)[0]["id"]
+        events = [
+            json.loads(line)
+            for line in metrics.METRICS_FILE.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        capture = next(
+            e for e in events if e.get("event") == "capture" and e.get("id") == eid
+        )
+        self.assertEqual(capture["status"], "rejected")
 
 
 if __name__ == "__main__":
