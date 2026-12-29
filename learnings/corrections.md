@@ -50,3 +50,27 @@ what changed, and why.
 - Correct: pto-isa is only the regression runner/triage adapter; ST studies and SIMT-vs-SIMD performance analysis belong to skill:st-analysis (entry skill:skills-library-router).
 - Action: narrowed the "Not for" clause in the description and added a "## When NOT to use" body section routing each excluded intent (st-analysis, skills-library-router, npu-pto-isa-reference, pto-vmi, formula-dot-product); refreshed hub/catalog.json.
 - Promoted from: direct edit (cadence triage — no LRN)
+
+## 2026-12-29 — pto-isa
+- Promoted: LRN-20261228-141440-d194906a
+- Action: generate TSEL integer inputs with np.random.randint over non-overlapping ranges like [0,64) and [64,128) instead of rand().astype(int); keep rand+astype for float dtypes
+
+## 2026-12-29 — pto-isa
+- Promoted: LRN-20261228-141440-8627b458
+- Action: in split-store loops, do not keep a parallel scalar counter beside plt/POST_UPDATE — let CreatePredicate own the decrement and compute full pairs as validCol/(2*E) with an explicit tail
+
+## 2026-12-29 — pto-isa
+- Promoted: LRN-20261228-141440-605a122a
+- Action: treat plt_b8/plt_b16/plt_b32 POST_UPDATE as always subtracting the full vector length — do not assume it decrements by active lanes only
+
+## 2026-12-29 — pto-isa
+- Promoted: LRN-20261228-141440-099b199f
+- Action: verify LSB-first mask generation with numpy.unpackbits(..., bitorder='little'), not the default 'big'
+
+## 2026-12-29 — pto-isa
+- Promoted: LRN-20261228-141440-ab64444b
+- Action: regenerate committed baselines if a middle TSEL case switches rand→randint — the shared numpy RNG state shifts later float values
+
+## 2026-12-29 — pto-isa
+- Promoted: LRN-20261228-162623-b11bfe19
+- Action: when polling a remote regression, expect no output during the build phase (build_project buffers it) — keep waiting for the suite markers
