@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills IDE — skill-foundry</title>
+<style>
+:root { --bg:#0a1420; --ink:#E7EFF5; --muted:#8CA6B9; --line:#1d3245; --teal:#2dd4bf; --navy:#0f2438; --err:#ff7b72; --warn:#d29922; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); height:100vh; display:flex; flex-direction:column; }
+header { padding:8px 12px; border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:var(--navy); }
+header h1 { font-size:14px; margin:0 8px 0 0; }
+select, button { background:#0b1a2a; border:1px solid var(--line); color:var(--ink); padding:5px 10px; border-radius:5px; font-size:12px; cursor:pointer; }
+button:hover { border-color:var(--teal); }
+#status { font-size:12px; color:var(--muted); margin-left:auto; }
+#editors { display:flex; flex:1; min-height:0; }
+.pane { flex:1; display:flex; flex-direction:column; min-width:0; }
+.pane + .pane { border-left:1px solid var(--line); }
+.pane h2 { font-size:11px; margin:0; padding:6px 10px; color:var(--muted); border-bottom:1px solid var(--line); text-transform:uppercase; letter-spacing:.05em; }
+textarea { flex:1; resize:none; border:0; outline:0; background:var(--bg); color:var(--ink); padding:10px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.5; }
+#output { height:26vh; border-top:1px solid var(--line); overflow:auto; padding:10px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; white-space:pre-wrap; background:var(--navy); }
+.err { color:var(--err); } .warn { color:var(--warn); } .ok { color:var(--teal); }
+.dim { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Skills IDE</h1>
+  <select id="skillSelect" onchange="loadSkill(this.value)"></select>
+  <button onclick="loadSkill(document.getElementById('skillSelect').value)">Load</button>
+  <span style="width:8px"></span>
+  <button onclick="renderIR()" title="IR → prose">Render ⇣</button>
+  <button onclick="parseProse()" title="prose → IR">Parse ⇡</button>
+  <button onclick="verify()">Verify</button>
+  <button onclick="diffBaseline()">Diff vs baseline</button>
+  <span id="status" class="dim">ready</span>
+</header>
+
+<div id="editors">
+  <div class="pane">
+    <h2>Text view — SKILL.md (editable)</h2>
+    <textarea id="prose" spellcheck="false" placeholder="SKILL.md prose…"></textarea>
+  </div>
+  <div class="pane">
+    <h2>IR view — JSON (editable)</h2>
+    <textarea id="ir" spellcheck="false" placeholder="Skill IR JSON…"></textarea>
+  </div>
+</div>
+<div id="output" class="dim">— load a skill to begin —</div>
+
+<script>
+let baseline = null;
+const $ = id => document.getElementById(id);
+const out = msg => { $('output').textContent = msg; };
+const status = s => { $('status').textContent = s; };
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+
+async function loadSkills() {
+  const list = await api('/api/skills');
+  const sel = $('skillSelect');
+  sel.innerHTML = '';
+  for (const s of list) {
+    const o = document.createElement('option');
+    o.value = s.name; o.textContent = `${s.name} (${s.kind})`;
+    sel.appendChild(o);
+  }
+  const q = new URLSearchParams(location.search).get('skill');
+  if (q && list.some(s => s.name === q)) loadSkill(q);
+}
+
+async function loadSkill(name) {
+  try {
+    const s = await api('/api/skill/' + encodeURIComponent(name));
+    $('prose').value = s.prose;
+    $('ir').value = JSON.stringify(s.ir, null, 2);
+    baseline = { prose: s.prose, ir: JSON.parse(JSON.stringify(s.ir)) };
+    status(name + ' · completeness=' + s.completeness);
+    out('loaded ' + name + '\ncompleteness: ' + s.completeness +
+        (s.unrecovered.length ? '\nunrecovered: ' + s.unrecovered.map(u => u.field).join(', ') : ''));
+  } catch (e) { out('ERR ' + e.message); }
+}
+
+async function renderIR() {
+  try {
+    const ir = JSON.parse($('ir').value);
+    const r = await api('/api/render', { ir });
+    $('prose').value = r.prose;
+    status('rendered IR → prose');
+    out('rendered. (right pane → left pane)');
+  } catch (e) { out('ERR ' + e.message); }
+}
+
+async function parseProse() {
+  try {
+    const r = await api('/api/parse', { prose: $('prose').value });
+    $('ir').value = JSON.stringify(r.ir, null, 2);
+    status('parsed · completeness=' + r.completeness);
+    out('parsed prose → IR\ncompleteness: ' + r.completeness +
+        (r.unrecovered.length ? '\nUNRECOVERED (need reconciliation):\n' + r.unrecovered.map(u => '  • ' + u.field + ' — ' + u.reason).join('\n') : ''));
+  } catch (e) { out('ERR ' + e.message); }
+}
+
+async function verify() {
+  try {
+    const ir = JSON.parse($('ir').value);
+    const r = await api('/api/verify', { ir });
+    if (!r.findings.length) { out('verify: OK — no findings'); status('verify OK'); return; }
+    const lines = r.findings.map(f => `[${f.rule}] ${f.severity.toUpperCase()} ${f.path}\n  ${f.message}`);
+    out('verify: ' + r.findings.length + ' findings\n\n' + lines.join('\n'));
+    status('verify: ' + r.findings.length + ' findings');
+  } catch (e) { out('ERR ' + e.message); }
+}
+
+async function diffBaseline() {
+  try {
+    if (!baseline) { out('load a skill first (baseline is unset)'); return; }
+    const after = JSON.parse($('ir').value);
+    const r = await api('/api/diff', { before: baseline.ir, after });
+    const parts = [];
+    parts.push('== semantic changes ==\n' + (r.semantic.join('\n') || '(none)'));
+    parts.push('\n== cosmetic changes ==\n' + (r.cosmetic.join('\n') || '(none)'));
+    parts.push('\n== prose diff ==\n' + (r.prose_diff.join('\n') || '(none)'));
+    out(parts.join('\n'));
+    status('diffed vs baseline');
+  } catch (e) { out('ERR ' + e.message); }
+}
+
+loadSkills();
+</script>
+</body>
+</html>

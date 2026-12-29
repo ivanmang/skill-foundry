@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skill-foundry.dev/schema/skill-ir.schema.json",
+  "title": "Skill IR",
+  "description": "Canonical typed representation of an agent skill (Skills IDE P0). Human-readable SKILL.md is a rendered projection of this object. Semantic fields carry behavior and are verifier-checked; presentational fields carry rendering only and may be reworded freely.",
+  "x-semanticFields": ["identity.name", "trigger", "boundary", "contract", "procedure", "relations", "provenance"],
+  "x-presentationalFields": ["identity.title", "knowledge"],
+  "type": "object",
+  "required": ["identity", "trigger", "boundary", "contract", "procedure", "relations", "provenance"],
+  "additionalProperties": false,
+  "properties": {
+    "identity": { "$ref": "#/$defs/identity" },
+    "trigger": { "$ref": "#/$defs/trigger" },
+    "boundary": { "$ref": "#/$defs/boundary" },
+    "contract": { "$ref": "#/$defs/contract" },
+    "procedure": { "$ref": "#/$defs/procedure" },
+    "knowledge": { "$ref": "#/$defs/knowledge" },
+    "relations": { "$ref": "#/$defs/relations" },
+    "provenance": { "$ref": "#/$defs/provenance" }
+  },
+  "$defs": {
+    "stringList": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "identity": {
+      "type": "object",
+      "required": ["name", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Unique skill id. lowercase-hyphen only, no leading/trailing/consecutive hyphens, must match the folder name. SEMANTIC."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-facing display title. PRESENTATIONAL — never affects behavior."
+        },
+        "category": {
+          "type": "string",
+          "description": "Discovery category (skill-foundry extension; used by hub catalog). PRESENTATIONAL metadata."
+        }
+      }
+    },
+    "keywordMatch": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["exact", "normalized"], "default": "normalized" }
+      }
+    },
+    "embeddingMatch": {
+      "type": "object",
+      "required": ["model", "threshold"],
+      "additionalProperties": false,
+      "properties": {
+        "model": { "type": "string", "minLength": 1 },
+        "threshold": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.72 }
+      }
+    },
+    "judgeMatch": {
+      "type": "object",
+      "required": ["fallback"],
+      "additionalProperties": false,
+      "properties": {
+        "fallback": { "enum": ["lexical", "none"], "default": "lexical" }
+      }
+    },
+    "match": {
+      "type": "object",
+      "required": ["tier_order", "keyword", "embedding", "judge"],
+      "additionalProperties": false,
+      "properties": {
+        "tier_order": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["keyword", "embedding", "judge"] },
+          "uniqueItems": true
+        },
+        "keyword": { "$ref": "#/$defs/keywordMatch" },
+        "embedding": { "$ref": "#/$defs/embeddingMatch" },
+        "judge": { "$ref": "#/$defs/judgeMatch" }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "required": ["intents", "task_features", "exclusions", "match"],
+      "additionalProperties": false,
+      "properties": {
+        "intents": { "$ref": "#/$defs/stringList" },
+        "task_features": { "$ref": "#/$defs/stringList" },
+        "exclusions": { "$ref": "#/$defs/stringList" },
+        "match": { "$ref": "#/$defs/match" }
+      },
+      "anyOf": [
+        { "properties": { "intents": { "minItems": 1 } } },
+        { "properties": { "task_features": { "minItems": 1 } } }
+      ]
+    },
+    "boundary": {
+      "type": "object",
+      "required": ["not_for"],
+      "additionalProperties": false,
+      "properties": {
+        "not_for": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "required": ["inputs", "outputs", "preconditions", "tools"],
+      "additionalProperties": false,
+      "properties": {
+        "inputs": { "$ref": "#/$defs/stringList" },
+        "outputs": { "$ref": "#/$defs/stringList" },
+        "preconditions": { "$ref": "#/$defs/stringList" },
+        "tools": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["kind", "ref"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["call", "run", "read", "write", "tool"] },
+        "ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "onError": {
+      "type": "object",
+      "required": ["fallback"],
+      "additionalProperties": false,
+      "properties": {
+        "fallback": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Step id or named fallback route to take on error (V5)."
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["step", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "step": { "type": "string", "minLength": 1, "description": "Step id, unique within the procedure." },
+        "action": { "$ref": "#/$defs/action" },
+        "on_error": { "$ref": "#/$defs/onError" },
+        "terminal": { "type": "boolean", "default": false, "description": "True when this step ends the procedure with no fallback (V5)." }
+      }
+    },
+    "procedure": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/step" }
+    },
+    "knowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "references": { "$ref": "#/$defs/stringList" },
+        "scripts": { "$ref": "#/$defs/stringList" },
+        "assets": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "relations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "similar_to": { "$ref": "#/$defs/stringList" },
+        "specializes": { "$ref": "#/$defs/stringList" },
+        "composes_with": { "$ref": "#/$defs/stringList" },
+        "depends_on": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source", "maturity"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-source citation: LRN id, session/transcript pointer, command log, or checklist/review (V6)."
+        },
+        "maturity": { "enum": ["ready", "draft", "deprecated"] },
+        "license": { "type": "string", "description": "License name or bundled license file (Agent Skills spec)." },
+        "completeness": { "enum": ["full", "partial", "prose-only"], "default": "full" },
+        "origin": { "type": "string" },
+        "owner": { "type": "string" },
+        "version": { "type": "string" },
+        "fingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}

@@ -31,6 +31,9 @@ python3 -m skill_foundry.lib.gates --ci
 echo "== skill trigger gate =="
 python3 -m skill_foundry.lib.trigger_gate
 
+echo "== skill IR verifier (V1–V8) =="
+python3 -m skill_foundry.lib.skill_verify docs/examples/formula-block-scale.skill-ir.json
+
 echo "== catalog + skills index fresh =="
 ./harness skills --check
 

@@ -80,6 +80,8 @@ canvas { width: 100%; height: 100%; display: block; }
 </div>
 <script>
 const REPO = "https://github.com/ivanmang/skill-foundry/blob/main/.claude/skills";
+// Skills IDE (local editor). Defaults to localhost; override via ?ide=<base-url> when the IDE is hosted elsewhere.
+const IDE = new URLSearchParams(location.search).get("ide") || "http://127.0.0.1:8765";
 const KIND = { depends_on:"#fbbf24", composes_with:"#67e8f9", specializes:"#c4b5fd", similar_to:"#f9a8d4", stage:"#2dd4bf" };
 
 async function main() {
@@ -432,7 +434,8 @@ async function main() {
     const rel = typed.filter(e => e.source === id || e.target === id);
     let html = "<h2>" + n.id + (n.entry ? " · entry" : (parentIds.has(n.id) ? " · parent" : "")) + "</h2>";
     html += '<div style="color:#8CA6B9">' + n.category + "</div><p>" + (n.description || "") + "</p>";
-    html += '<p><a href="' + REPO + "/" + n.id + '/SKILL.md" target="_blank">open on GitHub</a></p>';
+    html += '<p><a href="' + REPO + "/" + n.id + '/SKILL.md" target="_blank">open on GitHub</a> · ' +
+      '<a href="' + IDE + '/?skill=' + encodeURIComponent(n.id) + '" target="_blank">open in Skills IDE</a></p>';
     if (rel.length) {
       html += "<b>Relations</b><ul>";
       rel.forEach(e => html += "<li>" + e.kind + " → " + (e.source === id ? e.target : e.source) + "</li>");
