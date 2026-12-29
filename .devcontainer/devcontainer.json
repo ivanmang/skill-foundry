@@ -1,0 +1,25 @@
+{
+  "name": "skill-foundry — Skills IDE",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "postCreateCommand": "pip install -e . 'ruff==0.15.0'",
+  "postStartCommand": "nohup python3 -m skill_foundry.ide.server --host 0.0.0.0 --port 8765 > /tmp/skills-ide.log 2>&1 & sleep 1; echo 'Skills IDE → http://localhost:8765'",
+  "forwardPorts": [8765],
+  "portsAttributes": {
+    "8765": {
+      "label": "Skills IDE",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python"
+      }
+    }
+  },
+  "remoteUser": "vscode"
+}

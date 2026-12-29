@@ -4,7 +4,7 @@
 Serves a split text/IR editor and a JSON API for render / parse / verify / diff.
 
 Usage:
-  python3 -m skill_foundry.ide.server [--port 8765]
+  python3 -m skill_foundry.ide.server [--host 0.0.0.0] [--port 8765]
 """
 
 from __future__ import annotations
@@ -141,11 +141,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main(argv: list[str]) -> int:
+    host = "127.0.0.1"
     port = 8765
+    if "--host" in argv:
+        host = argv[argv.index("--host") + 1]
     if "--port" in argv:
         port = int(argv[argv.index("--port") + 1])
-    srv = HTTPServer(("127.0.0.1", port), Handler)
-    print(f"Skills IDE on http://127.0.0.1:{port}")
+    srv = HTTPServer((host, port), Handler)
+    print(f"Skills IDE on http://{host}:{port}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
