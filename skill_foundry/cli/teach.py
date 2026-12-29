@@ -7,6 +7,7 @@ Usage:
   python3 -m skill_foundry.cli.teach "symptom -> fix"                    # 2 parts: wrong + action
   python3 -m skill_foundry.cli.teach --edit                             # open $EDITOR with a template
   python3 -m skill_foundry.cli.teach --wrong "…" --correct "…" --action "…"   # explicit flags
+  python3 -m skill_foundry.cli.teach --noise "…"                        # one-off → rejected, not for promotion
 
 Smart defaults: context defaults to the latest reports/*/run.json run-id, and
 skill defaults to that run's target (falling back to pto-isa). Under the hood
@@ -81,6 +82,24 @@ def prompt(field: str, default: str | None = None) -> str:
         if default:
             return default
         return ""
+
+
+def triage_reusable() -> bool:
+    """Ask whether this correction is reusable knowledge or a one-off.
+
+    Returns True (reusable → pending) or False (one-off → rejected). EOF/^C
+    defaults to reusable so a caller whose stdin closes early is never blocked.
+    """
+    while True:
+        try:
+            ans = input("  reusable (promote later)? [Y/n]: ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            return True
+        if ans in ("", "y", "yes"):
+            return True
+        if ans in ("n", "no"):
+            return False
+        print("  (answer y or n)")
 
 
 def wizard(context: str, skill: str) -> dict:
@@ -161,6 +180,11 @@ def main(argv: list[str] | None = None) -> int:
         choices=metrics.ATTRIBUTIONS,
         help="Why this needed a human (recorded as an intervention event).",
     )
+    ap.add_argument(
+        "--noise",
+        action="store_true",
+        help="One-off, not reusable: log with status 'rejected' so it never enters the promote queue.",
+    )
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
     args = ap.parse_args(argv)
@@ -200,6 +224,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 2
         entry = wizard(ctx_default, sk_default)
+        if not args.noise and not triage_reusable():
+            entry["status"] = "rejected"
 
     # explicit flags override anything derived or entered
     if args.category is not None:
@@ -216,6 +242,8 @@ def main(argv: list[str] | None = None) -> int:
         entry["action"] = args.action
     if args.id is not None:
         entry["id"] = args.id
+    if args.noise:
+        entry["status"] = "rejected"
 
     if not any(entry.get(k) for k in ("wrong", "correct", "action")):
         if args.json:
@@ -254,7 +282,10 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
     else:
-        print(f"✓ logged {eid} ({entry.get('category', 'correction')}) → {args.file}")
+        status = entry.get("status", "pending")
+        print(
+            f"✓ logged {eid} ({entry.get('category', 'correction')}, {status}) → {args.file}"
+        )
     return 0
 
 

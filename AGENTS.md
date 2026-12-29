@@ -32,8 +32,14 @@ for the full roles & interaction model.
    - the user corrects you (`"no / wrong / actually / don't / remember …"`)
    - a suite fails and the cause is reusable or repeats
    - review flags a gap (missing check, wrong threshold, un-triaged failure)
-   - an external tool / command behaves unexpectedly
-   Reply with the `LRN-…` id you logged.
+   - an external tool / command behaves unexpectedly **in a way that will
+     recur across tasks**
+   Gate every capture on *"would a future agent hit this again?"* — log only
+   knowledge that outlives the current task. A one-off fix (a specific slide
+   deck, a specific chart, a one-time file, a cosmetic tweak to a throwaway
+   artifact) is noise, not a learning: either skip it, or log it as
+   `./harness teach --noise "…"` so it is pre-rejected and never enters the
+   promote queue. Reply with the `LRN-…` id you logged.
    For a **brand-new skill** (not a lesson about an existing one), author
    `hub/inbox/<name>/SKILL.md` directly with the **full** frontmatter —
    `name`, `description`, `category`, `origin`, `owner`, `maturity` are all
