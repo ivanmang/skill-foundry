@@ -136,6 +136,54 @@ class ApplyAllTest(unittest.TestCase):
         self.assertIn("keep me", final)
         self.assertTrue(all(e["status"] == "promoted" for e in entries))
 
+    def test_ledger_reset_to_blank_stub_when_all_promoted(self):
+        root = _make_root()
+        e1 = _entry("LRN-20990101-001", "foo", "wrong-1", "add bullet one")
+        e2 = _entry("LRN-20990101-002", "foo", "wrong-2", "add bullet two")
+
+        lp = root / "learnings" / "recent.md"
+        lp.parent.mkdir(parents=True)
+        lp.write_text(
+            "# Recent — pending learnings\n\n" + promote.serialize_entries([e1, e2]),
+            encoding="utf-8",
+        )
+        entries = promote.parse_entries(lp.read_text(encoding="utf-8"))
+        pending = [e for e in entries if e.get("status") == "pending"]
+
+        rc = promote.apply_all(
+            root, lp, entries, pending, branch=None, push=False, review=False
+        )
+
+        self.assertEqual(rc, 0)
+        # Ledger drained: the committed diff must stay purely additive, so
+        # recent.md resets to the blank stub instead of carrying resolved
+        # entries that would remove the "(No entries yet.)" placeholder.
+        self.assertEqual(lp.read_text(encoding="utf-8"), promote.FRESH_STUB)
+
+    def test_unmapped_pending_entry_preserved_in_ledger(self):
+        root = _make_root()
+        e = _entry("LRN-20990101-001", "does-not-exist", "wrong", "action")
+
+        lp = root / "learnings" / "recent.md"
+        lp.parent.mkdir(parents=True)
+        lp.write_text(
+            "# Recent — pending learnings\n\n" + promote.serialize_entries([e]),
+            encoding="utf-8",
+        )
+        entries = promote.parse_entries(lp.read_text(encoding="utf-8"))
+        pending = [x for x in entries if x.get("status") == "pending"]
+
+        rc = promote.apply_all(
+            root, lp, entries, pending, branch=None, push=False, review=False
+        )
+
+        self.assertEqual(rc, 0)
+        # An unmapped entry is not promoted and must remain pending in the
+        # ledger (so the pre-push hook blocks the push rather than drop it).
+        kept = promote.parse_entries(lp.read_text(encoding="utf-8"))
+        self.assertEqual([x["id"] for x in kept], ["LRN-20990101-001"])
+        self.assertEqual(kept[0]["status"], "pending")
+
 
 class DedupeTest(unittest.TestCase):
     def _root(self):

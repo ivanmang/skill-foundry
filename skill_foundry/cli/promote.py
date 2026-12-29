@@ -47,6 +47,12 @@ FIELD_ORDER = [
 ]
 ENTRY_RE = re.compile(r"^##\s+(LRN-\d{8}-\S+)")
 
+# Blank-ledger stub. promote drains resolved entries and resets recent.md to this
+# so the committed diff stays purely additive — the pre-push add-only gate
+# rejects removing the "(No entries yet.)" placeholder. Single source of truth,
+# imported by learnings.py so the two can't drift.
+FRESH_STUB = "# Recent — pending learnings\n\n(No entries yet.)\n"
+
 
 def one(s: str | None) -> str:
     return " ".join((s or "").split())
@@ -683,10 +689,22 @@ def apply_all(
             e["status"] = "promoted"
             _promote_log_lines(root, e)
 
-    header, _ = split_header(lp.read_text(encoding="utf-8"))
-    lp.write_text(
-        header.rstrip() + "\n\n" + serialize_entries(entries) + "\n", encoding="utf-8"
-    )
+    # Drain the ledger before committing: promoted + rejected entries are
+    # resolved (their trail lives in promoted.md / corrections.md; rejected
+    # entries are dropped). recent.md keeps only entries still `pending` — an
+    # unmapped target, which must block the push rather than vanish — or resets
+    # to the blank stub. Keeping the committed diff purely additive is what lets
+    # the pre-push add-only gate pass (removing "(No entries yet.)" is a
+    # violation).
+    still_pending = [e for e in entries if e.get("status") == "pending"]
+    if still_pending:
+        header, _ = split_header(lp.read_text(encoding="utf-8"))
+        lp.write_text(
+            header.rstrip() + "\n\n" + serialize_entries(still_pending) + "\n",
+            encoding="utf-8",
+        )
+    else:
+        lp.write_text(FRESH_STUB, encoding="utf-8")
 
     add_paths = [str(t.relative_to(root)) for t in changed]
     add_paths += [

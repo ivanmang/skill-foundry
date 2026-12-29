@@ -28,7 +28,7 @@ LEARNINGS = HARNESS / "learnings"
 RECENT = LEARNINGS / "recent.md"
 ARCHIVE = LEARNINGS / "archive"
 
-FRESH_STUB = "# Recent — pending learnings\n\n(No entries yet.)\n"
+FRESH_STUB = promote.FRESH_STUB
 
 
 def _entries() -> list[dict]:
