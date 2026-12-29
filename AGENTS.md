@@ -65,6 +65,10 @@ for the full roles & interaction model.
   The shared pre-push hook (`make hooks`) blocks any push with `pending` entries;
   to reject an entry there's no first-class command yet — edit its `status:` to
   `rejected`.
+  ⚠️ `learnings/recent.md` holds **uncommitted** captured lessons — a
+  `git reset --hard` / `git checkout --` / rebase **silently discards** them.
+  Before destructive git ops, `./harness learnings status` and promote/reject
+  pending entries first.
 
 ## Key commands
 

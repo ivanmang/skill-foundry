@@ -227,7 +227,14 @@ def _skill_filter(
                 " ".join(s.get("keywords") or []).lower(),
             ]
         )
-        if q.lower() not in hay:
+        if q.lower() in hay:
+            return True
+        # Token fallback: every query token must appear, so "dot product"
+        # matches "dot-product" and natural-language queries aren't a
+        # literal-substring accident.
+        qt = set(re.findall(r"[a-z0-9]+", q.lower()))
+        ht = set(re.findall(r"[a-z0-9]+", hay))
+        if not qt.issubset(ht):
             return False
     return True
 
@@ -937,6 +944,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     print(f"{len(published)} published · {len(drafts)} draft(s)")
+    if args.search and not skills:
+        print(
+            f'    (no exact match — try: ./harness skills --retrieve "{args.search}")'
+        )
     for s in skills:
         mark = "✓" if s["status"] == "published" else "◷"
         desc = _first_sentence(s["description"], 80)
