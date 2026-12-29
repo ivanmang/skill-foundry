@@ -37,3 +37,15 @@ deliberately rejected with a reason).
 - LRN-20261106-004 — pto-isa — the nohup wrapper appends EXITCODE only on process exit; check it together with pgrep DONE.
 - LRN-20261106-005 — pto-isa — log line-growth over ~60s confirms liveness on long sim runs.
 - 2026-11-09 batch (20) — pto-isa — OAT/license wording + year, trailing newline, oat-check, CMakeLists.txt plural, header-filename match, squash+force-push, A6 TLOAD/TSTORE->pto_copy_align_v2, TCvt.hpp wrapper, cpu-st /tmp env, baseline drift, disk cleanup, extract-filters-from-log, capture dedupe limitation. → references/porting-and-compliance.md.
+
+- LRN-20261228-141440-d194906a — pto-isa — for integer dtypes use np.random.randint over non-overlapping ranges like [0,64) and [64,128); keep rand and astype for float dtypes
+
+- LRN-20261228-141440-8627b458 — pto-isa — do not keep a parallel scalar counter beside plt/POST_UPDATE; let CreatePredicate own the decrement and compute full pairs as validCol/(2*E) with an explicit tail instead of ceil plus sReg > 0
+
+- LRN-20261228-141440-605a122a — pto-isa — POST_UPDATE always subtracts the full vector length after applying the predicate, so repeated calls on an overestimated scalar cause unsigned underflow
+
+- LRN-20261228-141440-099b199f — pto-isa — use numpy.unpackbits(..., bitorder='little') when verifying LSB-first mask generation
+
+- LRN-20261228-141440-ab64444b — pto-isa — float outputs remain valid and golden-consistent but committed generated baselines would change and must be regenerated
+
+- LRN-20261228-162623-b11bfe19 — pto-isa — build_project buffers compile output until the build completes, so no output during the build phase is normal and you should keep waiting for the suite markers
